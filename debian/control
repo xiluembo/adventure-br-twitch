@@ -1,19 +1,30 @@
 Source: advent
 Section: games
 Priority: optional
-Maintainer: Joachim Wiberg <troglobit@gmail.com>
-Homepage: https://github.com/troglobit/adventure
-Build-Depends: debhelper (>= 10), cmake (>= 3.21)
+Maintainer: Adventure BR <xiluembo@users.noreply.github.com>
+Homepage: https://github.com/xiluembo/adventure-br-twitch
+Build-Depends: debhelper (>= 10), cmake (>= 3.21), ca-certificates, libssl-dev, nlohmann-json3-dev
 Standards-Version: 4.3.0
-Vcs-Git: https://github.com/troglobit/adventure.git
-Vcs-Browser: https://github.com/troglobit/adventure/commits/
+Rules-Requires-Root: no
+Vcs-Git: https://github.com/xiluembo/adventure-br-twitch.git
+Vcs-Browser: https://github.com/xiluembo/adventure-br-twitch
 
 Package: advent
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: Colossal Cave Adventure
- This is the UNIX port of the classic text adventure Colossal Cave:
+ This is the UNIX port of the classic text adventure Colossal Cave, in
+ Brazilian Portuguese and English:
  .
  You are standing at the end of a road before a small brick
  building.  Around you is a forest.  A small stream flows out
  of the building and down a gully.
+
+Package: adventure-br
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ca-certificates
+Recommends: advent
+Description: Colossal Cave Adventure, played by a Twitch chat
+ The chat votes on what to do next, in Brazilian Portuguese.  Includes the
+ bot for Twitch, a simulator to rehearse without it, and web pages for OBS
+ with the scene, the map, sounds and a control panel for the streamer.

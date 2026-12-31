@@ -2,12 +2,20 @@
 # export DH_VERBOSE=1
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
+# A cpp-httplib vem da internet, com versão e SHA256 fixos: as distribuições ainda trazem uma
+# sem WebSocket. Sem rede, aponte FETCHCONTENT_SOURCE_DIR_HTTPLIB para uma cópia dela.
 %:
 	dh $@ --buildsystem=cmake
 
 override_dh_auto_configure:
-	dh_auto_configure -- -DCMAKE_INSTALL_BINDIR=games -DADVENT_PROGRAM_SUFFIX=4
+	dh_auto_configure -- -DCMAKE_INSTALL_BINDIR=games -DADVENT_PROGRAM_SUFFIX=4 \
+		-DCMAKE_INSTALL_DOCDIR=share/doc/adventure-br -DFETCHCONTENT_FULLY_DISCONNECTED=OFF \
+		-DADVENT_BUILD_HOST=ON -DADVENT_BUILD_HUD=ON -DADVENT_BUILD_TWITCH=ON
 
 override_dh_auto_install:
 	dh_auto_install
 	find debian/ -name LICENSE -delete
+
+# Os guias são para abrir com um clique
+override_dh_compress:
+	dh_compress -X.md

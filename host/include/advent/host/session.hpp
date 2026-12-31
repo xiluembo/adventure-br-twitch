@@ -140,7 +140,7 @@ private:
 	Millis configured_round_;
 	Charting configured_charting_;
 	std::set<Aid> configured_aids_;
-	bool configured_relics_;
+	bool configured_relics_, configured_hints_;
 
 	Ballot ballot_;
 	Timer round_end_;
@@ -254,6 +254,10 @@ private:
 	void ask_forget(const Message &m, const std::string &rest);
 	void forget();
 	void forget_old_names();
+
+	std::set<std::string> offered_; // dicas já oferecidas, com a expedição
+	void offer_hint();
+	void give_hint(const Message &m);
 };
 
 } // namespace advent

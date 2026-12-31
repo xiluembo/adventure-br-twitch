@@ -16,7 +16,7 @@ extern const std::size_t standard_achievements_size = sizeof(standard_achievemen
 
 add_library(advent_host STATIC
   src/achievements.cpp src/aids.cpp src/ballot.cpp src/chart.cpp src/charting.cpp
-  src/expedition.cpp src/facts.cpp src/file.cpp src/intent.cpp src/map.cpp src/memory.cpp
+  src/expedition.cpp src/facts.cpp src/file.cpp src/folders.cpp src/hints.cpp src/intent.cpp src/map.cpp src/memory.cpp
   src/names.cpp src/orders.cpp src/privacy.cpp src/remembering.cpp src/scene.cpp src/session.cpp
   src/settings.cpp src/voting.cpp "${CMAKE_CURRENT_BINARY_DIR}/standard_achievements.cpp")
 target_include_directories(advent_host PUBLIC include)

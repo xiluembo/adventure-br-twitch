@@ -166,6 +166,7 @@ function mostrarMemoria(p) {
 		campo.value = estado?.campanha ?? p.campanhas[0];
 	}
 	$("vestigios").checked = p.vestigios;
+	$("dicas").checked = p.dicas;
 	const assinatura = JSON.stringify(p.inscricoes);
 	if (assinatura === inscricoesMostradas) return;
 	inscricoesMostradas = assinatura;
@@ -180,6 +181,7 @@ function mostrarMemoria(p) {
 }
 
 $("vestigios").addEventListener("change", () => comando("!vestigios"));
+$("dicas").addEventListener("change", () => comando("!dicas"));
 $("campanhas").addEventListener("change", () => comando("!campanha " + $("campanhas").value));
 
 // ---- mapa ----

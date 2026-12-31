@@ -22,20 +22,22 @@ desce por uma ravina.
 Quick start
 -----------
 
-A tiny Docker container image of the original English version is available
-from GitHub:
+**To play with a Twitch chat, on Windows or Linux, follow the
+[guia do streamer](docs/STREAMER.md).** Packages are in the [releases][].
 
-    docker pull ghcr.io/troglobit/adventure:latest
+A tiny Docker container image of the terminal game is available from GitHub:
+
+    docker pull ghcr.io/xiluembo/adventure:latest
 
 The save game feature work only if you map your `$HOME` to the
 container's `/root` and run:
 
-    docker run -it --rm -v $HOME:/root ghcr.io/troglobit/adventure:latest
+    docker run -it --rm -v $HOME:/root ghcr.io/xiluembo/adventure:latest
 
 This saves the game state to `~/.adventure` when you issue the `suspend`
 command.  To resume the game, append the `-r` option:
 
-    docker run -it --rm -v $HOME:/root ghcr.io/troglobit/adventure:latest -r
+    docker run -it --rm -v $HOME:/root ghcr.io/xiluembo/adventure:latest -r
 
 
 Tips
@@ -96,7 +98,21 @@ Options, given as `-D<option>=<value>` to the first command:
 | `ADVENT_BUILD_HOST`     | `OFF`   | —, builds the chat tools  |
 | `ADVENT_BUILD_TWITCH`   | `OFF`   | —, builds `advent-twitch` |
 | `ADVENT_BUILD_HUD`      | `OFF`   | —, builds the HUD for OBS |
+| `ADVENT_STATIC`         | `OFF`   | —, no shared libraries    |
 | `ADVENT_PROGRAM_SUFFIX` | empty   | `--program-suffix`        |
+
+Everything, in one package without dependencies (a `.zip` on Windows, with MinGW):
+
+```bash
+cmake --preset pacote && cmake --build --preset pacote
+```
+
+```bash
+cmake --build --preset pacote --target package
+```
+
+On Debian and Ubuntu, `dpkg-buildpackage -us -uc -b` makes two packages: `advent`, for the
+terminal, and `adventure-br`, for Twitch and OBS.
 
 To run the tests:
 
@@ -108,8 +124,7 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
 Adventure BR
 ------------
 
-This fork is being turned into a Brazilian Portuguese version of the game that a
-Twitch chat can play. The game is translated, and tested command by command against
+This fork is a Brazilian Portuguese version of the game that a Twitch chat can play. The game is translated, and tested command by command against
 the frozen original in `legacy/`. Voting, moderation and recovery work with a chat
 simulator or on Twitch. Web pages show the game on OBS, with sounds and a map the
 chat can write on, and give the streamer a control panel. Campaigns keep a journal,
@@ -125,6 +140,7 @@ advent --rules legado
 
 `--record <file>` records a game, and `--replay <file>` plays it back. In Portuguese:
 
+ - [Guia do streamer](docs/STREAMER.md), do download à primeira live
  - [Plano](docs/PLANO.md)
  - [Auditoria do jogo original](docs/AUDITORIA.md)
  - [Arquitetura e testes](docs/ARQUITETURA.md)
@@ -169,10 +185,11 @@ Other writings on this cult classic:
     by Joachim Wiberg <troglobit@gmail.com>
 
 [cheat]:           doc/cheat.txt
+[releases]:        https://github.com/xiluembo/adventure-br-twitch/releases
 [map]:             doc/map.jpg
 [License]:         https://unlicense.org/
 [License Badge]:   https://img.shields.io/badge/License-Unlicense-blue.svg
-[GitHub]:          https://github.com/troglobit/adventure/actions/workflows/build.yml
-[GitHub Status]:   https://github.com/troglobit/adventure/actions/workflows/build.yml/badge.svg
+[GitHub]:          https://github.com/xiluembo/adventure-br-twitch/actions/workflows/build.yml
+[GitHub Status]:   https://github.com/xiluembo/adventure-br-twitch/actions/workflows/build.yml/badge.svg
 [Coverity Scan]:   https://scan.coverity.com/projects/28918
 [Coverity Status]: https://scan.coverity.com/projects/28918/badge.svg

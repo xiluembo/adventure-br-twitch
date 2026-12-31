@@ -14,6 +14,7 @@
 #include "advent/host/aids.hpp"
 #include "advent/host/chart.hpp"
 #include "advent/host/expedition.hpp"
+#include "advent/host/hints.hpp"
 #include "advent/host/map.hpp"
 
 namespace advent {
@@ -39,6 +40,9 @@ public:
 	const std::vector<std::string> &sounds() const { return sounds_; }
 	static const std::vector<std::string> &all_sounds();
 
+	// A dica para quem está há tempo demais aqui, ou nullptr
+	const Hint *hint() const;
+
 private:
 	std::string text_, action_;
 	std::optional<int> look_; // do último texto de lugar, mesmo de passagem
@@ -51,6 +55,7 @@ private:
 	Map map_;
 	std::set<int> read_; // lugares com o texto inteiro já mostrado
 	std::vector<std::string> sounds_;
+	int spot_ = 0, waited_ = 0; // o lugar de dica de agora, e há quantas ações
 
 	int state_of(int object) const;
 };
@@ -74,6 +79,9 @@ public:
 	// O número que aparece no mapa, seguido do nome; "" se não existe
 	std::string label(int place) const;
 
+	// As dicas já dadas nesta expedição. !desfazer não as recolhe.
+	const std::set<std::string> &hinted() const { return hinted_; }
+
 private:
 	Scene now_;
 	std::deque<Scene> past_;
@@ -81,6 +89,7 @@ private:
 	Aids aids_;
 	std::map<std::string, std::string> names_;
 	int heard_ = 0;
+	std::set<std::string> hinted_;
 };
 
 } // namespace advent

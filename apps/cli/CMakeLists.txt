@@ -7,6 +7,7 @@ if(MSVC)
 else()
   target_compile_options(advent PRIVATE -Wall -Wextra)
 endif()
+advent_program(advent)
 set_target_properties(advent PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 

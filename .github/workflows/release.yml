@@ -5,35 +5,50 @@ on:
     tags:
       - 'v[0-9]+.[0-9]+*'
 
+permissions:
+  contents: read
+
 jobs:
+  pacotes:
+    uses: ./.github/workflows/pacotes.yml
+
   release:
-    name: Build and upload release tarball
-    if: startsWith(github.ref, 'refs/tags/')
+    name: Testa e publica
+    needs: pacotes
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v3
-      - name: Build and test ...
+      - uses: actions/checkout@v4
+      - name: A etiqueta e a versão são a mesma
+        run: |
+          version=$(sed -n 's/^  VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt)
+          case "${GITHUB_REF_NAME#v}" in
+          "$version"|"$version"-*) ;;
+          *) echo "::error::etiqueta $GITHUB_REF_NAME, mas o CMakeLists.txt diz $version"; exit 1 ;;
+          esac
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev
+      - name: Compila e testa
         run: |
           cmake --preset dev
-          cmake --build --preset dev
+          cmake --build --preset dev --parallel
           ctest --preset dev
-      - name: Build release ...
+      - uses: actions/download-artifact@v4
+        with: { pattern: pacote-*, path: artifacts, merge-multiple: true }
+      - name: Fontes e somas
         run: |
           cmake --build --preset dev --target package_source
-          mkdir -p artifacts/
           mv build/dev/advent-*.tar.gz artifacts/
           cd artifacts
-          for f in *.tar.gz; do
-            md5sum "$f" > "$f.md5"
-            sha256sum "$f" > "$f.sha256"
-          done
-      - name: Extract ChangeLog entry ...
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Novidades desta versão
         run: |
-          awk '/-----*/{if (x == 1) exit; x=1;next}x' ChangeLog.md \
-              |head -n -1 > release.md
+          awk '/-----*/{if (x == 1) exit; x=1;next}x' ChangeLog.md | head -n -1 > release.md
           cat release.md
       - uses: ncipollo/release-action@v1
         with:
-          name: Colossal Cave Adventure ${{ github.ref_name }}
+          name: Adventure BR ${{ github.ref_name }}
           bodyFile: "release.md"
           artifacts: "artifacts/*"
+          prerelease: ${{ contains(github.ref_name, '-') }}

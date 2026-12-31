@@ -368,6 +368,8 @@ void Session::run_order(Order order, const Message &m, const std::string &rest)
 	case Order::relics:
 	case Order::campaign:
 	case Order::forget:
+	case Order::hint:
+	case Order::hints:
 		remember_order(order, m, rest);
 		break;
 	}

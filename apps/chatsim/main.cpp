@@ -7,6 +7,7 @@
 
 #include "../common/hud_options.hpp"
 #include "../common/inbox.hpp"
+#include "../common/start.hpp"
 #include "chat.hpp"
 
 namespace {
@@ -19,8 +20,8 @@ const char usage[] =
 	"Escreva como o streamer, ou por outra pessoa: \"ana: norte\", \"bia(moderador): !pausar\".\n"
 	"Papéis: todos, inscrito, vip, moderador, streamer. Para sair: @sair\n"
 	"\n"
-	"  --pasta <pasta>      onde ficam as expedições (padrão: expedicoes)\n"
-	"  --config <arquivo>   configuração em JSON\n"
+	"  --pasta <pasta>      onde ficam as expedições (padrão: uma pasta sua)\n"
+	"  --config <arquivo>   configuração em JSON (padrão: configuracao.json na pasta)\n"
 	"  --pessoas <n>        gente simulada votando\n"
 	"  --nova               começa outra expedição em vez de retomar a última\n"
 	"  --campanha <nome>    outra campanha, criada se não existir (padrão: a última)\n"
@@ -104,8 +105,8 @@ std::optional<unsigned long> to_number(const char *s)
 
 int run(int argc, char **argv)
 {
-	std::string directory = "expedicoes", script, campaign;
-	Settings settings;
+	std::string script, campaign;
+	std::filesystem::path directory, chosen;
 	std::optional<unsigned long> seed;
 	int people = 0;
 	bool fresh = false;
@@ -145,8 +146,7 @@ int run(int argc, char **argv)
 		if (arg == "--pasta")
 			directory = value;
 		else if (arg == "--config")
-			settings = Settings::from_json(nlohmann::json::parse(
-				read_file(value), nullptr, true, true));
+			chosen = value;
 		else if (arg == "--roteiro")
 			script = value;
 		else if (arg == "--campanha")
@@ -160,7 +160,10 @@ int run(int argc, char **argv)
 			seed = n;
 	}
 	if (!script.empty())
-		return chatsim::run_script(script, directory);
+		return chatsim::run_script(script, directory.empty() ? "expedicoes" : directory);
+	directory = find_directory(directory);
+
+	const Settings settings = find_settings(chosen, directory);
 
 	Session::Hooks hooks;
 	std::random_device random;

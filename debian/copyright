@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: advent
-Upstream-Contact: troglobit@gmail.com
-Source: https://github.com/troglobit/adventure
+Upstream-Name: Adventure BR
+Source: https://github.com/xiluembo/adventure-br-twitch
+Comment: Based on https://github.com/troglobit/adventure, version 4.2
 
 Files: *
 Copyright: 1975-1977  William Crowther
@@ -35,3 +35,10 @@ License: Unlicense
  .
  For more information, please refer to <http://unlicense.org>
 
+
+Files: debian/adventure-br/usr/games/*
+Copyright: 2017 yhirose (cpp-httplib)
+           2013-2025 Niels Lohmann (nlohmann/json)
+License: Expat
+ These libraries are compiled into the programs.  See the full text in
+ /usr/share/doc/adventure-br/licencas.

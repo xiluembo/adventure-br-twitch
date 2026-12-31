@@ -21,12 +21,22 @@
       "displayName": "Distribuição",
       "binaryDir": "${sourceDir}/build/release",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "BUILD_TESTING": "OFF" }
+    },
+    {
+      "name": "pacote",
+      "displayName": "Tudo, para distribuir",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build/pacote",
+      "cacheVariables": { "ADVENT_BUILD_HOST": "ON", "ADVENT_BUILD_TWITCH": "ON",
+                          "ADVENT_BUILD_HUD": "ON", "ADVENT_STATIC": "ON",
+                          "CMAKE_INSTALL_DOCDIR": "doc" }
     }
   ],
   "buildPresets": [
     { "name": "dev", "configurePreset": "dev", "configuration": "Debug" },
     { "name": "sanitize", "configurePreset": "sanitize", "configuration": "Debug" },
-    { "name": "release", "configurePreset": "release", "configuration": "Release" }
+    { "name": "release", "configurePreset": "release", "configuration": "Release" },
+    { "name": "pacote", "configurePreset": "pacote", "configuration": "Release" }
   ],
   "testPresets": [
     { "name": "dev", "configurePreset": "dev", "configuration": "Debug",

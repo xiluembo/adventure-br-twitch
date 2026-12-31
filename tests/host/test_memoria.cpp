@@ -1,12 +1,15 @@
 // O que uma campanha lembra: vestígios, campanhas, resumos e o direito de ser esquecido.
-// Uso: test_memoria <vestigios | campanhas | esquecer | nomes | anuncios | registro>
+// Uso: test_memoria <vestigios | campanhas | esquecer | nomes | anuncios | registro | dicas>
 #include <cstdio>
 #include <fstream>
 #include <map>
 #include <random>
 
 #include "advent/host/file.hpp"
+#include "advent/host/hints.hpp"
 #include "advent/host/session.hpp"
+#include "advent/game.h"
+#include "advent/world.h"
 
 using namespace advent;
 using nlohmann::json;
@@ -567,6 +570,114 @@ void run_journal()
 	}
 }
 
+// ---- dicas --------------------------------------------------------------------
+
+// Cada dica com o que a dá, e com o que falta para dar
+void run_hint_rules()
+{
+	const std::vector<int> none, keys = { KEYS }, rod = { ROD }, bird = { BIRD }, snake = { SNAKE },
+			       pyramid = { PYRAMID };
+	auto given = [](const HintView &v) {
+		const Hint *h = hint_for(v);
+
+		return std::string(h ? h->id : "");
+	};
+	const int grate = hint_spot(8, 0), cage = hint_spot(13, 0), hall = hint_spot(19, 0),
+		  maze = hint_spot(42, 0), plover = hint_spot(100, 0), end = hint_spot(108, 0);
+
+	CHECK(given({ grate, 4, none, none, none, 0 }) == "grade");
+	CHECK(given({ grate, 3, none, none, none, 0 }).empty() && given({ grate, 9, none, none, none, 1 }).empty());
+	CHECK(given({ grate, 9, none, keys, none, 0 }).empty() && given({ grate, 9, keys, none, none, 0 }).empty());
+
+	CHECK(given({ cage, 5, bird, rod, none, 0 }) == "passarinho");
+	CHECK(given({ cage, 4, bird, rod, none, 0 }).empty() && given({ cage, 9, bird, none, none, 0 }).empty());
+	CHECK(given({ cage, 9, none, rod, none, 0 }).empty());
+
+	CHECK(given({ hall, 8, snake, none, none, 0 }) == "cobra");
+	CHECK(given({ hall, 7, snake, none, none, 0 }).empty() && given({ hall, 9, none, none, none, 0 }).empty());
+	CHECK(given({ hall, 9, snake, bird, none, 0 }).empty());
+
+	CHECK(given({ maze, 25, none, none, none, 0 }) == "labirinto");
+	CHECK(given({ maze, 24, none, none, none, 0 }).empty());
+	CHECK(hint_spot(46, maze) == maze && !hint_spot(46, 0) && !hint_spot(46, grate));
+
+	CHECK(hint_spot(99, 0) == plover && hint_spot(101, 0) == plover);
+	CHECK(given({ plover, 25, none, none, none, 0 }) == "tarambola");
+	CHECK(given({ plover, 24, none, none, none, 0 }).empty() && given({ plover, 99, none, none, pyramid, 0 }).empty());
+
+	CHECK(given({ end, 20, none, none, none, 0 }) == "fim-da-picada");
+	CHECK(given({ end, 19, none, none, none, 0 }).empty());
+
+	for (const Hint &h : all_hints())
+		CHECK(question_of(h).ends_with("?") && !answer_of(h).empty());
+}
+
+void run_hints()
+{
+	const fs::path dir = clean_directory("dicas");
+	const std::string ask = "Você está tentando entrar na caverna?", hint = "Dica: A grade é muito sólida";
+	Settings settings = quick();
+
+	run_hint_rules();
+	settings.hints = true;
+	{
+		Chat c(settings, dir);
+
+		c.say("ana", "não");
+		CHECK(in(c.say("ana", "!dica"), "Nenhuma dica agora"));
+		for (const char *way : { "sul", "sul", "sul" })
+			c.say("ana", way);
+		for (int i = 0; i < 3; ++i)
+			CHECK(!in(c.say("ana", "olhar"), ask));
+		CHECK(in(c.say("ana", "olhar"), ask + " !dica"));
+		CHECK(!in(c.say("ana", "olhar"), ask)); // uma vez só
+
+		const std::uint64_t hash = adv_state_hash(&c.game());
+
+		CHECK(in(c.say("bia", "!dica"), hint) && in(c.say("ana", "!dica"), hint));
+		CHECK(adv_state_hash(&c.game()) == hash); // o jogo não fica sabendo
+		CHECK(c.session->history().hinted().count("grade"));
+
+		const json diary = c.memory().diary();
+		int told = 0;
+
+		for (const auto &step : diary["passos"])
+			told += step["tipo"] == "dica" && step["quem"] == json::array({ "bia" });
+		CHECK(told == 1); // só a primeira entra no diário
+
+		c.boss("!desfazer 3"); // volta também a conta
+		CHECK(in(c.say("ana", "!dica"), "Nenhuma dica agora"));
+		c.say("ana", "norte");
+		c.say("ana", "sul");
+		CHECK(!c.session->history().now().hint());
+	}
+	{
+		Chat c(settings, dir); // reaberta: a dica continua dada, e a conta é a mesma
+
+		CHECK(c.session->history().hinted().count("grade"));
+		for (int i = 0; i < 6; ++i)
+			CHECK(!in(c.say("ana", "olhar"), ask));
+		CHECK(in(c.say("ana", "!dica"), hint));
+		c.boss("!dicas");
+		CHECK(in(c.say("ana", "!dica"), "desligadas"));
+	}
+	{
+		Chat c(settings, dir); // o que o streamer mudou no chat fica
+
+		CHECK(!c.session->settings().hints);
+		c.boss("!reiniciar");
+		c.boss("!reiniciar");
+		CHECK(c.session->history().hinted().empty());
+	}
+
+	Chat off(quick(), clean_directory("dicas-desligadas")); // o padrão
+
+	off.say("ana", "não");
+	for (const char *way : { "sul", "sul", "sul", "olhar", "olhar", "olhar", "olhar", "olhar" })
+		CHECK(!in(off.say("ana", way), ask));
+	CHECK(in(off.boss("!dicas"), ask)); // ligou quando já fazia falta
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -585,6 +696,8 @@ int main(int argc, char **argv)
 		run_announcements();
 	else if (test == "registro")
 		run_journal();
+	else if (test == "dicas")
+		run_hints();
 	else
 		return 2;
 	return failures != 0;

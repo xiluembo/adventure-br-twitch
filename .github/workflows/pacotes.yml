@@ -1,0 +1,130 @@
+name: Pacotes
+
+# Constrói o que se distribui, e instala cada pacote em uma máquina que não o construiu
+on:
+  push:
+    branches:
+      - '**'
+      - '!dev'
+  pull_request:
+    branches:
+      - '**'
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Pacote Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-openssl
+      - run: cmake --preset pacote -G Ninja
+      - run: cmake --build --preset pacote --target package
+      - name: Só DLLs do próprio Windows
+        run: |
+          for f in build/pacote/bin/*.exe; do
+            objdump -p "$f" | sed -n 's/.*DLL Name: //p' | sort -u | while read -r dll; do
+              echo "$(basename "$f"): $dll"
+              test -f "$(cygpath -u "$SYSTEMROOT")/System32/$dll" ||
+                case "$dll" in api-ms-win-*) ;; *) echo "::error::$f precisa de $dll"; exit 1 ;; esac
+            done || exit 1
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote-windows
+          path: build/pacote/adventure-br-*.zip
+          if-no-files-found: error
+
+  windows-limpo:
+    name: Windows limpo (${{ matrix.os }})
+    needs: windows
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: pacote-windows, path: baixado }
+      # O PowerShell que vem no Windows. O arquivo tem acentos e não tem BOM: lê como UTF-8.
+      - shell: powershell
+        run: |
+          $zip = (Get-ChildItem baixado\*.zip).FullName
+          $destino = Join-Path $env:RUNNER_TEMP ("Meus jogos " + [char]0xE9)
+          Expand-Archive $zip $destino
+          $teste = Get-Content -Raw -Encoding UTF8 tests\pacotes\instalado.ps1
+          & ([scriptblock]::Create($teste)) (Get-ChildItem -Directory $destino).FullName
+
+  debian:
+    name: Pacote Debian
+    runs-on: ubuntu-latest
+    container: debian:bookworm # a mais antiga atendida: o pacote serve nas seguintes
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y build-essential devscripts equivs
+          mk-build-deps -i -r -t 'apt-get -y --no-install-recommends' debian/control
+      - run: DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" dpkg-buildpackage -us -uc -b
+      - run: |
+          mkdir pacotes
+          mv ../advent_*.deb ../adventure-br_*.deb pacotes/
+          for f in pacotes/*.deb; do dpkg -I "$f"; dpkg -c "$f"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: pacote-debian, path: pacotes/*.deb, if-no-files-found: error }
+
+  debian-limpo:
+    name: Instalação limpa (${{ matrix.image }})
+    needs: debian
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:bookworm', 'debian:trixie', 'ubuntu:24.04', 'ubuntu:latest']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: pacote-debian, path: baixado }
+      - run: |
+          apt-get update
+          apt-get install -y ./baixado/*.deb curl
+          useradd -m ana
+          su ana -c "sh $PWD/tests/pacotes/instalado.sh"
+      - run: apt-get purge -y advent adventure-br && ! ls /usr/games/advent* /usr/share/advent4
+
+  conteiner:
+    name: Contêiner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t adventure .
+      - run: docker build --target twitch -t adventure-twitch .
+      - run: printf 'não\ncasa\n' | docker run --rm -i adventure | grep "Há uma lâmpada"
+      - name: Fala com a Twitch de dentro do contêiner, sem ser root
+        run: docker run --rm adventure-twitch --verificar
+      - name: As páginas, pelo computador
+        run: |
+          docker run -d -i --name jogo -v partidas:/dados -p 127.0.0.1:9134:9134 \
+            --entrypoint advent-chatsim adventure-twitch --hud --escutar 0.0.0.0
+          for i in $(seq 10); do curl -sf http://localhost:9134/hud > pagina.html && break; sleep 1; done
+          docker logs jogo
+          grep "<html" pagina.html
+          docker stop -t 5 jogo
+          docker run --rm -v partidas:/dados --entrypoint ls adventure-twitch \
+            /dados/adventure-br/expedicoes | grep expedicao-0001.jsonl

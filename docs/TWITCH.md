@@ -1,10 +1,11 @@
 # O jogo no chat da Twitch
 
-Como ligar o jogo a um canal. Os comandos e modos de jogo estão em [SESSAO.md](SESSAO.md).
+Os detalhes da ligação com a Twitch. Para instalar e fazer a primeira live, siga o
+[guia do streamer](STREAMER.md). Os comandos e modos de jogo estão em [SESSAO.md](SESSAO.md).
 
 ## Começar
 
-É preciso um compilador C++20 e o OpenSSL (`libssl-dev` no Debian e no Ubuntu).
+Para compilar em vez de usar um pacote, é preciso um compilador C++20 e o OpenSSL (`libssl-dev` no Debian e no Ubuntu).
 
 ```bash
 cmake --preset dev && cmake --build --preset dev
@@ -24,11 +25,12 @@ streamer no chat. Para fechar, `@sair` ou Ctrl+C.
 | Opção | Para quê |
 |---|---|
 | `--canal <nome>` | Jogar em outro canal. Padrão: o da conta que entrou |
-| `--pasta <pasta>` | Onde ficam as expedições. Padrão: `expedicoes` |
-| `--config <arquivo>` | Configuração em JSON, a mesma do simulador |
+| `--pasta <pasta>` | Onde ficam as expedições. Padrão: `expedicoes`, se já existir onde você está, ou a pasta do seu usuário, que aparece ao abrir |
+| `--config <arquivo>` | Configuração em JSON, a mesma do simulador. Padrão: `configuracao.json` na pasta das expedições, se houver |
 | `--nova` | Começa outra expedição, em vez de retomar a última |
 | `--campanha <nome>` | Outra campanha, criada se não existir. Padrão: a última usada |
 | `--hud` | Mostra o jogo no OBS e abre o painel: ver [HUD.md](HUD.md) |
+| `--verificar` | Testa a conexão segura com a Twitch, a pasta e, com `--hud`, as páginas, e sai. Não entra no chat |
 | `--esquecer-login` | Revoga a autorização, apaga o login gravado e sai |
 | `--credenciais <arquivo>` | Onde guardar o login |
 | `--cliente <id>` | Usa outro aplicativo da Twitch, que precisa ser do tipo Público |

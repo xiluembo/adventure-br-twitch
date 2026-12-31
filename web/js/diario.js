@@ -37,6 +37,7 @@ const TIPOS = {
 	desfazer: (p) => [p.quantas === 1 ? "Voltou 1 ação" : `Voltou ${p.quantas} ações`, pessoas(p.quem)],
 	conquista: (p) => [`Conquista: ${p.nome}`, [p.texto, pessoas(p.quem)].filter(Boolean).join(" ")],
 	vestigio: (p) => [`“${p.texto}”`, `Inscrição da expedição nº ${p.de}${p.quem?.length ? `, de ${pessoas(p.quem)}` : ""}`],
+	dica: (p) => ["Dica", [p.texto, pessoas(p.quem)].filter(Boolean).join(" — ")],
 	empate: (p) => ["Empate", (p.entre ?? []).join(", ")],
 };
 

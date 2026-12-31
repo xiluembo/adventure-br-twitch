@@ -137,9 +137,9 @@ Server::Server(Options options)
 	s.set_write_timeout(5);
 	s.set_keep_alive_timeout(5);
 	if (options_.port) {
-		port_ = s.bind_to_port("127.0.0.1", options_.port) ? options_.port : -1;
+		port_ = s.bind_to_port(options_.address, options_.port) ? options_.port : -1;
 	} else {
-		port_ = s.bind_to_any_port("127.0.0.1");
+		port_ = s.bind_to_any_port(options_.address);
 	}
 	if (port_ <= 0)
 		throw std::runtime_error("a porta " + std::to_string(options_.port) +

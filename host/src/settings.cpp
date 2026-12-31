@@ -87,6 +87,8 @@ const std::vector<OrderInfo> orders = {
 	{ Order::relics, "vestigios", Role::streamer },
 	{ Order::campaign, "campanha", Role::streamer },
 	{ Order::forget, "esquecer", Role::everyone },
+	{ Order::hint, "dica", Role::everyone },
+	{ Order::hints, "dicas", Role::streamer },
 };
 
 template <class T> const char *find_name(const std::vector<Name<T>> &names, T value)
@@ -235,6 +237,7 @@ json Settings::to_json() const
 	j["lista_de_palavras"] = word_list;
 	j["conquistas"] = achievements;
 	j["vestigios"] = relics;
+	j["dicas"] = hints;
 	j["mapa"] = advent::name_of(charting);
 	j["auxilios"] = json::array();
 	for (Aid aid : aids)
@@ -283,11 +286,13 @@ Settings Settings::from_json(const json &j)
 			    v.get<std::string>().starts_with("!"))
 				bad(key, "use até 8 letras, sem começar com \"!\"");
 			s.prefix = v.get<std::string>();
-		} else if (key == "lista_de_palavras" || key == "conquistas" || key == "vestigios") {
+		} else if (key == "lista_de_palavras" || key == "conquistas" || key == "vestigios" ||
+			   key == "dicas") {
 			if (!v.is_boolean())
 				bad(key, "use true ou false");
 			(key == "conquistas"  ? s.achievements
 			 : key == "vestigios" ? s.relics
+			 : key == "dicas"     ? s.hints
 					      : s.word_list) = v.get<bool>();
 		} else if (key == "mapa") {
 			if (!v.is_string() || !parse_charting(fold(v.get<std::string>()), s.charting))

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Name=Adventure BR
+GenericName=Aventura em texto pelo chat da Twitch
+Comment=O chat da Twitch explora a Caverna Colossal
+Exec=advent-twitch --hud
+Icon=utilities-terminal
+Terminal=true
+Type=Application
+Categories=Game;AdventureGame;
+Keywords=adventure;twitch;caverna;texto;

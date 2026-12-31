@@ -13,25 +13,21 @@ jobs:
     permissions:
       packages: write
       contents: read
-    env:
-      MAKEFLAGS: -j3
-      IMAGE_NAME: adventure
     steps:
-      - uses: actions/checkout@v3
-      - name: Build image
-        run: docker build . --file Dockerfile --tag $IMAGE_NAME --label "runnumber=${GITHUB_RUN_ID}"
-      - name: Log in to registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-      - name: Push image
+      - uses: actions/checkout@v4
+      - name: Constrói
         run: |
-          IMAGE_ID=ghcr.io/${{ github.repository_owner }}/$IMAGE_NAME
-          # Change all uppercase to lowercase
-          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
-          # Strip git ref prefix from version
-          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
-          # Use Docker `latest` tag convention
-          [ "$VERSION" == "master" ] && VERSION=latest
-          echo IMAGE_ID=$IMAGE_ID
-          echo VERSION=$VERSION
-          docker tag $IMAGE_NAME $IMAGE_ID:$VERSION
-          docker push $IMAGE_ID:$VERSION
+          docker build . --tag adventure --label "runnumber=${GITHUB_RUN_ID}"
+          docker build . --target twitch --tag adventure-twitch --label "runnumber=${GITHUB_RUN_ID}"
+      - name: Entra no registro
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Publica
+        run: |
+          # O registro só aceita minúsculas; master vira latest
+          owner=$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')
+          version=${GITHUB_REF##*/}
+          [ "$version" = master ] && version=latest
+          for name in adventure adventure-twitch; do
+            docker tag "$name" "ghcr.io/$owner/$name:$version"
+            docker push "ghcr.io/$owner/$name:$version"
+          done

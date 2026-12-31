@@ -233,9 +233,51 @@ void Session::do_remember_order(Order order, const Message &m, const std::string
 	case Order::forget:
 		ask_forget(m, rest);
 		break;
+	case Order::hint:
+		give_hint(m);
+		break;
+	case Order::hints:
+		settings_.hints = !settings_.hints;
+		notice(settings_.hints ? "Dicas ligadas: quando a expedição parar em um lugar difícil, eu aviso."
+				       : "Dicas desligadas.");
+		save_state();
+		offer_hint();
+		break;
 	default:
 		break;
 	}
+}
+
+// ---- dicas --------------------------------------------------------------------
+
+void Session::offer_hint()
+{
+	const Hint *hint = history_.now().hint();
+
+	if (!settings_.hints || !hint || game().pending != ADV_WAIT_COMMAND ||
+	    history_.hinted().count(hint->id) ||
+	    !offered_.insert(std::to_string(campaign_.id) + "." + std::to_string(expedition_->number()) + " " +
+			     hint->id).second)
+		return;
+	notice(question_of(*hint) + " !dica conta o que o jogo sabe, sem gastar pontos.");
+}
+
+void Session::give_hint(const Message &m)
+{
+	const Hint *hint = history_.now().hint();
+
+	if (!once("dica", m.role >= Role::moderator ? 0 : 5'000))
+		return;
+	if (!settings_.hints)
+		return notice("As dicas estão desligadas.");
+	if (!hint || game().pending != ADV_WAIT_COMMAND)
+		return notice("Nenhuma dica agora. Só há algumas, e elas aparecem depois de um tempo no mesmo "
+			      "lugar.");
+	if (!history_.hinted().count(hint->id)) {
+		introduce(m.user);
+		expedition_->note("dica", { { "qual", hint->id }, { "quem", m.user } });
+	}
+	notice("Dica: " + answer_of(*hint));
 }
 
 // ---- vestígios ----------------------------------------------------------------
