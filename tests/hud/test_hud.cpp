@@ -551,7 +551,7 @@ struct Site {
 					  std::lock_guard lock(mutex);
 
 					  commands.push_back(std::move(s));
-				  } })
+				  }, {} })
 	{
 	}
 
@@ -751,7 +751,7 @@ void run_look()
 	CHECK(check({ { "som", { { "musica", 0 } } } })["som"]["efeitos"] == look["som"]["efeitos"]);
 	// Cada formato tem os mesmos quadros, e nenhum sai da tela
 	for (const char *format : { "horizontal", "vertical" }) {
-		CHECK(look[format].size() == 10);
+		CHECK(look[format].size() == 11);
 		for (const auto &[name, box] : look[format].items()) {
 			CHECK(look["horizontal"].contains(name));
 			CHECK(box["x"].get<int>() + box["l"].get<int>() <= 100);
@@ -934,7 +934,7 @@ const json shapes = json::parse(R"({
 		"texto": "", "acao": "", "lugar": {"id": "", "nome": ""},
 		"objetos": [{"id": "", "nome": ""}], "inventario": [{"id": "", "nome": ""}],
 		"tesouros": [{"id": "", "nome": ""}], "lampada": "", "anoes": 0, "fechando": true,
-		"pontos": {"valor": 0, "maximo": 0}, "expedicao": 0, "fase": "", "modo": "", "vez": "",
+		"pontos": {"valor": 0, "maximo": 0}, "expedicao": 0, "campanha": "", "fase": "", "modo": "", "vez": "",
 		"fila": [""], "votos": [{"acao": "", "votos": 0, "nomes": [""]}], "restam": 0,
 		"parado": true, "fim": "", "avisos": [{"n": 0, "texto": ""}]
 	},
@@ -953,7 +953,25 @@ const json shapes = json::parse(R"({
 		"ambiente": {"som": "", "legenda": ""}, "musica": {"som": "", "legenda": ""}
 	},
 	"auxilios": {},
-	"midia": {"versao": 0}
+	"midia": {"versao": 0},
+	"conquistas": {
+		"campanha": "", "secretas": 0,
+		"obtidas": [{"id": "", "nome": "", "texto": "", "individual": true, "expedicao": 0, "acao": "",
+			"quem": [""], "quantas": 0}],
+		"faltam": [{"id": "", "nome": "", "texto": "", "individual": true}],
+		"recentes": [{"n": 0, "id": "", "nome": "", "texto": "", "quem": [""]}]
+	},
+	"diario": {
+		"campanha": "", "atual": 0, "versao": 0,
+		"expedicoes": [{"n": 0, "acoes": 0, "lugares": 0, "mortes": 0, "votacoes": 0, "tesouros": [""],
+			"fim": "", "pessoas": 0, "comeco": 0, "ultima": 0}]
+	}
+})");
+
+// Um passo do diário: nem todos têm tudo, mas nenhum tem mais do que isto
+const json step_shape = json::parse(R"({
+	"tipo": "", "hora": 0, "n": 0, "acao": "", "origem": "", "quem": [""], "desfeita": true,
+	"quantas": 0, "nome": "", "texto": "", "de": 0, "entre": [""], "fatos": [{"tipo": "", "texto": ""}]
 })");
 
 bool fits(const json &j, const json &shape, bool may_be_null = false)
@@ -983,7 +1001,7 @@ bool fits(const json &j, const json &shape, bool may_be_null = false)
 void run_traffic(const fs::path &web)
 {
 	fs::path dir = clean_directory("trafego");
-	hud::Hud page({ 0, web, {}, {}, {}, dir, {} });
+	hud::Hud page({ 0, web, {}, {}, {}, dir, {}, {} });
 	std::string all;
 	std::atomic<bool> stop{ false };
 	std::thread reader([&] {
@@ -1062,7 +1080,7 @@ void run_traffic(const fs::path &web)
 	}
 	std::this_thread::sleep_for(std::chrono::milliseconds(300));
 	stop = true;
-	page.show(session.history(), 1, true);
+	page.show(session.history(), session.memory(), true);
 	reader.join();
 
 	std::set<std::string> phases, modes, channels;
@@ -1113,6 +1131,121 @@ void run_traffic(const fs::path &web)
 	CHECK(all.find(page.server().key()) == std::string::npos);
 }
 
+// ---- o diário -----------------------------------------------------------------
+
+void run_diary(const fs::path &web)
+{
+	fs::path dir = clean_directory("diario");
+	hud::Hud page({ 0, web, {}, {}, {}, dir, {}, {} });
+	Settings settings;
+	Session::Hooks hooks;
+	Millis now = 0;
+	std::int64_t clock = 1'700'000'000;
+	int count = 0;
+
+	settings.relics = true;
+	settings.relic_chance = 100;
+	settings.mode = Mode::direct;
+	hooks.sync = false;
+	hooks.seed = [] { return 3u; };
+	hooks.wall = [&] { return clock += 7; };
+
+	Session session(settings, dir, hooks);
+	auto say = [&](const std::string &user, const std::string &text, Role role = Role::everyone) {
+		session.message(now += 6'000, { "m" + std::to_string(++count), "SEGREDO-" + user, user, user, text, role, {} });
+		page.update(session, session.take_output());
+	};
+	auto get = [&](const std::string &path, int status = 200) {
+		httplib::Client c("127.0.0.1", page.server().port());
+		auto r = c.Get(path);
+
+		CHECK(r && r->status == status);
+		return r ? r->body : "";
+	};
+	auto stream = [&](const char *path, const Headers &headers = {}) {
+		return read_stream(page.server().port(), path, headers, [](const std::string &s) {
+			return s.find("event: som\n") != std::string::npos; // o último canal
+		});
+	};
+	const Headers key = { { "X-Chave", page.server().key() } };
+
+	session.start(0);
+	page.update(session, session.take_output());
+	say("ana", "não");
+	say("ana", "casa");
+	say("bia", "pegar lâmpada");
+	say("ana", "xazzu");
+	for (int i = 0; i < 60 && !session.memory().fall(); ++i)
+		say("bia", i % 2 ? "leste" : "oeste"); // no escuro, até cair
+	CHECK(session.memory().fall().has_value());
+	say("ana", "!epitafio texto ainda pendente");
+
+	// Só o painel vê o que espera aprovação
+	CHECK(session.memory().pending().size() == 1);
+	CHECK(stream("/eventos").find("ainda pendente") == std::string::npos);
+	CHECK(get("/diario/1.json").find("ainda pendente") == std::string::npos);
+	CHECK(stream("/painel/eventos", key).find("ainda pendente") != std::string::npos);
+	say("dono", "!aprovar tudo", Role::streamer);
+	say("ana", "não"); // não quer voltar
+	CHECK(session.expedition().game().pending == ADV_OVER);
+
+	const json first = json::parse(get("/diario/1.json"));
+
+	CHECK(first["n"] == 1 && first["fim"] == "ruim" && first["mortes"] == 1);
+	CHECK(first["participantes"] == json({ "ana", "bia" }));
+	CHECK(first["comeco"].is_number() && first["comeco"] < first["ultima"]);
+	for (const auto &step : first["passos"]) {
+		CHECK(step.contains("tipo") && step["fatos"].is_array());
+		for (const auto &[name, value] : step.items())
+			if (!step_shape.contains(name) || !fits(value, step_shape[name])) {
+				if (name == "votos" && value.is_object())
+					continue;
+				std::printf("fora do formato: %s em %s\n", name.c_str(), step.dump().c_str());
+				++failures;
+			}
+	}
+
+	// Depois que outra começa, o diário da primeira vem do arquivo, e é o mesmo
+	say("dono", "!reiniciar", Role::streamer);
+	CHECK(session.expedition().number() == 2);
+
+	const json again = json::parse(get("/diario/1.json"));
+
+	CHECK(again == first);
+	if (again != first)
+		std::printf("%s\n%s\n", first.dump().c_str(), again.dump().c_str());
+	say("caio", "não");
+	say("caio", "casa");
+	say("caio", "xazzu"); // a queda foi perto daqui, no último lugar que se reconhecia
+	say("caio", "acender lâmpada");
+
+	const std::string all = get("/diario/2.json") + get("/diario/1.json") + stream("/eventos") + get("/diario");
+
+	CHECK(all.find("SEGREDO") == std::string::npos);
+	get("/diario/3.json", 404);
+	get("/diario/0.json", 404);
+	get("/diario/99999999999.json", 404);
+	get("/diario/..%2f1.json", 404);
+
+	// Outra campanha tem outro diário
+	say("dono", "!campanha nova Outra", Role::streamer);
+	CHECK(json::parse(get("/diario/1.json"))["acoes"] == 0);
+	get("/diario/2.json", 404);
+	say("dono", "!campanha principal", Role::streamer);
+	CHECK(json::parse(get("/diario/1.json")) == first);
+
+	// Quem pediu para ser esquecido some das páginas
+	say("ana", "!esquecer");
+	say("ana", "!esquecer");
+	for (const char *n : { "1", "2" }) {
+		const json diary = json::parse(get("/diario/" + std::string(n) + ".json"));
+
+		CHECK(diary.dump().find("\"ana\"") == std::string::npos);
+		CHECK(diary["passos"].dump().find("alguém") != std::string::npos || *n == '2');
+	}
+	CHECK(json::parse(get("/diario/1.json"))["acoes"] == first["acoes"]);
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -1124,6 +1257,8 @@ int main(int argc, char **argv)
 		run_names(web);
 	else if (test == "cena" && argc > 3)
 		run_scene(static_cast<unsigned>(std::atoi(argv[2])), static_cast<unsigned>(std::atoi(argv[3])));
+	else if (test == "diario")
+		run_diary(web);
 	else if (test == "segredo" && argc > 3)
 		run_secrecy(static_cast<unsigned>(std::atoi(argv[2])),
 			    static_cast<unsigned>(std::atoi(argv[3])));

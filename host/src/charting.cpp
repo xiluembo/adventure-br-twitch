@@ -126,7 +126,7 @@ std::string Session::presentable(const Message &m, const std::string &text, int 
 	if (link || std::any_of(settings_.banned_text.begin(), settings_.banned_text.end(),
 				[&](const auto &w) { return folded.find(fold(w)) != std::string::npos; })) {
 		if (once("texto vetado", repeat))
-			notice("Esse texto não pode ir para o mapa.");
+			notice("Esse texto não pode aparecer.");
 		return "";
 	}
 	return clean;
@@ -397,6 +397,10 @@ void Session::remember_message(const Message &m, json undo)
 // A mensagem que escreveu no mapa foi apagada do chat
 void Session::unwrite(const std::string &message)
 {
+	if (auto c = carved_.find(message); c != carved_.end()) {
+		bury(c->second.first, c->second.second);
+		carved_.erase(c);
+	}
 	for (auto w = written_.begin(); w != written_.end(); ++w) {
 		if (w->first != message)
 			continue;
@@ -414,7 +418,7 @@ void Session::unwrite(const std::string &message)
 	}
 }
 
-// Tudo o que alguém escreveu sai do mapa
+// Tudo o que alguém escreveu sai do mapa e das paredes
 void Session::erase_writings(const std::string &user)
 {
 	const json change = { { "faz", "esquece" }, { "quem", user } };
@@ -426,6 +430,8 @@ void Session::erase_writings(const std::string &user)
 	after.apply(change, map);
 	if (after.draw(map, none) != before)
 		note_safely("mapa", change);
+	if (memory_->wrote_relics(user))
+		note_safely("vestigio", change);
 }
 
 void Session::note_safely(const std::string &type, const json &data)

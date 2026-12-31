@@ -18,7 +18,8 @@
 		"morte": { "arquivo": "morte", "legenda": "Um acorde triste" },
 		"fumaca": { "arquivo": "fumaca", "legenda": "Uma nuvem de fumaça" },
 		"vitoria": { "arquivo": "vitoria", "legenda": "Fanfarra" },
-		"fim": { "arquivo": "fim", "legenda": "Acorde final" }
+		"fim": { "arquivo": "fim", "legenda": "Acorde final" },
+		"conquista": { "arquivo": "conquista", "legenda": "Sininhos de conquista" }
 	},
 	"ambientes": [
 		{ "quando": { "fim": true } },

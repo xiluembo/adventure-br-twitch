@@ -28,6 +28,8 @@ struct Options {
 	std::filesystem::path directory; // onde ficam a chave do painel e a aparência
 	std::function<void(std::string)> command; // o que o painel mandou, como se digitado.
 						  // Chamado de outra linha de execução.
+	std::function<std::string(int)> diary; // o diário de uma expedição, em JSON, ou "" se não
+					       // há. Também de outra linha de execução.
 };
 
 class Server {

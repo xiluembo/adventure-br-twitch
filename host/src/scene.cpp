@@ -51,7 +51,7 @@ const std::vector<std::string> &Scene::all_sounds()
 	static const std::vector<std::string> all = {
 		"passos", "pegar", "largar", "tesouro", "ferro", "lampada-acesa", "lampada-apagada",
 		"lampada-fraca", "anao", "faca", "golpe", "pirata", "roubo", "sino", "clarao",
-		"morte", "fumaca", "vitoria", "fim",
+		"morte", "fumaca", "vitoria", "fim", "conquista",
 	};
 
 	return all;

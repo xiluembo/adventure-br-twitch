@@ -296,8 +296,48 @@ async function main() {
 		await shot(panel, "painel-mapa");
 		await panel.click("#cartografia summary");
 
+		// ---- a memória ----
+		const diary = await open("/diario", 1200, 900);
+		await until("o diário abre na expedição de agora", async () => /Expedição nº 1/.test(await text(diary, "#titulo")));
+		check(/xazzu/.test(await text(diary, "#passos")) && /forçada pelo streamer/.test(await text(diary, "#passos")), "o diário conta cada ação");
+		await until("depois de mostrar as novas, o quadro fica vazio", async () => !(await wide.locator("#conquistas li").count()), 9000);
+		for (const a of ["apagar lâmpada", "olhar"]) say("!forcar " + a);
+		for (const who of ["ana", "bia", "caio"]) say(`${who}: acender lâmpada`);
+		say("!apurar");
+		await until("a conquista aparece no HUD", async () => /Faça-se a luz/.test(await wide.locator("#conquistas").textContent()));
+		await sleep(shots ? 900 : 0);
+		await shot(wide, "hud-conquista");
+		await shot(tall, "hud-conquista-vertical");
+		await until("e no diário, sem recarregar", async () => /Conquista: Faça-se a luz/.test(await text(diary, "#passos")));
+		await panel.getByLabel("Inscrições de expedições passadas").check();
+		say("!forcar apagar lâmpada");
+		for (let i = 0; i < 60 && !/Ressurreição|Sim ou não/i.test(await text(wide, "#votos-titulo")); ++i) {
+			say("!forcar " + (i % 2 ? "leste" : "oeste"));
+			await sleep(60);
+		}
+		await sleep(1100); // intervalo_por_pessoa: ana acabou de votar
+		say(`ana: !epitafio ${HOSTILE} eu avisei`);
+		await panel.click("text=/Inscrições \\(/");
+		await until("a inscrição espera no painel", async () => (await text(panel, "#inscricoes")).includes(HOSTILE));
+		check(!(await text(diary, "body")).includes("eu avisei") && !(await text(plain, "body")).includes("eu avisei"), "e em mais lugar nenhum");
+		await panel.getByLabel(/^Aprovar 1\.1/).click();
+		await until("a inscrição é aprovada", async () => /aprovada/.test(await text(panel, "#inscricoes")));
+		await shot(panel, "painel-memoria");
+		await shot(diary, "diario");
+		await diary.selectOption("#filtro", "marcos");
+		check(!/apagar lâmpada/.test(await text(diary, "#passos")), "o filtro esconde as ações em que nada mudou");
+		await diary.click("#ir-conquistas");
+		await until("as conquistas abrem", async () => /Faça-se a luz/.test(await text(diary, "#obtidas")));
+		check(!/Pôr do sol|Passarinho valente/.test(await text(diary, "#s-conquistas")), "as secretas não têm nome");
+		await until("o foco vai para o que abriu", () => diary.evaluate(() => document.activeElement.id === "t-conquistas"));
+		await shot(diary, "diario-conquistas");
+		await diary.setViewportSize({ width: 390, height: 800 });
+		check(await diary.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "o diário cabe no celular");
+		await shot(diary, "diario-celular");
+		say("!forcar sim");
+
 		// Todo controle tem nome, para quem não vê a tela
-		for (const [page, name] of [[panel, "painel"], [map, "mapa"], [plain, "texto"]]) {
+		for (const [page, name] of [[panel, "painel"], [map, "mapa"], [plain, "texto"], [diary, "diario"]]) {
 			const nameless = await page.evaluate(() => [...document.querySelectorAll("button, input, select, a, iframe, [tabindex]")]
 				.filter((e) => !(e.getAttribute("aria-label") || e.getAttribute("title") || e.textContent.trim() || e.labels?.length))
 				.map((e) => e.outerHTML.slice(0, 120)));
@@ -328,10 +368,21 @@ async function main() {
 		await panel.click("#reiniciar");
 		await until("outra expedição começa", async () => /Expedição 2/.test(await text(wide, "#situacao")));
 		await until("o mapa recomeça vazio", async () => (await map.locator(".lugar").count()) <= 1);
+		await diary.evaluate(() => (location.hash = "#1"));
+		await until("o diário da anterior continua lá", async () => /Expedição nº 1/.test(await text(diary, "#titulo")) &&
+			/Conquista: Faça-se a luz/.test(await text(diary, "#passos")));
+		await panel.getByLabel("Outra campanha").fill("Noite dois");
+		await panel.keyboard.press("Enter");
+		await until("a campanha muda em tudo", async () => /Noite dois/.test(await text(diary, "#campanha")) &&
+			/Noite dois · Expedição 1/.test(await text(wide, "#situacao")));
+		await panel.selectOption("#campanhas", "Principal");
+		await until("e volta", async () => /Expedição 2/.test(await text(wide, "#situacao")));
 		check(errors.length === 0, "erros nas páginas:\n" + errors.join("\n"));
 		say("@sair");
 		await until("o programa sai com as páginas abertas", () => !running);
 		await until("o painel avisa que perdeu o jogo", async () => /Sem conexão/.test(await text(panel, "#problema")));
+	} catch (e) {
+		check(false, String(e));
 	} finally {
 		await browser.close();
 		if (running) game.kill();

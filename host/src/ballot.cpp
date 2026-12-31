@@ -13,7 +13,17 @@ void Ballot::cast(const std::string &user, const std::string &message, const Int
 		old->second.message = message;
 		return;
 	}
-	votes_[user] = Vote{ message, intent.key, next_++ };
+	votes_[user] = Vote{ message, intent.key, next_++, old == votes_.end() ? "" : old->second.key };
+}
+
+std::map<std::string, std::string> Ballot::switched() const
+{
+	std::map<std::string, std::string> all;
+
+	for (const auto &[user, vote] : votes_)
+		if (!vote.before.empty())
+			all[user] = options_.at(vote.before).label;
+	return all;
 }
 
 bool Ballot::retract_user(const std::string &user) { return votes_.erase(user) > 0; }

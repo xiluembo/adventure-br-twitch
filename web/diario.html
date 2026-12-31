@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Diário — Adventure BR</title>
+<link rel="stylesheet" href="/css/comum.css">
+<link rel="stylesheet" href="/css/pagina.css">
+<script type="module" src="/js/diario.js"></script>
+</head>
+<body class="pagina-diario">
+<header>
+	<h1>Diário <span id="campanha"></span></h1>
+	<p id="ligacao" role="status"></p>
+</header>
+<nav aria-labelledby="t-expedicoes">
+	<h2 id="t-expedicoes">Expedições</h2>
+	<ol id="expedicoes"></ol>
+	<a href="#conquistas" id="ir-conquistas">Conquistas</a>
+</nav>
+<main>
+	<section id="s-expedicao" aria-labelledby="titulo">
+		<h2 id="titulo" tabindex="-1">…</h2>
+		<p id="resumo"></p>
+		<p id="tesouros"></p>
+		<details id="d-participantes"><summary>Participantes (<span id="quantos">0</span>)</summary><p id="participantes"></p></details>
+		<div class="campos">
+			<label>Mostrar
+				<select id="filtro">
+					<option value="tudo">Tudo o que aconteceu</option>
+					<option value="marcos">Só os acontecimentos</option>
+				</select>
+			</label>
+			<button id="mais" hidden>Mostrar as ações anteriores</button>
+		</div>
+		<ol id="passos"></ol>
+	</section>
+	<section id="s-conquistas" aria-labelledby="t-conquistas" hidden>
+		<h2 id="t-conquistas" tabindex="-1">Conquistas</h2>
+		<p id="placar"></p>
+		<h3>Obtidas nesta campanha</h3>
+		<ul id="obtidas" class="premios"></ul>
+		<h3>Por obter</h3>
+		<ul id="faltam" class="premios"></ul>
+		<p id="secretas" class="nota"></p>
+	</section>
+</main>
+</body>
+</html>

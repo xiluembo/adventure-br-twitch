@@ -46,7 +46,82 @@ void keep(std::deque<json> &list, json item, std::size_t limit)
 
 } // namespace
 
-void Hud::publish(const History &history, json state, const json &aids)
+namespace {
+
+Options with_diary(Options options, std::function<std::string(int)> diary)
+{
+	options.diary = std::move(diary);
+	return options;
+}
+
+} // namespace
+
+Hud::Hud(Options options)
+	: server_(with_diary(std::move(options), [this](int expedition) { return read(expedition); }))
+{
+}
+
+// A de agora está pronta; as outras saem do arquivo delas quando alguém quer ver
+std::string Hud::read(int expedition)
+{
+	std::filesystem::path directory;
+	std::shared_ptr<const Memory> reader;
+
+	{
+		std::lock_guard lock(diary_mutex_);
+
+		if (expedition == expedition_)
+			return diary_;
+		directory = directory_;
+		reader = reader_;
+	}
+	try {
+		const auto path = expedition_file(directory, expedition);
+
+		if (directory.empty() || !std::filesystem::exists(path))
+			return "";
+		return read_diary(path, *reader).dump(-1, ' ', false, json::error_handler_t::replace);
+	} catch (const std::exception &) {
+		return ""; // ilegível: o terminal já disse, ao abrir
+	}
+}
+
+// true se alguém acabou de ganhar uma conquista
+bool Hud::remember(const Memory &memory, const std::string &campaign, const std::filesystem::path &directory)
+{
+	if (memory.version() == remembered_)
+		return false;
+	remembered_ = memory.version();
+
+	json achievements = memory.achievements();
+	const int last = achievements["recentes"].empty() ? 0 : achievements["recentes"].back()["n"].get<int>();
+	std::string diary = memory.diary().dump(-1, ' ', false, json::error_handler_t::replace);
+	auto reader = std::make_shared<const Memory>(memory.reader());
+	bool other;
+
+	{
+		std::lock_guard lock(diary_mutex_);
+
+		other = directory != directory_;
+		diary_ = std::move(diary);
+		expedition_ = memory.expedition();
+		directory_ = directory;
+		reader_ = std::move(reader);
+	}
+	achievements["campanha"] = campaign;
+	server_.publish("conquistas", achievements);
+	server_.publish("diario", { { "campanha", campaign },
+				    { "atual", memory.expedition() },
+				    { "versao", memory.version() },
+				    { "expedicoes", memory.summaries() } });
+
+	const bool award = awarded_ && !other && last > *awarded_;
+
+	awarded_ = last;
+	return award;
+}
+
+void Hud::publish(const History &history, json state, const json &aids, bool award)
 {
 	state.update(history.now().state());
 	state["avisos"] = notices_;
@@ -78,8 +153,12 @@ void Hud::publish(const History &history, json state, const json &aids)
 
 	if (heard_ && heard < *heard_)
 		heard_ = 0;
-	server_.show(state, heard_ && heard > *heard_ ? history.now().sounds()
-						      : std::vector<std::string>());
+
+	auto sounds = heard_ && heard > *heard_ ? history.now().sounds() : std::vector<std::string>();
+
+	if (award)
+		sounds.push_back("conquista");
+	server_.show(state, sounds);
 	heard_ = heard;
 }
 
@@ -87,7 +166,18 @@ void Hud::update(const Session &session, const std::vector<Output> &said, bool r
 {
 	View view = session.view();
 	const adv_game &game = session.expedition().game();
+	const Memory &memory = session.memory();
+
+	if (memory.version() != remembered_) {
+		campaigns_ = json::array();
+		for (const auto &c : session.campaigns())
+			campaigns_.push_back(c.name);
+		inscriptions_ = memory.inscriptions();
+	}
+
+	const bool award = remember(memory, session.campaign().name, session.campaign().directory);
 	json state = { { "expedicao", view.expedition },
+		       { "campanha", session.campaign().name },
 		       { "fase", name_of(view.phase) },
 		       { "modo", advent::name_of(view.mode) },
 		       { "vez", view.holder },
@@ -114,7 +204,8 @@ void Hud::update(const Session &session, const std::vector<Output> &said, bool r
 	if (view.left)
 		state["restam"] = *view.left;
 	publish(session.history(), std::move(state),
-		session.history().aids().show(session.settings().aids, session.history().now().map(), game));
+		session.history().aids().show(session.settings().aids, session.history().now().map(), game),
+		award);
 
 	server_.publish("painel",
 			{ { "bloqueados", session.blocked() },
@@ -122,13 +213,19 @@ void Hud::update(const Session &session, const std::vector<Output> &said, bool r
 			  { "auxilios", session.settings().to_json()["auxilios"] },
 			  { "rodada", session.settings().round / 1000 },
 			  { "desfazer", session.expedition().undoable() },
+			  { "campanhas", campaigns_ },
+			  { "vestigios", session.settings().relics },
+			  { "inscricoes", inscriptions_ },
 			  { "registro", log_ } },
 			true);
 }
 
-void Hud::show(const History &history, int expedition, bool over)
+void Hud::show(const History &history, const Memory &memory, bool over)
 {
-	publish(history, { { "expedicao", expedition },
+	const bool award = remember(memory, "", {});
+
+	publish(history, { { "expedicao", memory.expedition() },
+		  { "campanha", "" },
 		  { "fase", over ? "fim" : "jogando" },
 		  { "modo", "reproducao" },
 		  { "vez", "" },
@@ -137,7 +234,7 @@ void Hud::show(const History &history, int expedition, bool over)
 		  { "restam", nullptr },
 		  { "parado", false },
 		  { "fim", nullptr } },
-		json::object());
+		json::object(), award);
 }
 
 std::string Hud::greeting() const
@@ -146,6 +243,7 @@ std::string Hud::greeting() const
 	       "HUD vertical:    " + address() + "/hud?formato=vertical\n" + //
 	       "Mapa:            " + address() + "/mapa\n" + //
 	       "Só texto:        " + address() + "/texto\n" + //
+	       "Diário:          " + address() + "/diario\n" + //
 	       "Painel:          " + address() + "/painel#" + server_.key() + "\n" + //
 	       "O endereço do painel tem uma chave: não o mostre na transmissão.";
 }

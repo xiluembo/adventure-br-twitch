@@ -64,7 +64,8 @@ json default_look()
 		     { "votos", box(66, 45, 32, 28) },
 		     { "inventario", box(66, 75, 32, 22) },
 		     { "notas", box(40, 19, 24, 18) },
-		     { "legendas", box(2, 38, 40, 6) } } },
+		     { "legendas", box(2, 38, 40, 6) },
+		     { "conquistas", box(2, 26, 36, 11) } } },
 		 { "vertical",
 		   { { "cena", box(0, 0, 100, 40) },
 		     { "lugar", box(3, 2, 94, 5) },
@@ -75,7 +76,8 @@ json default_look()
 		     { "inventario", box(3, 82, 45, 16) },
 		     { "avisos", box(50, 82, 47, 16) },
 		     { "notas", box(50, 19, 47, 14) },
-		     { "legendas", box(3, 28, 46, 5) } } } };
+		     { "legendas", box(3, 28, 46, 5) },
+		     { "conquistas", box(3, 18, 46, 9) } } } };
 }
 
 json check_look(const json &wanted, const std::function<bool(const std::string &)> &has_theme)

@@ -172,6 +172,10 @@ def draw(name):
         s = new(2.4)
         for t, f in ((0, 392), (.35, 330), (.7, 262)):
             s.tone(t, f, 1.6, .25, overtones=(1, .5, .2), decay=3)
+    elif name == "conquista":
+        s = new(1.4)
+        for t, f in ((0, 784), (.09, 988), (.18, 1175), (.27, 1568)):
+            s.tone(t, f, 1.0, .2, overtones=(1, 0, .3), decay=5)
     elif name == "agua":
         s = new(6, rate=SLOW, loop=True)
         s.bed(.3, 1100, .25, 3)

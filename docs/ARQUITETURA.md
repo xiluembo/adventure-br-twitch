@@ -243,6 +243,9 @@ mensagem ─► Session ─► understand() ─► Ballot ─► Expedition::sub
 | `Chart` | O que os jogadores escreveram por cima do mapa, sem alterá-lo |
 | `Aids` | Os auxílios: a única classe daqui que mostra o que o público não sabe |
 | `History` | A cena de cada ação, para acompanhar `!desfazer` e a retomada |
+| `Observer` | Transforma cada passo do registro em fatos: "lugar novo", "morte no poço" |
+| `Rules`, `Progress` | As conquistas: regras em dados sobre os fatos, e quanto falta para cada uma |
+| `Memory` | O que a campanha lembra: diário, conquistas e inscrições de todas as expedições |
 | `Intent` | O que uma mensagem quer. Mensagens com a mesma `key` têm o mesmo efeito no jogo |
 
 - **O núcleo não sabe que há um chat.** Só recebe linhas, as mesmas que o terminal
@@ -255,6 +258,12 @@ mensagem ─► Session ─► understand() ─► Ballot ─► Expedition::sub
   registro refaz o mapa, com notas e autores.
 - **Notas são a exceção ao item acima:** aparecem como foram escritas, sem controles, marcas
   invisíveis nem endereços, e só como texto.
+- **A memória também sai do registro.** Não há outro arquivo: ao abrir, todas as expedições da
+  campanha são repetidas, e delas saem o diário, as conquistas e as inscrições. As linhas
+  `conquista` só dizem o que já foi anunciado; sem elas, a conta chega às mesmas.
+- **Fatos só vêm de eventos públicos.** Uma conquista não tem como contar o que o jogo escondeu.
+- **`!esquecer` é a exceção ao registro que só cresce.** Troca o arquivo inteiro de uma vez, e
+  muda só quem e o que foi escrito: as entradas do jogo e os estados ficam, e a repetição confere.
 - **Só eventos públicos** saem em `Output`. `View` é o que se pode mostrar da votação.
 
 O host só é compilado com `ADVENT_BUILD_HOST=ON`, como nos presets `dev` e `sanitize`. O
@@ -307,9 +316,11 @@ Session ─► View ────────────────────
   os contadores nunca entram em `Scene`, então não há o que esconder no navegador.
 - **Cada canal chega inteiro.** Uma página que abre no meio, ou reconecta, recebe o estado de
   agora e está em dia. Os canais públicos são `estado`, `mapa`, `lembrancas`, `auxilios`, `cena`,
-  `som`, `midia` e `aparencia`; `painel` e `arquivos` só saem com a chave.
+  `som`, `midia`, `aparencia`, `conquistas` e `diario`; `painel` e `arquivos` só saem com a chave.
 - **O tempo da rodada corre na página.** O servidor manda quanto falta e há quanto tempo o
   aviso foi feito, e só avisa de novo se o prazo mudar.
+- **O diário vem por pedido.** O canal `diario` só tem o índice e uma versão. A página pede
+  `/diario/<n>.json`; a expedição de agora já está pronta, e as outras são lidas do arquivo delas.
 - **O manifesto não vai para a página.** O servidor aplica as regras e manda só as camadas de
   agora: um manifesto com nomes de lugares ainda não vistos seria uma revelação.
 - **Arquivos trocados** são percebidos por nome, tamanho e data, uma vez por segundo. O número da
@@ -419,6 +430,13 @@ Os testes `sessao`:
 | `mapa` | Os três modos, notas, palpites, lugares unidos, auxílios, moderação e retomada |
 | `configuracao`, `documentado` | Valores errados, e `SESSAO.md` em dia |
 | `vitoria` | A partida de 350 pontos, retomada do registro e terminada por votação |
+| `conquistas.regras` | Cada uma das 38, com uma cena que a dá e outra que chega perto |
+| `conquistas.vitoria` | As que a partida de 350 pontos dá, e as que não pode dar |
+| `conquistas.arquivo`, `conquistas.documentado` | Regras mudadas e erradas, e `CONQUISTAS.md` em dia |
+| `memoria.registro` | 12 chats aleatórios: o diário e as conquistas são os mesmos ao vivo, ao reabrir, e sem as linhas `conquista` |
+| `memoria.esquecer`, `memoria.nomes` | O nome, o identificador e os textos somem de todos os arquivos, e a partida volta igual |
+| `memoria.vestigios` | Quem pode escrever, aprovação, achado único, e a sorte do jogo intacta |
+| `memoria.campanhas`, `memoria.anuncios` | Trocar e retomar; o que é anunciado, e uma vez só |
 | `roteiro.*` | Transmissões curtas: modos, empates, moderação, fins de jogo |
 
 Os testes `twitch` não usam a internet. `tests/twitch/fake.cpp` é uma Twitch simulada, escrita
@@ -447,6 +465,7 @@ Os testes `hud`:
 | `historia` | Desfazer e retomar dão a mesma cena e o mesmo mapa |
 | `mapa`, `aparencia` | Regras do mapa, e o que a aparência recusa |
 | `midia` | Camadas, variantes e manifestos errados; imagem, som e tema trocados com o servidor no ar |
+| `diario` | O diário ao vivo e o lido do arquivo são iguais; sem identificadores nem textos por aprovar |
 | `servidor` | Chave, outros sites, caminhos para fora da pasta, excesso de conexões |
 | `programa` | Jogar, retomar e reproduzir sem alterar o registro |
 | `navegador` | As páginas no Chromium: seis temas, dois formatos, fundo transparente, painel, editor do mapa pelo teclado, arquivos trocados, sons, página só de texto e nomes hostis. Pulado sem Node.js e Playwright |

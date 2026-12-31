@@ -30,7 +30,9 @@ enum class Order {
 	choose, force, undo, restart, call_vote, confirm, refuse,
 	// o mapa
 	name_place, note, mark, unmark, remember, erase, sketch, link, cut, unite, separate, move,
-	charting, aid
+	charting, aid,
+	// a memória da comunidade
+	achievements, recap, epitaph, approve, reject, relics, campaign, forget
 };
 
 struct Settings {
@@ -59,6 +61,11 @@ struct Settings {
 	std::set<Aid> aids;
 	int max_note = 120;             // letras de uma nota no mapa
 	std::vector<std::string> banned_text; // não entra em nomes e notas
+
+	bool achievements = true;
+	bool relics = false;            // inscrições de expedições que acabaram mal
+	int relic_chance = 50;          // de cada 100 vezes que se passa por uma
+	int keep_names_days = 0;        // depois disso, os nomes saem do registro; 0: nunca
 
 	int checkpoint_every = 25;
 	std::map<Order, Role> roles;    // só o que muda do padrão

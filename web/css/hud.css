@@ -81,3 +81,12 @@ h2 { font-size: .95em; font-weight: 600; color: var(--destaque); }
 #opcoes .primeiro b { font-weight: 800; }
 #opcoes span { font-variant-numeric: tabular-nums; font-weight: 700; }
 #opcoes small { grid-column: 1 / -1; color: var(--apagado); font-size: .78em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Só aparece quando alguém ganha algo */
+#q-conquistas { z-index: 2; }
+#conquistas li {
+	background: var(--fundo); border: calc(2 * var(--fio)) solid var(--destaque); border-radius: .7em;
+	padding: .4em .9em; line-height: 1.3; overflow-wrap: anywhere; animation: surgir .5s;
+}
+#conquistas b { color: var(--destaque); font: 700 1.2em/1.2 var(--serifa); }
+#conquistas small { color: var(--apagado); display: block; }

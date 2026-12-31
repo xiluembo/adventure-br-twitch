@@ -14,6 +14,7 @@ button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
 input::placeholder { color: var(--apagado); opacity: 1; }
 summary { cursor: pointer; }
+a { color: var(--destaque); }
 .nota { color: var(--apagado); font-size: .92em; }
 .botoes, .campos, .fichas, .linha { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
 .campos { gap: .7em 1.4em; }
@@ -87,3 +88,39 @@ h3 { font-size: .95rem; color: var(--apagado); }
 	.pagina-mapa main { grid-template-columns: 1fr; grid-template-rows: 3fr 2fr; }
 	.pagina-mapa aside { border-left: 0; }
 }
+
+.pagina-diario { display: grid; grid-template: "topo topo" auto "indice corpo" 1fr / minmax(0, 17rem) minmax(0, 1fr); gap: 1rem 2.4rem; max-width: 76rem; margin: auto; padding: 1.2rem; box-sizing: border-box; }
+.pagina-diario header { grid-area: topo; }
+.pagina-diario nav { grid-area: indice; align-self: start; position: sticky; top: 1rem; display: grid; gap: .6rem; max-height: calc(100vh - 2rem); overflow: auto; }
+.pagina-diario main { grid-area: corpo; min-width: 0; }
+.pagina-diario section:not([hidden]) { display: grid; gap: .8rem; }
+.pagina-diario h2:focus { outline: none; }
+#campanha { color: var(--destaque); font-weight: 400; }
+.pagina-diario nav a { display: block; padding: .35em .6em; color: inherit; text-decoration: none; border-left: 3px solid var(--linha); }
+.pagina-diario nav a:hover { color: var(--destaque); }
+.pagina-diario nav [aria-current] { border-color: var(--destaque); color: var(--destaque); font-weight: 700; }
+.pagina-diario nav small { display: block; color: var(--apagado); font-weight: 400; }
+#participantes { overflow-wrap: anywhere; padding-top: .4em; }
+#passos > li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .8em; padding: .45em 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+#passos time { color: var(--apagado); font-variant-numeric: tabular-nums; }
+#passos small { color: var(--apagado); }
+#passos .detalhe { display: block; }
+#passos .acao b { font-weight: 600; }
+#passos .acao b::before { content: "› "; color: var(--destaque); }
+#passos .conquista b { color: var(--destaque); }
+#passos .vestigio b { font-family: var(--serifa); font-style: italic; }
+#passos .desfeita { opacity: .75; }
+#passos ul { margin-top: .2em; }
+#passos ul li { padding-left: 1.1em; position: relative; }
+#passos ul li::before { content: "•"; position: absolute; left: .2em; color: var(--apagado); }
+#passos ul .desastre { color: var(--perigo); }
+#passos ul :is(.tesouro, .marco, .volta) { color: var(--destaque); }
+.premios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .8rem; }
+.premios li:not(.nota) { display: grid; gap: .2em; align-content: start; padding: .7em .9em; border: 1px solid var(--linha); border-radius: 8px; overflow-wrap: anywhere; }
+#obtidas li:not(.nota) { border-color: var(--destaque); }
+#obtidas b { color: var(--destaque); }
+.premios small { color: var(--apagado); }
+#inscricoes li { display: flex; flex-wrap: wrap; gap: .3em .6em; align-items: center; padding: .4em 0; border-bottom: 1px solid var(--linha); }
+#inscricoes p { flex: 1 1 14rem; overflow-wrap: anywhere; }
+#inscricoes small { display: block; color: var(--apagado); }
+@media (max-width: 48rem) { .pagina-diario { grid-template: "topo" auto "indice" auto "corpo" auto / minmax(0, 1fr); } .pagina-diario nav { position: static; max-height: 14rem; } }

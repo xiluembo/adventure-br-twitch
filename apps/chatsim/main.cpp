@@ -23,9 +23,11 @@ const char usage[] =
 	"  --config <arquivo>   configuração em JSON\n"
 	"  --pessoas <n>        gente simulada votando\n"
 	"  --nova               começa outra expedição em vez de retomar a última\n"
+	"  --campanha <nome>    outra campanha, criada se não existir (padrão: a última)\n"
 	"  --semente <n>        repete a sorte\n"
 	"  --roteiro <arquivo>  executa um roteiro, sem esperar o tempo passar\n"
 	"  --config-padrao      mostra a configuração padrão\n"
+	"  --conquistas-padrao  mostra as conquistas que vêm com o programa\n"
 	"\n" ADVENT_HUD_USAGE;
 
 Millis now()
@@ -45,7 +47,8 @@ void show(Session &session, HudOptions &hud)
 	hud.update(session, said);
 }
 
-int live(Session &session, int people, bool fresh, Inbox &inbox, HudOptions &hud)
+int live(Session &session, int people, const std::string &campaign, bool fresh, Inbox &inbox,
+	 HudOptions &hud)
 {
 	chatsim::Chat chat;
 	std::optional<chatsim::Crowd> crowd;
@@ -53,7 +56,7 @@ int live(Session &session, int people, bool fresh, Inbox &inbox, HudOptions &hud
 
 	if (people > 0)
 		crowd.emplace(people, static_cast<std::uint32_t>(begin));
-	session.start(0, fresh);
+	session.start(0, fresh, campaign);
 	show(session, hud);
 
 	std::thread reader([&] { inbox.listen(); });
@@ -101,7 +104,7 @@ std::optional<unsigned long> to_number(const char *s)
 
 int run(int argc, char **argv)
 {
-	std::string directory = "expedicoes", script;
+	std::string directory = "expedicoes", script, campaign;
 	Settings settings;
 	std::optional<unsigned long> seed;
 	int people = 0;
@@ -121,12 +124,16 @@ int run(int argc, char **argv)
 			std::printf("%s\n", Settings().to_json().dump(2).c_str());
 			return 0;
 		}
+		if (arg == "--conquistas-padrao") {
+			std::printf("%s", Rules::standard().c_str());
+			return 0;
+		}
 		if (arg == "--nova") {
 			fresh = true;
 			continue;
 		}
 		if (arg != "--pasta" && arg != "--config" && arg != "--pessoas" &&
-		    arg != "--semente" && arg != "--roteiro") {
+		    arg != "--semente" && arg != "--roteiro" && arg != "--campanha") {
 			std::fputs(usage, arg == "--help" || arg == "-h" ? stdout : stderr);
 			return arg == "--help" || arg == "-h" ? 0 : 2;
 		}
@@ -142,6 +149,8 @@ int run(int argc, char **argv)
 				read_file(value), nullptr, true, true));
 		else if (arg == "--roteiro")
 			script = value;
+		else if (arg == "--campanha")
+			campaign = value;
 		else if (auto n = to_number(value); !n || (arg == "--pessoas" && *n > 1000)) {
 			std::fprintf(stderr, "%s: use um número\n", arg.c_str());
 			return 2;
@@ -167,7 +176,7 @@ int run(int argc, char **argv)
 	Session session(settings, directory, hooks);
 
 	hud.open(directory, [&inbox](std::string line) { inbox.push(std::move(line)); });
-	return live(session, people, fresh, inbox, hud);
+	return live(session, people, campaign, fresh, inbox, hud);
 }
 
 } // namespace

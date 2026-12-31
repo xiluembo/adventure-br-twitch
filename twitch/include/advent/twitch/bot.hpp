@@ -23,6 +23,7 @@ struct Config {
 	Endpoints endpoints;
 	std::string client = default_client;
 	std::string channel; // vazio: o da própria conta
+	std::string campaign; // vazio: a última usada
 	std::filesystem::path credentials;
 
 	// Para o HUD: a sessão e o que ela disse. O último diz se o relógio dela está andando.

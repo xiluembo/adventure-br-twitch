@@ -32,11 +32,15 @@ public:
 	// Mais votadas antes; empatadas, a que chegou antes à contagem
 	std::vector<Option> ranking() const;
 
+	// De quem trocou de opção, a que tinha antes da última troca
+	std::map<std::string, std::string> switched() const;
+
 private:
 	struct Vote {
 		std::string message;
 		std::string key;
 		std::uint64_t order;
+		std::string before; // a opção anterior; "" se não trocou
 	};
 	std::map<std::string, Vote> votes_; // por pessoa
 	std::map<std::string, Intent> options_;
