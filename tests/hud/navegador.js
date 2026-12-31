@@ -186,7 +186,15 @@ async function main() {
 		say("!forcar largar chaves");
 		await until("o som do passo é pedido", async () => heard.includes("200 /sons/largar"));
 		await until("com legenda", async () => /Algo é largado/.test(await text(wide, "#legendas")));
-		say("!forcar pegar chaves");
+		for (const page of [wide, tall]) { // muitas de uma vez: nenhuma sai cortada
+			await until("as legendas cabem", async () => /Algo é/.test(await text(page, "#legendas")));
+			check(await page.evaluate(() => { const l = document.getElementById("legendas"); return l.scrollWidth <= l.clientWidth; }), "uma legenda cortada");
+		}
+		for (const s of ["pegar chaves", "largar chaves", "apagar lâmpada", "acender lâmpada", "pegar chaves"]) {
+			say("!forcar " + s);
+			await sleep(150);
+			check(await tall.evaluate(() => { const l = document.getElementById("legendas"); return l.scrollWidth <= l.clientWidth; }), "legenda cortada depois de " + s);
+		}
 		const sounds = fs.readdirSync(path.join(__dirname, "../../web/sons")).filter((f) => !f.endsWith(".json"));
 		const silent = await wide.evaluate(async (names) => {
 			const audio = new OfflineAudioContext(1, 1, 16000), bad = [];

@@ -148,7 +148,8 @@ function legendar(legenda) {
 	if (!legenda) return;
 	const li = el("li", {}, legenda);
 	$("legendas").append(li);
-	while ($("legendas").children.length > 3) $("legendas").firstChild.remove();
+	const l = $("legendas"); // as antigas dão lugar às novas, sem cortar nenhuma
+	while (l.children.length > 1 && l.scrollWidth > l.clientWidth) l.firstChild.remove();
 	setTimeout(() => li.remove(), 4500);
 }
 

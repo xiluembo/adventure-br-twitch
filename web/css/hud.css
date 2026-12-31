@@ -34,7 +34,7 @@ h2 { font-size: .95em; font-weight: 600; color: var(--destaque); }
 #notas .marca { color: var(--destaque); font-weight: 700; }
 #notas small { color: var(--apagado); }
 #legendas { display: flex; gap: .4em; height: 100%; align-items: center; }
-#legendas li { font-style: italic; white-space: nowrap; }
+#legendas li { font-style: italic; white-space: nowrap; flex: none; overflow: hidden; text-overflow: ellipsis; }
 #legendas li::before { content: "♪ "; color: var(--destaque); }
 #situacao ul { display: flex; flex-wrap: wrap; gap: .3em 1.3em; align-items: center; text-shadow: var(--sombra); }
 #situacao li { display: flex; align-items: center; gap: .35em; }
