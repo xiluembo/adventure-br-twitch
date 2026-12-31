@@ -46,7 +46,7 @@ foreach(rules legado corrigido)
   add_test(NAME terminal.roteiro.${rules}
     COMMAND "${CMAKE_COMMAND}"
       -DADVENT=$<TARGET_FILE:advent>
-      "-DARGS=--rules;${rules};--seed;511"
+      "-DARGS=--lang;en;--rules;${rules};--seed;511"
       -DDIR=${CMAKE_CURRENT_SOURCE_DIR}
       -P "${CMAKE_CURRENT_SOURCE_DIR}/roteiro.cmake")
 endforeach()

@@ -1,0 +1,203 @@
+# Vocabulário em português do Brasil.
+#
+#   palavra do original = forma/variação/variação, outra forma, ...
+#
+# A primeira forma é a que os textos e a ajuda usam, e tem uma palavra só. Acentos,
+# maiúsculas e as palavras de @ignorar não contam: "subir planta" também é "subir na
+# planta". Uma forma não pode aparecer duas vezes. O build confere tudo isso.
+# docs/VOCABULARIO.md é gerado daqui.
+
+@sim = sim, s
+@nao = não, n
+
+# Descartadas quando há outra palavra depois. Sozinhas ou no fim da linha, "o", "no",
+# "se" e "so" são direções.
+@ignorar = o, a, os, as, um, uma, uns, umas, de, do, da, dos, das, em, no, na, nos, nas, num, numa, ao, aos, para, pra, pro, por, pelo, pela, pelos, pelas, com, até, e, me, te, se, lo, la, los, las, só, favor, seu, sua, meu, minha
+
+# Movimentos
+north = norte, n
+south = sul, s
+east = leste, l
+west = oeste, o
+ne = nordeste, ne
+nw = noroeste, no
+se = sudeste, se
+sw = sudoeste, so
+up = subir/sobe/suba, cima, acima, c
+down = descer/desce/desça, baixo, abaixo, b
+left = esquerda
+right = direita
+enter = entrar/entra/entre
+in = dentro, adentro
+out = sair/sai/saia, saída, fora
+outdoors = exterior, ar livre
+forward = avançar/avança/avance, frente, adiante
+back = voltar/volta/volte, recuar/recua/recue, retornar/retorna/retorne
+look = olhar/olha/olhe, examinar/examina/examine, observar/observa/observe, descrever/descreve/descreva, ver/vê/veja, tocar/toca/toque
+climb = escalar/escala/escale, trepar/trepa/trepe, subir planta/sobe planta/suba planta
+jump = pular/pula/pule, saltar/salta/salte, pular sobre/pula sobre/pule sobre, saltar sobre/salta sobre/salte sobre
+crawl = rastejar/rasteja/rasteje, engatinhar/engatinha/engatinhe
+cross = cruzar/cruza/cruze
+across = atravessar/atravessa/atravesse
+over = sobre, passar/passa/passe, por cima, transpor, passar sobre/passa sobre/passe sobre, passar cima/passa cima/passe cima
+downstream = correnteza, rio abaixo, riacho abaixo, jusante
+upstream = nascente, rio acima, riacho acima, montante
+hill = estrada, colina, morro
+building = casa, casinha, prédio, construção
+forest = floresta, bosque
+valley = vale
+gully = ravina
+stream = riacho, córrego
+bed = leito
+slit = fresta
+depression = depressão
+entrance = entrada
+surface = superfície
+cave = caverna
+cavern = gruta
+cobblestone = seixos/seixo, cascalho
+debris = detritos, entulho
+low = baixa, rasteira
+awkward = incômodo/incômoda
+canyon = cânion, desfiladeiro
+passage = passagem/passagens, túnel
+dark = escuro/escura, escuridão
+pit = poço/poços
+hole = buraco
+crack = rachadura
+dome = domo, cúpula
+stairs = escada/escadas, escadaria
+hall = salão
+room = sala
+wall = parede, muro
+broken = quebrada/quebrado
+floor = chão, piso
+rock = rocha/rochas, pedra/pedras
+slab = laje
+giant = gigante
+secret = secreto/secreta, segredo
+bedquilt = colcha, retalhos
+oriental = oriental
+shell = concha/conchas
+reservoir = reservatório
+office = escritório
+fork = bifurcação
+view = vista, panorama
+barren = árida/árido
+nowhere = nenhum, lugar nenhum, nenhum lugar, nenhures
+y2 = y2
+xyzzy = xazzu
+plugh = pluft
+plover = tarambola
+
+# Objetos. O sinal dá a concordância: m, f, mp (plural) ou fp
+keys = chaves:fp, chave:f
+lamp = lâmpada:f, lanterna:f, lampião:m, luz:f
+grate = grade:f
+cage = gaiola:f
+rod = vara:f, bastão:m, varinha:f
+steps = degraus:mp, degrau:m
+bird = passarinho:m, pássaro:m, ave:f
+door = porta:f
+pillow = almofada:f, travesseiro:m, veludo:m, almofada veludo:f
+snake = cobra:f, serpente:f
+fissure = fissura:f
+tablet = lápide:f
+clam = mexilhão:m, marisco:m, molusco:m
+oyster = ostra:f
+magazine = revista:f, revistas:fp, espeleologia:f, espeleologia hoje:f
+dwarf = anão:m, anões:mp
+knife = faca:f, facas:fp
+food = comida:f, ração:f, alimento:m
+bottle = garrafa:f, frasco:m, jarra:f
+water = água:f
+oil = óleo:m
+mirror = espelho:m
+plant = planta:f
+beans = feijão:m, feijoeiro:m, pé feijão:m
+stalactite = estalactite:f
+shadow = vulto:m, figura:f, sombra:f
+axe = machado:m, machadinha:f, machadinho:m
+drawing = desenho:m, desenhos:mp
+pirate = pirata:m
+dragon = dragão:m
+chasm = abismo:m
+troll = troll:m
+bear = urso:m
+message = mensagem:f, recado:m
+volcano = vulcão:m, gêiser:m
+machine = máquina:f, vendas:fp, máquina vendas:f
+batteries = pilhas:fp, pilha:f, baterias:fp, bateria:f
+carpet = carpete:m, musgo:m
+nugget = pepita:f, ouro:m, pepita ouro:f
+diamonds = diamantes:mp, diamante:m
+silver = prata:f, barras:fp, barras prata:fp
+jewelry = joias:fp, joia:f
+coins = moedas:fp, moeda:f
+chest = baú:m, arca:f, caixa:f, tesouro:m, baú tesouro:m
+eggs = ovos:mp, ovo:m, ninho:m, ovos ouro:mp, ovo ouro:m
+trident = tridente:m
+vase = vaso:m, ming:m, cerâmica:f, cacos:mp, vaso ming:m
+emerald = esmeralda:f
+pyramid = pirâmide:f, platina:f, pirâmide platina:f
+pearl = pérola:f
+rug = tapete:m, persa:m, tapete persa:m
+spices = especiarias:fp, especiaria:f, temperos:mp
+chain = corrente:f, corrente ouro:f
+
+# Ações
+take = pegar/pega/pegue, apanhar/apanha/apanhe, levar/leva/leve, carregar/carrega/carregue, capturar/captura/capture, recolher/recolhe/recolha, roubar/rouba/roube
+drop = largar/larga/largue, soltar/solta/solte, deixar/deixa/deixe, descartar/descarta/descarte, libertar/liberta/liberte, colocar/coloca/coloque, põe/ponha, jogar fora/joga fora/jogue fora
+say = dizer/diz/diga, falar/fala/fale, cantar/canta/cante, murmurar/murmura/murmure
+open = abrir/abre/abra, destrancar/destranca/destranque
+lock = fechar/fecha/feche, trancar/tranca/tranque
+on = acender/acende/acenda, ligar/liga/ligue, iluminar/ilumina/ilumine
+off = apagar/apaga/apague, desligar/desliga/desligue
+wave = agitar/agita/agite, balançar/balança/balance, sacudir/sacode/sacuda, brandir/brande/branda
+calm = acalmar/acalma/acalme, amansar/amansa/amanse, domar/doma/dome
+walk = ir/vai/vá/vou/vamos, andar/anda/ande, caminhar/caminha/caminhe, seguir/segue/siga, continuar/continua/continue, correr/corre/corra, explorar/explora/explore, virar/vira/vire
+kill = atacar/ataca/ataque, matar/mata/mate, lutar/luta/lute, golpear/golpeia/golpeie, bater/bate/bata
+pour = despejar/despeja/despeje, derramar/derrama/derrame, regar/rega/regue
+eat = comer/come/coma, devorar/devora/devore
+drink = beber/bebe/beba, tomar/toma/tome
+rub = esfregar/esfrega/esfregue, polir
+throw = atirar/atira/atire, jogar/joga/jogue, arremessar/arremessa/arremesse, lançar/lança/lance
+find = procurar/procura/procure, achar/acha/ache, encontrar/encontra/encontre, localizar/localiza/localize
+feed = alimentar/alimenta/alimente, dar comida
+fill = encher/enche/encha
+blast = explodir/explode/exploda, detonar/detona/detone, dinamitar/dinamita/dinamite
+read = ler/lê/leia
+break = quebrar/quebra/quebre, despedaçar/despedaça/despedace, estilhaçar/estilhaça/estilhace
+wake = acordar/acorda/acorde, despertar/desperta/desperte, perturbar/perturba/perturbe
+nothing = nada
+fee = fi
+fie = fa
+foe = fo
+foo = fu
+fum = fum
+
+# Conversa com o jogo
+inventory = inventário, inv, i, fazer inventário/faz inventário/faça inventário, ver inventário/vê inventário/veja inventário, mostrar inventário/mostra inventário/mostre inventário
+score = pontos, pontuação, placar, ver pontos, ver pontuação
+quit = desistir/desiste/desista, encerrar/encerra/encerre
+suspend = salvar/salva/salve, suspender/suspende/suspenda, pausar/pausa/pause
+load = restaurar/restaura/restaure, retomar/retoma/retome
+brief = breve, resumido
+hours = horário, horas
+log = registro
+
+# Respostas prontas
+help = ajuda, socorro, ?, ajudar/ajude
+info = informações/informação, info
+stop = parar/para/pare
+tree = árvore/árvores
+dig = cavar/cava/cave, escavar/escava/escave
+lost = perdido/perdida
+mist = névoa, neblina
+swim = nadar/nade
+abracadabra = abracadabra, shazam, sésamo, pirlimpimpim, xyzzy, plugh, plover
+damn = droga, merda, porra, caralho, bosta, cacete, puta, foder/foda, desgraça, inferno
+
+# O original não tem uma palavra só para isto
+pour water = regar planta/rega planta/regue planta
+pour oil = passar óleo/passa óleo/passe óleo, lubrificar/lubrifica/lubrifique

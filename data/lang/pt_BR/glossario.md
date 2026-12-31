@@ -1,22 +1,26 @@
 # Glossário da tradução
 
-**Situação: proposta, aguardando revisão.** Os textos e o vocabulário do jogo vão
-seguir este arquivo. Mudar uma palavra agora é simples; depois, ela já estará em
-dezenas de textos.
+Os textos (`textos.txt`) e o vocabulário (`lexico.txt`) desta pasta seguem este arquivo.
+**Contém revelações**: nomes de lugares, enigmas e palavras mágicas.
 
-## 1. Onde sua opinião mais importa
+## 1. Escolhas que não são óbvias
 
-| Original | Proposta | Alternativa | Por quê |
+| Original | Escolha | Descartada | Por quê |
 |---|---|---|---|
-| lamp, lantern | **lanterna** | lâmpada | Funciona com pilhas e se carrega na mão. "Lâmpada" lembra a do Aladim, uma piada ao esfregá-la, mas confunde. As duas palavras são aceitas |
+| lamp, lantern | **lâmpada** | lanterna | Mantém a piada com a do Aladim, ao esfregá-la. "Lanterna" também é aceita |
 | Witt's End | **Fim da Picada** | Fim do Witt | O original brinca com "wit's end" (não saber mais o que fazer). A expressão brasileira também é um lugar. A placa vira "Construtora Picada" |
 | Bedquilt | **Colcha de Retalhos** | Bedquilt | É o nome de uma entrada da caverna real. A sala é cheia de buracos |
 | dark-room | **câmara escura** | sala escura | Mantém o trocadilho com a revelação de fotos |
 | clam | **mexilhão** | marisco, molusco | A piada depende de confundi-lo com uma ostra, e ostras também são moluscos |
-| rod | **bastão** | vara, varinha | Tem 1 m, e "varinha" entregaria que é mágico |
+| rod | **vara** | bastão | "Varinha" nos textos entregaria que é mágica. As três são aceitas |
 | "Spelunker Today" | **"Espeleologia Hoje"** | "Caverna Hoje" | Revista fictícia |
 | building | **casa** | prédio, construção | É curta e será muito digitada. O texto diz "uma casinha de tijolos" |
 | barren room | **Sala Árida** | Sala Vazia | "Vazia" contradiria a placa que avisa do urso |
+| downstream | **correnteza** | jusante, rio abaixo | O original aceita comandos de duas palavras, então toda forma principal tem uma só, e precisa ser comum. "Rio abaixo" também é aceito |
+| upstream | **nascente** | montante, rio acima | Idem. O riacho nasce dentro da casa. No original, por defeito, `downstream` também anda rio acima (B15) |
+| over | **sobre** | passar, por cima, transpor | Idem |
+| nowhere | **nenhum** | lugar nenhum, nenhures | Idem |
+| outdoors | **exterior** | ar livre | Idem |
 
 ## 2. Tom
 
@@ -52,7 +56,8 @@ Já aprovadas.
 | FUM (a armadilha) | FUM |
 | Y2 | Y2 |
 
-As gastas são abracadabra, abra, shazam, sésamo, "abre-te sésamo" e pirlimpimpim.
+As gastas são abracadabra, shazam, sésamo, "abre-te sésamo" e pirlimpimpim. As mágicas
+do original, como xyzzy, também: em português elas não funcionam.
 
 ## 4. Lugares
 
@@ -134,9 +139,11 @@ resto. Todos começam com "Você está em um" e terminam com ", todas diferentes
 
 ## 5. Comandos
 
-A primeira forma é a que os textos usam. Verbos valem no infinitivo, no imperativo e no
+A primeira forma é a que os textos usam, e tem sempre uma palavra só. Expressões como
+"rio abaixo" são atalhos e contam como uma palavra, para caberem na regra de duas
+palavras por comando. Verbos valem no infinitivo, no imperativo e no
 presente: "pegar", "pegue", "pega". Acentos e maiúsculas não importam. Artigos e
-preposições podem ser omitidos: "pegar a lanterna" e "pegar lanterna" dão no mesmo.
+preposições podem ser omitidos: "pegar a lâmpada" e "pegar lâmpada" dão no mesmo.
 
 ### Direções e movimentos
 
@@ -157,7 +164,7 @@ preposições podem ser omitidos: "pegar a lanterna" e "pegar lanterna" dão no 
 | enter | entrar | |
 | in, inside | dentro | adentro |
 | out, exit, leave | sair | saída, fora |
-| outdoors | ar livre | |
+| outdoors | exterior | ar livre |
 | forward | avançar | frente, adiante |
 | back, return | voltar | recuar, retornar |
 | look, examine | olhar | examinar, observar, descrever, ver, tocar |
@@ -166,8 +173,9 @@ preposições podem ser omitidos: "pegar a lanterna" e "pegar lanterna" dão no 
 | crawl | rastejar | engatinhar |
 | cross | cruzar | |
 | across | atravessar | |
-| over | por cima | |
-| downstream, upstream | rio abaixo | rio acima, correnteza |
+| over | sobre | passar, por cima, transpor |
+| downstream | correnteza | rio abaixo, jusante |
+| upstream | nascente | rio acima, montante |
 
 ### Lugares usados como comando
 
@@ -215,19 +223,19 @@ preposições podem ser omitidos: "pegar a lanterna" e "pegar lanterna" dão no 
 | fork | bifurcação | |
 | view | vista | panorama |
 | barren | árida | |
-| nowhere | lugar nenhum | |
+| nowhere | nenhum | lugar nenhum, nenhures |
 
 ### Objetos
 
-A letra dá a concordância: "Não vejo nenhum**a** lanterna aqui".
+A letra dá a concordância: "Não vejo nenhum**a** lâmpada aqui".
 
 | Original | Português | | Também aceita |
 |---|---|---|---|
 | keys | chaves | f. pl. | chave |
-| lamp, lantern | lanterna | f. | lâmpada, lampião, luz |
+| lamp, lantern | lâmpada | f. | lanterna, lampião, luz |
 | grate | grade | f. | |
 | cage | gaiola | f. | |
-| rod | bastão | m. | vara, varinha |
+| rod | vara | f. | bastão, varinha |
 | steps | degraus | m. pl. | degrau |
 | bird | passarinho | m. | pássaro, ave |
 | door | porta | f. | |
@@ -372,7 +380,7 @@ A mesma medida recebe sempre o mesmo valor.
 | 8 pol. | 20 cm | pirâmide |
 | 1 pé | 30 cm | canos de esgoto |
 | 2 pés | 60 cm | buraco no salão comprido |
-| 3 pés | 1 m | bastões, passagem do cânion, grade |
+| 3 pés | 1 m | varas, passagem do cânion, grade |
 | 5 pés | 1,5 m | mexilhão e ostra |
 | 6 pés | 2 m | passagem no Salão das Névoas |
 | 8 pés | 2,5 m | recanto fechado |

@@ -5,7 +5,7 @@ list(JOIN lines "\n" input)
 file(WRITE "${WORK}/${RULES}-entrada.txt" "${input}\n")
 
 execute_process(
-  COMMAND "${ADVENT}" --rules ${RULES} --seed ${SEED}
+  COMMAND "${ADVENT}" --lang en --rules ${RULES} --seed ${SEED}
     --record "${WORK}/${RULES}-nova.txt"
   INPUT_FILE "${WORK}/${RULES}-entrada.txt"
   OUTPUT_VARIABLE out)

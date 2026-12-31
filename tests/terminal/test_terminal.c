@@ -76,7 +76,7 @@ static int run(const char *dir, const char *args)
 
 	snprintf(cmd, sizeof(cmd),
 		 "HOME=home ./%s/advent %s %s < in.txt > %s/out.txt 2> %s/err.txt",
-		 dir, strcmp(dir, "novo") == 0 ? "--rules legado" : "", args, dir, dir);
+		 dir, strcmp(dir, "novo") == 0 ? "--lang en --rules legado" : "", args, dir, dir);
 	return system(cmd);
 }
 

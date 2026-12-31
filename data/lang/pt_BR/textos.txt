@@ -1,0 +1,2411 @@
+Textos do jogo em português do Brasil.
+
+As chaves e o formato são os de data/lang/en/textos.txt. Os nomes seguem o
+glossario.md desta pasta. Linhas de até 66 colunas.
+
+Além de {palavra}, {numero} e {sino}, duas frases aceitam:
+
+  {nenhum}   "nenhum ", "nenhuma " ou nada, conforme a palavra
+  {o}        "o ", "a ", "os " ou "as ", idem
+
+O CMake confere o arquivo com tools/advtextc.c.
+
+[loc.001.longa]
+Você está no fim de uma estrada, diante de uma casinha de tijolos.
+Ao seu redor há uma floresta. Um pequeno riacho sai da casa e
+desce por uma ravina.
+
+[loc.001.curta]
+Você está de novo no fim da estrada.
+
+[loc.002.longa]
+Você subiu uma colina, ainda na floresta. A estrada desce de volta
+pelo outro lado da colina. Dá para ver uma casa ao longe.
+
+[loc.002.curta]
+Você está na colina da estrada.
+
+[loc.003.longa]
+Você está dentro de uma casa, construída para abrigar uma grande
+nascente.
+
+[loc.003.curta]
+Você está dentro da casa.
+
+[loc.004.longa]
+Você está em um vale na floresta, ao lado de um riacho que corre
+aos tombos por um leito de pedras.
+
+[loc.004.curta]
+Você está no vale.
+
+[loc.005.longa]
+Você está em uma floresta aberta, com um vale profundo de um dos
+lados.
+
+[loc.005.curta]
+Você está na floresta.
+
+[loc.006.longa]
+Você está em uma floresta aberta, perto de um vale e de uma
+estrada.
+
+[loc.006.curta]
+Você está na floresta.
+
+[loc.007.longa]
+A seus pés, toda a água do riacho cai em uma fresta de 5 cm na
+rocha. Dali em diante, na direção da correnteza, o leito do riacho
+é só rocha nua.
+
+[loc.007.curta]
+Você está na fresta do leito do riacho.
+
+[loc.008.longa]
+Você está em uma depressão de 6 m, com chão de terra batida. Presa
+à terra há uma forte grade de aço montada em concreto. Um leito de
+riacho seco leva até a depressão.
+
+[loc.008.curta]
+Você está do lado de fora da grade.
+
+[loc.009.longa]
+Você está em uma pequena câmara embaixo de uma grade de aço de 1 m
+x 1 m que dá para a superfície. Uma passagem baixa sobre seixos
+leva para dentro, a oeste.
+
+[loc.009.curta]
+Você está embaixo da grade.
+
+[loc.010.longa]
+Você está rastejando sobre seixos em uma passagem baixa. Há uma
+luz fraca na ponta leste da passagem.
+
+[loc.010.curta]
+Você está na passagem dos seixos.
+
+[loc.011.longa]
+Você está em uma sala de detritos, cheia de coisas que a água
+trouxe da superfície. Aqui uma passagem baixa e larga, com seixos,
+acaba entupida de lama e detritos, mas um cânion incômodo leva
+para cima e para oeste. Um bilhete na parede diz:
+       Palavra Mágica "XAZZU"
+
+[loc.011.curta]
+Você está na Sala dos Detritos.
+
+[loc.012.longa]
+Você está em um cânion incômodo e inclinado, no sentido
+leste-oeste.
+
+[loc.012.curta]
+Você está em um cânion incômodo e inclinado, no sentido
+leste-oeste.
+
+[loc.013.longa]
+Você está em uma câmara esplêndida, com 9 m de altura. As paredes
+são rios congelados de pedra laranja. Um cânion incômodo e uma boa
+passagem saem pelos lados leste e oeste da câmara.
+
+[loc.013.curta]
+Você está na Câmara do Passarinho.
+
+[loc.014.longa]
+A seus pés há um pequeno poço que exala fiapos de névoa branca.
+Uma passagem vinda do leste termina aqui, a não ser por uma
+pequena rachadura que segue adiante.
+
+[loc.014.curta]
+Você está no alto do pequeno poço.
+
+[loc.015.longa]
+Você está em uma das pontas de um vasto salão, que se estende para
+a frente, a oeste, até sumir de vista. Há aberturas dos dois
+lados. Perto daqui, uma larga escada de pedra leva para baixo. O
+salão está cheio de fiapos de névoa branca, que oscilam de um lado
+para o outro quase como se estivessem vivos. Um vento frio sobe
+pela escada. Há uma passagem no alto de um domo atrás de você.
+
+[loc.015.curta]
+Você está no Salão das Névoas.
+
+[loc.016.longa]
+A rachadura é pequena demais para você passar.
+
+[loc.016.curta]
+A rachadura é pequena demais para você passar.
+
+[loc.017.longa]
+Você está na margem leste de uma fissura que corta o salão de um
+lado a outro. A névoa aqui é bem densa, e a fissura é larga demais
+para pular.
+
+[loc.017.curta]
+Você está na margem leste da fissura.
+
+[loc.018.longa]
+Esta é uma sala baixa, com um bilhete tosco na parede. O bilhete
+diz:
+       Você não vai conseguir subir os degraus com ela.
+
+[loc.018.curta]
+Você está na Sala da Pepita de Ouro.
+
+[loc.019.longa]
+Você está no Salão do Rei da Montanha, com passagens que saem em
+todas as direções.
+
+[loc.019.curta]
+Você está no Salão do Rei da Montanha.
+
+[loc.020.longa]
+Você está no fundo do poço, com o pescoço quebrado.
+
+[loc.020.curta]
+Você está no fundo do poço, com o pescoço quebrado de novo.
+
+[loc.021.longa]
+Você não conseguiu.
+
+[loc.021.curta]
+Você não conseguiu.
+
+[loc.022.longa]
+É impossível escalar o domo.
+
+[loc.022.curta]
+É impossível escalar o domo.
+
+[loc.023.longa]
+Você está na ponta oeste da Sala dos Dois Poços. Há um grande
+buraco na parede, acima do poço que fica nesta ponta da sala.
+
+[loc.023.curta]
+Você está na ponta oeste da Sala dos Dois Poços.
+
+[loc.024.longa]
+Você está no fundo do poço leste da Sala dos Dois Poços. Há uma
+pequena poça de óleo em um canto do poço.
+
+[loc.024.curta]
+Você está no poço leste.
+
+[loc.025.longa]
+Você está no fundo do poço oeste da Sala dos Dois Poços. Há um
+grande buraco na parede, uns 8 m acima de você.
+
+[loc.025.curta]
+Você está no poço oeste.
+
+[loc.026.longa]
+Você escala a planta e se enfia depressa pelo buraco lá no alto.
+
+[loc.026.curta]
+Você escala a planta e se enfia depressa pelo buraco lá no alto.
+
+[loc.027.longa]
+Você está no lado oeste da fissura do Salão das Névoas.
+
+[loc.027.curta]
+Você está no lado oeste da fissura do Salão das Névoas.
+
+[loc.028.longa]
+Você está em uma passagem baixa norte-sul, junto a um buraco no
+chão. O buraco desce até uma passagem leste-oeste.
+
+[loc.028.curta]
+Você está em uma passagem baixa norte-sul, junto a um buraco no
+chão. O buraco desce até uma passagem leste-oeste.
+
+[loc.029.longa]
+Você está na câmara lateral sul.
+
+[loc.029.curta]
+Você está na câmara lateral sul.
+
+[loc.030.longa]
+Você está na câmara lateral oeste do Salão do Rei da Montanha. Uma
+passagem continua para oeste e para cima.
+
+[loc.030.curta]
+Você está na câmara lateral oeste do Salão do Rei da Montanha. Uma
+passagem continua para oeste e para cima.
+
+[loc.031.longa]
+>$<
+
+[loc.031.curta]
+>$<
+
+[loc.032.longa]
+Você não consegue passar pela cobra.
+
+[loc.032.curta]
+Você não consegue passar pela cobra.
+
+[loc.033.longa]
+Você está em uma sala grande, com uma passagem ao sul, uma
+passagem a oeste e uma parede de rocha quebrada a leste. Há um
+grande "Y2" em uma rocha no centro da sala.
+
+[loc.033.curta]
+Você está em "Y2".
+
+[loc.034.longa]
+Você está em um amontoado de rochas, com rachaduras por toda
+parte.
+
+[loc.034.curta]
+Você está em um amontoado de rochas, com rachaduras por toda
+parte.
+
+[loc.035.longa]
+Você está em uma janela baixa que dá para um poço enorme, que sobe
+até sumir de vista. Mal se distingue um chão, mais de 15 m abaixo.
+Fiapos de névoa branca cobrem o fundo do poço e ficam mais densos
+à direita. Marcas na poeira em volta da janela parecem indicar que
+alguém esteve aqui há pouco tempo. Bem à sua frente, do outro lado
+do poço, a 8 m de distância, há uma janela parecida, que dá para
+uma sala iluminada. Nela se vê um vulto que observa você.
+
+[loc.035.curta]
+Você está na janela sobre o poço.
+
+[loc.036.longa]
+Você está em uma passagem suja e quebrada. A leste há uma passagem
+baixa. A oeste há uma passagem larga. Acima de você há outra
+passagem.
+
+[loc.036.curta]
+Você está na passagem suja.
+
+[loc.037.longa]
+Você está na beira de um poço pequeno e limpo, que dá para
+escalar. Uma passagem baixa leva a oeste.
+
+[loc.037.curta]
+Você está na beira de um poço pequeno e limpo, que dá para
+escalar. Uma passagem baixa leva a oeste.
+
+[loc.038.longa]
+Você está no fundo de um pequeno poço com um riachinho, que entra
+e sai por frestas minúsculas.
+
+[loc.038.curta]
+Você está no fundo de um pequeno poço com um riachinho, que entra
+e sai por frestas minúsculas.
+
+[loc.039.longa]
+Você está em uma sala grande cheia de rochas empoeiradas. Há um
+buraco grande no chão. Há rachaduras por toda parte e uma passagem
+que leva a leste.
+
+[loc.039.curta]
+Você está na Sala das Rochas Empoeiradas.
+
+[loc.040.longa]
+Você rastejou por uma passagem muito baixa e larga, paralela ao
+Salão das Névoas e ao norte dele.
+
+[loc.040.curta]
+Você rastejou por uma passagem muito baixa e larga, paralela ao
+Salão das Névoas e ao norte dele.
+
+[loc.041.longa]
+Você está na ponta oeste do Salão das Névoas. Uma passagem baixa e
+larga continua para oeste, e outra vai para o norte. Ao sul há uma
+pequena passagem, a 2 m do chão.
+
+[loc.041.curta]
+Você está na ponta oeste do Salão das Névoas.
+
+[loc.042.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.042.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.043.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.043.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.044.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.044.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.045.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.045.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.046.longa]
+Beco sem saída.
+
+[loc.046.curta]
+Beco sem saída.
+
+[loc.047.longa]
+Beco sem saída.
+
+[loc.047.curta]
+Beco sem saída.
+
+[loc.048.longa]
+Beco sem saída.
+
+[loc.048.curta]
+Beco sem saída.
+
+[loc.049.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.049.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.050.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.050.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.051.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.051.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.052.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.052.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.053.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.053.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.054.longa]
+Beco sem saída.
+
+[loc.054.curta]
+Beco sem saída.
+
+[loc.055.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.055.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.056.longa]
+Beco sem saída.
+
+[loc.056.curta]
+Beco sem saída.
+
+[loc.057.longa]
+Você está na beira de um poço de 9 m, com uma enorme coluna
+laranja que desce por uma das paredes. Dá para descer por aqui,
+mas não daria para subir de volta. O labirinto continua neste
+nível.
+
+[loc.057.curta]
+Você está na beira do poço.
+
+[loc.058.longa]
+Beco sem saída.
+
+[loc.058.curta]
+Beco sem saída.
+
+[loc.059.longa]
+Você rastejou por uma passagem muito baixa e larga, paralela ao
+Salão das Névoas e ao norte dele.
+
+[loc.059.curta]
+Você rastejou por uma passagem muito baixa e larga, paralela ao
+Salão das Névoas e ao norte dele.
+
+[loc.060.longa]
+Você está na ponta leste de um salão muito comprido, aparentemente
+sem câmaras laterais. A leste, uma passagem baixa e larga sobe
+inclinada. Ao norte, um buraco redondo de 60 cm desce inclinado.
+
+[loc.060.curta]
+Você está na ponta leste do salão comprido.
+
+[loc.061.longa]
+Você está na ponta oeste de um salão muito comprido e sem nada de
+especial. O salão se junta a uma passagem norte-sul estreita.
+
+[loc.061.curta]
+Você está na ponta oeste do salão comprido.
+
+[loc.062.longa]
+Você está no cruzamento de uma passagem norte-sul alta com uma
+leste-oeste baixa.
+
+[loc.062.curta]
+Você está no cruzamento de uma passagem norte-sul alta com uma
+leste-oeste baixa.
+
+[loc.063.longa]
+Beco sem saída.
+
+[loc.063.curta]
+Beco sem saída.
+
+[loc.064.longa]
+Você está em um entroncamento complicado. Uma passagem baixa vinda
+do norte, em que só se anda de quatro, encontra outra mais alta
+vinda do leste, e as duas formam uma passagem onde dá para andar
+de pé, a oeste. Há também uma sala grande acima. O ar aqui é
+úmido.
+
+[loc.064.curta]
+Você está no entroncamento.
+
+[loc.065.longa]
+Você está na Colcha de Retalhos, uma longa passagem leste-oeste
+com buracos por toda parte. Para explorar ao acaso, escolha norte,
+sul, subir ou descer.
+
+[loc.065.curta]
+Você está na Colcha de Retalhos, uma longa passagem leste-oeste
+com buracos por toda parte. Para explorar ao acaso, escolha norte,
+sul, subir ou descer.
+
+[loc.066.longa]
+Você está em uma sala cujas paredes parecem queijo suíço. Há
+passagens evidentes a oeste, leste, nordeste e noroeste. Parte da
+sala é ocupada por um grande bloco de rocha maciça.
+
+[loc.066.curta]
+Você está na Sala do Queijo Suíço.
+
+[loc.067.longa]
+Você está na ponta leste da Sala dos Dois Poços. O chão aqui está
+coberto de lajes finas de rocha, que tornam fácil a descida aos
+poços. Há um caminho que contorna os poços e liga as passagens de
+leste e oeste. Há buracos por todo lado, mas o único grande fica
+na parede bem acima do poço oeste, onde você não alcança.
+
+[loc.067.curta]
+Você está na ponta leste da Sala dos Dois Poços.
+
+[loc.068.longa]
+Você está em uma câmara circular, grande e baixa, cujo chão é uma
+laje imensa que caiu do teto (Sala da Laje). A leste e a oeste já
+houve passagens largas, mas agora estão cheias de rochedos.
+Passagens pequenas e baixas vão para o norte e para o sul, e a do
+sul logo vira para oeste, contornando os rochedos.
+
+[loc.068.curta]
+Você está na Sala da Laje.
+
+[loc.069.longa]
+Você está em um cânion secreto norte-sul, acima de uma sala
+grande.
+
+[loc.069.curta]
+Você está em um cânion secreto norte-sul, acima de uma sala
+grande.
+
+[loc.070.longa]
+Você está em um cânion secreto norte-sul, acima de uma passagem de
+bom tamanho.
+
+[loc.070.curta]
+Você está em um cânion secreto norte-sul, acima de uma passagem de
+bom tamanho.
+
+[loc.071.longa]
+Você está em um cânion secreto, na junção de três cânions que
+seguem para norte, sul e sudeste. O do norte é tão alto quanto os
+outros dois juntos.
+
+[loc.071.curta]
+Você está na junção de três cânions secretos.
+
+[loc.072.longa]
+Você está em uma sala grande e baixa. Passagens baixas levam a
+norte, sudeste e sudoeste.
+
+[loc.072.curta]
+Você está em uma sala grande e baixa. Passagens baixas levam a
+norte, sudeste e sudoeste.
+
+[loc.073.longa]
+Passagem baixa sem saída.
+
+[loc.073.curta]
+Passagem baixa sem saída.
+
+[loc.074.longa]
+Você está em um cânion secreto que aqui corre no sentido
+leste-oeste. Ele passa por cima de um cânion muito estreito, 5 m
+abaixo. Se descer, talvez você não consiga subir de volta.
+
+[loc.074.curta]
+Você está no cânion secreto leste-oeste, acima do cânion estreito.
+
+[loc.075.longa]
+Você está em um trecho largo de um cânion norte-sul muito
+estreito.
+
+[loc.075.curta]
+Você está em um trecho largo de um cânion norte-sul muito
+estreito.
+
+[loc.076.longa]
+Daqui em diante, o cânion fica estreito demais para seguir ao sul.
+
+[loc.076.curta]
+Daqui em diante, o cânion fica estreito demais para seguir ao sul.
+
+[loc.077.longa]
+Você está em um cânion leste-oeste alto. Uma passagem baixa e
+apertada segue 1 m para o norte e parece se alargar.
+
+[loc.077.curta]
+Você está em um cânion leste-oeste alto. Uma passagem baixa e
+apertada segue 1 m para o norte e parece se alargar.
+
+[loc.078.longa]
+O cânion acaba em uma massa de rochedos -- não há saída.
+
+[loc.078.curta]
+O cânion acaba em uma massa de rochedos -- não há saída.
+
+[loc.079.longa]
+O riacho sai por um par de canos de esgoto de 30 cm de diâmetro. É
+mais aconselhável usar a saída.
+
+[loc.079.curta]
+O riacho sai por um par de canos de esgoto de 30 cm de diâmetro. É
+mais aconselhável usar a saída.
+
+[loc.080.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.080.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.081.longa]
+Beco sem saída.
+
+[loc.081.curta]
+Beco sem saída.
+
+[loc.082.longa]
+Beco sem saída.
+
+[loc.082.curta]
+Beco sem saída.
+
+[loc.083.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.083.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.084.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.084.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.085.longa]
+Beco sem saída.
+
+[loc.085.curta]
+Beco sem saída.
+
+[loc.086.longa]
+Beco sem saída.
+
+[loc.086.curta]
+Beco sem saída.
+
+[loc.087.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.087.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+iguais.
+
+[loc.088.longa]
+Você está em um corredor longo e estreito, que se estende para
+oeste até sumir de vista. Na ponta leste há um buraco por onde se
+vê uma profusão de folhas.
+
+[loc.088.curta]
+Você está no corredor estreito.
+
+[loc.089.longa]
+Não há nada para escalar aqui. Use "subir" ou "sair" para deixar o
+poço.
+
+[loc.089.curta]
+Não há nada para escalar aqui. Use "subir" ou "sair" para deixar o
+poço.
+
+[loc.090.longa]
+Você escalou a planta e saiu do poço.
+
+[loc.090.curta]
+Você escalou a planta e saiu do poço.
+
+[loc.091.longa]
+Você está no alto de uma ladeira íngreme, acima de uma sala
+grande. Dá para descer por aqui, mas você não conseguiria subir de
+volta. Há uma passagem que leva de volta ao norte.
+
+[loc.091.curta]
+Você está na ladeira íngreme, acima da sala grande.
+
+[loc.092.longa]
+Você está na Sala do Gigante. O teto é alto demais para sua
+lâmpada mostrar. Passagens cavernosas levam a leste, norte e sul.
+Na parede oeste está rabiscada a inscrição:
+              "Fi Fa Fo Fu"       {sic}
+
+[loc.092.curta]
+Você está na Sala do Gigante.
+
+[loc.093.longa]
+A passagem aqui está bloqueada por um desmoronamento recente.
+
+[loc.093.curta]
+A passagem aqui está bloqueada por um desmoronamento recente.
+
+[loc.094.longa]
+Você está em uma das pontas de uma imensa passagem norte-sul.
+
+[loc.094.curta]
+Você está em uma das pontas de uma imensa passagem norte-sul.
+
+[loc.095.longa]
+Você está em uma gruta magnífica, com um riacho veloz que despenca
+por uma cachoeira cintilante em um redemoinho estrondoso, que some
+por um buraco no chão. Há passagens ao sul e a oeste.
+
+[loc.095.curta]
+Você está na Gruta da Cachoeira.
+
+[loc.096.longa]
+Você está na Sala Macia. As paredes são cobertas por cortinas
+pesadas, e o chão, por um carpete felpudo. O teto é forrado de
+musgo.
+
+[loc.096.curta]
+Você está na Sala Macia.
+
+[loc.097.longa]
+Esta é a Sala Oriental. Antigos desenhos rupestres orientais
+cobrem as paredes. Uma passagem de inclinação suave sobe para o
+norte, outra passagem leva a sudeste, e uma terceira, em que só se
+anda de quatro, leva a oeste.
+
+[loc.097.curta]
+Você está na Sala Oriental.
+
+[loc.098.longa]
+Você segue por um caminho largo que contorna a borda de uma grande
+gruta. Lá embaixo, através de uma pesada névoa branca, ouvem-se
+estranhos ruídos de água. A névoa sobe por uma fissura no teto. O
+caminho sai ao sul e a oeste.
+
+[loc.098.curta]
+Você está na Gruta Enevoada.
+
+[loc.099.longa]
+Você está em um nicho. Um pequeno caminho a noroeste parece se
+alargar logo adiante. Um túnel extremamente apertado leva a leste.
+Parece que vai ser um aperto e tanto. Dá para ver uma luz sinistra
+do outro lado.
+
+[loc.099.curta]
+Você está no nicho.
+
+[loc.100.longa]
+Você está em uma pequena câmara iluminada por uma luz verde
+sinistra. Um túnel extremamente estreito sai a oeste. Um corredor
+escuro leva a nordeste.
+
+[loc.100.curta]
+Você está na Sala da Tarambola.
+
+[loc.101.longa]
+Você está na câmara escura. Um corredor que leva ao sul é a única
+saída.
+
+[loc.101.curta]
+Você está na câmara escura.
+
+[loc.102.longa]
+Você está em um salão abobadado. Uma passagem de coral já
+continuou para cima e para leste, mas agora está bloqueada por
+detritos. O ar cheira a água do mar.
+
+[loc.102.curta]
+Você está no Salão Abobadado.
+
+[loc.103.longa]
+Você está em uma sala grande, escavada em rocha sedimentar. O chão
+e as paredes estão cheios de pedaços de conchas incrustados na
+pedra. Uma passagem rasa segue para baixo, e outra, um pouco mais
+íngreme, leva para cima. Uma passagem baixa, em que só se anda de
+quatro, chega pelo sul.
+
+[loc.103.curta]
+Você está na Sala das Conchas.
+
+[loc.104.longa]
+Você está em um longo corredor inclinado, de paredes ásperas e
+cortantes.
+
+[loc.104.curta]
+Você está em um longo corredor inclinado, de paredes ásperas e
+cortantes.
+
+[loc.105.longa]
+Você está em um recanto fechado, com uns 2,5 m de largura.
+
+[loc.105.curta]
+Você está em um recanto fechado, com uns 2,5 m de largura.
+
+[loc.106.longa]
+Você está em uma antessala que leva a uma passagem larga, a leste.
+Passagens pequenas vão para oeste e para cima. Há sinais claros de
+escavação recente. Uma placa suspensa no ar diz:
+       "Caverna em obras a partir deste ponto."
+           "Prossiga por sua conta e risco."
+                 "Construtora Picada"
+
+[loc.106.curta]
+Você está na antessala.
+
+[loc.107.longa]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+diferentes.
+
+[loc.107.curta]
+Você está em um labirinto de pequenas passagens sinuosas, todas
+diferentes.
+
+[loc.108.longa]
+Você está no Fim da Picada. Há passagens que saem em TODAS as
+direções.
+
+[loc.108.curta]
+Você está no Fim da Picada.
+
+[loc.109.longa]
+Você está em um cânion norte-sul com uns 8 m de largura. O chão é
+coberto por uma névoa branca que vem do norte. As paredes sobem
+bem mais de 30 m. Suspenso de algum ponto invisível, muito acima
+de você, um enorme espelho de duas faces pende paralelo às paredes
+do cânion, a meia distância entre elas. (O espelho, é claro, está
+ali para uso dos anões, que, como você sabe, são vaidosíssimos.)
+Dá para ver uma janelinha em cada parede, a uns 15 m de altura.
+
+[loc.109.curta]
+Você está no Cânion do Espelho.
+
+[loc.110.longa]
+Você está em uma janela baixa que dá para um poço enorme, que sobe
+até sumir de vista. Mal se distingue um chão, mais de 15 m abaixo.
+Fiapos de névoa branca cobrem o fundo do poço e ficam mais densos
+à esquerda. Marcas na poeira em volta da janela parecem indicar
+que alguém esteve aqui há pouco tempo. Bem à sua frente, do outro
+lado do poço, a 8 m de distância, há uma janela parecida, que dá
+para uma sala iluminada. Nela se vê um vulto que observa você.
+
+[loc.110.curta]
+Você está na janela sobre o poço.
+
+[loc.111.longa]
+Uma grande estalactite desce do teto e quase toca o chão lá
+embaixo. Dá para descer por ela e pular dela para o chão, mas
+depois disso você não a alcançaria para subir de volta.
+
+[loc.111.curta]
+Você está no alto da estalactite.
+
+[loc.112.longa]
+Você está em um pequeno labirinto de passagens tortuosas, todas
+diferentes.
+
+[loc.112.curta]
+Você está em um pequeno labirinto de passagens tortuosas, todas
+diferentes.
+
+[loc.113.longa]
+Você está à beira de um grande reservatório subterrâneo. Uma nuvem
+opaca de névoa branca enche a sala e sobe depressa. O lago é
+alimentado por um riacho que despenca de um buraco na parede, uns
+3 m acima da sua cabeça, e cai ruidosamente na água em algum ponto
+dentro da névoa. A única passagem volta para o sul.
+
+[loc.113.curta]
+Você está no reservatório.
+
+[loc.114.longa]
+Beco sem saída.
+
+[loc.114.curta]
+Beco sem saída.
+
+[loc.115.longa]
+Você está na ponta nordeste de uma sala imensa, ainda maior que a
+Sala do Gigante. Parece ser um depósito do programa "Adventure".
+Tochas enormes, lá no alto, banham a sala em uma luz amarela e
+fumacenta. Espalhados ao redor, veem-se uma pilha de garrafas
+(todas vazias), um viveiro de pés de feijão novinhos que murmuram
+baixinho, um canteiro de ostras, um feixe de varas pretas com
+estrelas enferrujadas nas pontas e uma coleção de lâmpadas de
+latão. De um dos lados, muitos e muitos anões dormem no chão,
+roncando alto. Uma placa ali perto diz:
+        "NÃO perturbe os anões!"
+Um espelho imenso está pendurado em uma das paredes e se estende
+até a outra ponta da sala, onde mal se distinguem, ao longe,
+vários outros objetos.
+
+[loc.115.curta]
+Você está na ponta nordeste do depósito.
+
+[loc.116.longa]
+Você está na ponta sudoeste do depósito. De um lado há um poço
+cheio de cobras verdes e ferozes. Do outro lado há uma fileira de
+pequenas gaiolas de vime, cada uma com um passarinho emburrado. Em
+um canto há um feixe de varas pretas com marcas enferrujadas nas
+pontas. Muitas almofadas de veludo estão espalhadas pelo chão. Um
+vasto espelho se estende para nordeste. A seus pés há uma grande
+grade de aço e, ao lado dela, uma placa que diz:
+     "Cofre do tesouro. Chaves no escritório central."
+
+[loc.116.curta]
+Você está na ponta sudoeste do depósito.
+
+[loc.117.longa]
+Você está em um dos lados de um abismo largo e profundo. Uma
+pesada névoa branca sobe lá de baixo e esconde o outro lado. Um
+caminho a sudoeste sai do abismo e entra em um corredor sinuoso.
+
+[loc.117.curta]
+Você está no lado sudoeste do abismo.
+
+[loc.118.longa]
+Você está em um longo corredor sinuoso e inclinado, que some de
+vista nas duas direções.
+
+[loc.118.curta]
+Você está no corredor inclinado.
+
+[loc.119.longa]
+Você está em um cânion secreto que sai ao norte e a leste.
+
+[loc.119.curta]
+Você está em um cânion secreto que sai ao norte e a leste.
+
+[loc.120.longa]
+Você está em um cânion secreto que sai ao norte e a leste.
+
+[loc.120.curta]
+Você está em um cânion secreto que sai ao norte e a leste.
+
+[loc.121.longa]
+Você está em um cânion secreto que sai ao norte e a leste.
+
+[loc.121.curta]
+Você está em um cânion secreto que sai ao norte e a leste.
+
+[loc.122.longa]
+Você está do outro lado do abismo. Deste lado, um caminho a
+nordeste se afasta do abismo.
+
+[loc.122.curta]
+Você está no lado nordeste do abismo.
+
+[loc.123.longa]
+Você está em um longo corredor leste-oeste. Ouve-se um leve ronco
+ao longe.
+
+[loc.123.curta]
+Você está no corredor.
+
+[loc.124.longa]
+O caminho se divide aqui. O ramo da esquerda leva a nordeste. Um
+ronco surdo parece ficar mais alto naquela direção. O ramo da
+direita leva a sudeste por uma descida suave. O corredor principal
+chega pelo oeste.
+
+[loc.124.curta]
+Você está na bifurcação do caminho.
+
+[loc.125.longa]
+As paredes aqui são bem quentes. Do norte vem um rugido constante,
+tão alto que a caverna inteira parece tremer. Outra passagem leva
+ao sul, e uma passagem baixa vai para leste.
+
+[loc.125.curta]
+Você está na junção das paredes quentes.
+
+[loc.126.longa]
+Você está à beira de uma vista de tirar o fôlego. Muito abaixo há
+um vulcão ativo, de onde grandes jorros de lava derretida irrompem
+e despencam de volta nas profundezas. A rocha incandescente enche
+os cantos mais distantes da gruta com um clarão vermelho-sangue,
+que dá a tudo uma aparência sinistra e macabra. O ar está cheio de
+fagulhas de cinza e de um forte cheiro de enxofre. As paredes
+queimam ao toque, e o trovejar do vulcão abafa todos os outros
+sons. Incrustadas no teto irregular, lá no alto, há miríades de
+formações de puro alabastro branco, que espalham a luz turva em
+aparições sinistras sobre as paredes. De um lado há um
+desfiladeiro profundo, tomado por um caos bizarro de pedra
+retorcida que parece ter sido esculpida pelo próprio diabo. Um
+imenso rio de fogo irrompe das profundezas do vulcão, abre caminho
+pelo desfiladeiro e mergulha em um poço sem fundo, longe, à sua
+esquerda. À direita, um imenso gêiser de vapor escaldante jorra
+sem parar de uma ilha estéril, no centro de um lago sulfuroso que
+borbulha de modo ameaçador. A parede direita, ao longe, arde com
+uma incandescência própria, que dá um esplendor infernal à cena já
+infernal. Um caminho escuro e agourento sai ao sul.
+
+[loc.126.curta]
+Você está na vista de tirar o fôlego.
+
+[loc.127.longa]
+Você está em uma pequena câmara cheia de grandes rochedos. As
+paredes são muito quentes, e o calor deixa o ar da sala quase
+sufocante. A única saída é uma passagem baixa para oeste, de onde
+vem um ronco grave.
+
+[loc.127.curta]
+Você está na Câmara dos Rochedos.
+
+[loc.128.longa]
+Você está andando por uma passagem norte-sul de inclinação suave,
+ladeada por formações de calcário de formas estranhas.
+
+[loc.128.curta]
+Você está na passagem de calcário.
+
+[loc.129.longa]
+Você está na entrada de uma sala grande e árida. Uma placa acima
+da entrada diz:
+       "Cuidado! Urso na sala!"
+
+[loc.129.curta]
+Você está diante da Sala Árida.
+
+[loc.130.longa]
+Você está dentro de uma sala árida. O centro da sala está
+completamente vazio, a não ser por um pouco de poeira. Marcas na
+poeira seguem para o fundo da sala. A única saída é por onde você
+entrou.
+
+[loc.130.curta]
+Você está na Sala Árida.
+
+[loc.131.longa]
+Você está em um labirinto de pequenas passagens tortuosas, todas
+diferentes.
+
+[loc.131.curta]
+Você está em um labirinto de pequenas passagens tortuosas, todas
+diferentes.
+
+[loc.132.longa]
+Você está em um pequeno labirinto de passagens sinuosas, todas
+diferentes.
+
+[loc.132.curta]
+Você está em um pequeno labirinto de passagens sinuosas, todas
+diferentes.
+
+[loc.133.longa]
+Você está em um labirinto tortuoso de pequenas passagens, todas
+diferentes.
+
+[loc.133.curta]
+Você está em um labirinto tortuoso de pequenas passagens, todas
+diferentes.
+
+[loc.134.longa]
+Você está em um pequeno labirinto tortuoso de passagens, todas
+diferentes.
+
+[loc.134.curta]
+Você está em um pequeno labirinto tortuoso de passagens, todas
+diferentes.
+
+[loc.135.longa]
+Você está em um pequeno labirinto sinuoso de passagens, todas
+diferentes.
+
+[loc.135.curta]
+Você está em um pequeno labirinto sinuoso de passagens, todas
+diferentes.
+
+[loc.136.longa]
+Você está em um labirinto sinuoso de pequenas passagens, todas
+diferentes.
+
+[loc.136.curta]
+Você está em um labirinto sinuoso de pequenas passagens, todas
+diferentes.
+
+[loc.137.longa]
+Você está em um labirinto pequeno e sinuoso de passagens, todas
+diferentes.
+
+[loc.137.curta]
+Você está em um labirinto pequeno e sinuoso de passagens, todas
+diferentes.
+
+[loc.138.longa]
+Você está em um labirinto de passagens pequenas e tortuosas, todas
+diferentes.
+
+[loc.138.curta]
+Você está em um labirinto de passagens pequenas e tortuosas, todas
+diferentes.
+
+[loc.139.longa]
+Você está em um labirinto de passagens pequenas e sinuosas, todas
+diferentes.
+
+[loc.139.curta]
+Você está em um labirinto de passagens pequenas e sinuosas, todas
+diferentes.
+
+[loc.140.longa]
+Beco sem saída.
+
+[loc.140.curta]
+Beco sem saída.
+
+[obj.01.nome] KEYS
+Molho de chaves
+
+[obj.01.0]
+Há algumas chaves no chão aqui.
+
+[obj.02.nome] LAMP
+Lâmpada de latão
+
+[obj.02.0]
+Há uma lâmpada de latão reluzente aqui perto.
+
+[obj.02.1]
+Há uma lâmpada acesa aqui perto.
+
+[obj.03.nome] GRATE
+*Grade
+
+[obj.03.0]
+A grade está trancada.
+
+[obj.03.1]
+A grade está aberta.
+
+[obj.04.nome] CAGE
+Gaiola de vime
+
+[obj.04.0]
+Há uma pequena gaiola de vime jogada aqui perto.
+
+[obj.05.nome] ROD
+Vara preta
+
+[obj.05.0]
+Uma vara preta de 1 m, com uma estrela enferrujada na ponta, está
+caída aqui perto.
+
+[obj.06.nome] ROD2
+Vara preta
+
+[obj.06.0]
+Uma vara preta de 1 m, com uma marca enferrujada na ponta, está
+caída aqui perto.
+
+[obj.07.nome] STEPS
+*Degraus
+
+[obj.07.0]
+Degraus toscos de pedra descem pelo poço.
+
+[obj.07.1]
+Degraus toscos de pedra sobem pelo domo.
+
+[obj.08.nome] BIRD
+Passarinho na gaiola
+
+[obj.08.0]
+Um passarinho alegre está pousado aqui, cantando.
+
+[obj.08.1]
+Há um passarinho na gaiola.
+
+[obj.09.nome] DOOR
+*Porta enferrujada
+
+[obj.09.0]
+O caminho para o norte está barrado por uma porta de ferro maciça
+e enferrujada.
+
+[obj.09.1]
+O caminho para o norte passa por uma porta de ferro maciça e
+enferrujada.
+
+[obj.10.nome] PILLOW
+Almofada de veludo
+
+[obj.10.0]
+Uma pequena almofada de veludo está no chão.
+
+[obj.11.nome] SNAKE
+*Cobra
+
+[obj.11.0]
+Uma enorme cobra verde e feroz barra o caminho!
+
+[obj.11.1]
+
+[obj.12.nome] FISSURE
+*Fissura
+
+[obj.12.0]
+
+[obj.12.1]
+Agora uma ponte de cristal atravessa a fissura.
+
+[obj.12.2]
+A ponte de cristal desapareceu!
+
+[obj.13.nome] TABLET
+*Lápide de pedra
+
+[obj.13.0]
+Uma lápide maciça embutida na parede diz:
+"Parabéns por trazer luz à câmara escura!"
+
+[obj.14.nome] CLAM
+Mexilhão gigante >Argh!<
+
+[obj.14.0]
+Há um mexilhão enorme aqui, com a concha bem fechada.
+
+[obj.15.nome] OYSTER
+Ostra gigante >Ugh!<
+
+[obj.15.0]
+Há uma ostra enorme aqui, com a concha bem fechada.
+
+[obj.15.1]
+Interessante. Parece haver algo escrito na parte de baixo da
+ostra.
+
+[obj.16.nome] MAGAZINE
+"Espeleologia Hoje"
+
+[obj.16.0]
+Há alguns números recentes da revista "Espeleologia Hoje" aqui.
+
+[obj.19.nome] FOOD
+Comida saborosa
+
+[obj.19.0]
+Há comida saborosa aqui.
+
+[obj.20.nome] BOTTLE
+Garrafa pequena
+
+[obj.20.0]
+Há uma garrafa de água aqui.
+
+[obj.20.1]
+Há uma garrafa vazia aqui.
+
+[obj.20.2]
+Há uma garrafa de óleo aqui.
+
+[obj.21.nome] WATER
+Água na garrafa
+
+[obj.22.nome] OIL
+Óleo na garrafa
+
+[obj.23.nome] MIRROR
+*Espelho
+
+[obj.23.0]
+
+[obj.24.nome] PLANT
+*Planta
+
+[obj.24.0]
+Há uma plantinha minúscula no poço, murmurando "Água, água, ..."
+
+[obj.24.1]
+A planta cresce furiosamente por alguns segundos.
+
+[obj.24.2]
+Há um pé de feijão de 4 m de altura que se estica para fora do
+poço, berrando "Água!! Água!!"
+
+[obj.24.3]
+A planta cresce de forma explosiva e quase enche o fundo do poço.
+
+[obj.24.4]
+Há um pé de feijão gigantesco que vai até o buraco lá no alto.
+
+[obj.24.5]
+Você regou demais a planta! Ela está murchando! Ela está, está...
+
+[obj.25.nome] PLANT2
+*Planta de mentira
+
+[obj.25.0]
+
+
+[obj.25.1]
+O topo de um pé de feijão de 4 m de altura desponta para fora do
+poço oeste.
+
+[obj.25.2]
+Há um enorme pé de feijão que cresce do poço oeste até o buraco.
+
+[obj.26.nome]
+*Estalactite
+
+[obj.26.0]
+
+[obj.27.nome]
+*Vulto
+
+[obj.27.0]
+O vulto parece estar tentando chamar sua atenção.
+
+[obj.28.nome] AXE
+Machado de anão
+
+[obj.28.0]
+Há um pequeno machado aqui.
+
+[obj.28.1]
+Há um pequeno machado caído ao lado do urso.
+
+[obj.29.nome]
+*Desenhos rupestres
+
+[obj.29.0]
+
+[obj.30.nome]
+*Pirata
+
+[obj.30.0]
+
+[obj.31.nome] DRAGON
+*Dragão
+
+[obj.31.0]
+Um enorme dragão verde e feroz barra o caminho!
+
+[obj.31.1]
+Parabéns! Você acaba de derrotar um dragão com as próprias mãos!
+(Inacreditável, não é?)
+
+[obj.31.2]
+O corpo de um enorme dragão verde, morto, está caído em um canto.
+
+[obj.32.nome] CHASM
+*Abismo
+
+[obj.32.0]
+Uma ponte de madeira bamba atravessa o abismo e some na névoa. Uma
+placa presa à ponte diz:
+          "Pare! Pague ao troll!"
+
+[obj.32.1]
+Dá para ver os destroços de uma ponte (e um urso morto) no fundo
+do abismo.
+
+[obj.33.nome] TROLL
+*Troll
+
+[obj.33.0]
+Um troll corpulento está ao lado da ponte e insiste que você atire
+um tesouro para ele antes de atravessar.
+
+[obj.33.1]
+O troll sai de baixo da ponte e bloqueia seu caminho.
+
+[obj.33.2]
+
+[obj.34.nome] TROLL2
+*Troll de mentira
+
+[obj.34.0]
+O troll não está em lugar nenhum.
+
+[obj.35.nome] BEAR
+
+[obj.35.0]
+Um feroz urso das cavernas encara você do fundo da sala!
+
+[obj.35.1]
+Há um dócil urso das cavernas sentado placidamente em um canto.
+
+[obj.35.2]
+Há um urso de ar satisfeito perambulando aqui perto.
+
+[obj.35.3]
+
+[obj.36.nome] MESSAGE
+*Mensagem no segundo labirinto
+
+[obj.36.0]
+Há uma mensagem rabiscada na poeira, em letra rebuscada, que diz:
+           "Este não é o labirinto onde o"
+           "pirata deixa o baú do tesouro"
+
+[obj.37.nome]
+*Vulcão e/ou gêiser
+
+[obj.37.0]
+
+[obj.38.nome] VEND
+*Máquina de vendas
+
+[obj.38.0]
+Há uma enorme máquina de vendas aqui. As instruções nela dizem:
+     "Deposite moedas aqui para receber pilhas novas."
+
+[obj.39.nome] BATTERIES
+Pilhas
+
+[obj.39.0]
+Há pilhas novas aqui.
+
+[obj.39.1]
+Algumas pilhas gastas foram jogadas aqui perto.
+
+[obj.40.nome]
+*Carpete e/ou musgo
+
+[obj.40.0]
+
+[obj.50.nome] NUGGET
+Grande pepita de ouro
+
+[obj.50.0]
+Há uma grande e cintilante pepita de ouro aqui!
+
+[obj.51.nome]
+Vários diamantes
+
+[obj.51.0]
+Há diamantes aqui!
+
+[obj.52.nome]
+Barras de prata
+
+[obj.52.0]
+Há barras de prata aqui!
+
+[obj.53.nome]
+Joias preciosas
+
+[obj.53.0]
+Há joias preciosas aqui!
+
+[obj.54.nome] COINS
+Moedas raras
+
+[obj.54.0]
+Há muitas moedas aqui!
+
+[obj.55.nome] CHEST
+Baú do tesouro
+
+[obj.55.0]
+O baú do tesouro do pirata está aqui!
+
+[obj.56.nome] EGGS
+Ovos de ouro
+
+[obj.56.0]
+Há um grande ninho aqui, cheio de ovos de ouro!
+
+[obj.56.1]
+O ninho de ovos de ouro desapareceu!
+
+[obj.56.2]
+Pronto!
+
+[obj.57.nome] TRIDENT
+Tridente cravejado
+
+[obj.57.0]
+Há um tridente cravejado de joias aqui!
+
+[obj.58.nome] VASE
+Vaso Ming
+
+[obj.58.0]
+Há um delicado e precioso vaso Ming aqui!
+
+[obj.58.1]
+O vaso agora repousa, delicadamente, sobre uma almofada de veludo.
+
+[obj.58.2]
+O chão está coberto de cacos de cerâmica sem valor.
+
+[obj.58.3]
+O vaso Ming cai com um delicado estrondo.
+
+[obj.59.nome] EMERALD
+Esmeralda do tamanho de um ovo
+
+[obj.59.0]
+Há uma esmeralda aqui, do tamanho de um ovo de tarambola!
+
+[obj.60.nome] PYRAMID
+Pirâmide de platina
+
+[obj.60.0]
+Há uma pirâmide de platina aqui, com 20 cm de lado!
+
+[obj.61.nome] PEARL
+Pérola cintilante
+
+[obj.61.0]
+Em um canto há uma pérola cintilante!
+
+[obj.62.nome] RUG
+Tapete persa
+
+[obj.62.0]
+Há um tapete persa estendido no chão!
+
+[obj.62.1]
+O dragão está esparramado sobre um tapete persa!!
+
+[obj.63.nome] SPICES
+Especiarias raras
+
+[obj.63.0]
+Há especiarias raras aqui!
+
+[obj.64.nome] CHAIN
+Corrente de ouro
+
+[obj.64.0]
+Há uma corrente de ouro amontoada no chão!
+
+[obj.64.1]
+O urso está preso à parede por uma corrente de ouro!
+
+[obj.64.2]
+Há uma corrente de ouro presa à parede!
+
+[msg.001]
+Em algum lugar aqui perto fica a Caverna Colossal, onde outros
+encontraram fortunas em tesouros e ouro, embora se diga que alguns
+dos que entram nunca mais são vistos. Dizem que a magia funciona
+na caverna. Eu serei seus olhos e suas mãos. Dê-me ordens com 1 ou
+2 palavras. Acentos e maiúsculas não fazem diferença, e palavras
+como "o" e "para" podem ficar de fora. Para as direções, bastam as
+iniciais: N, S, L, O, NE, NO, SE, SO, e C e B para cima e para
+baixo. (Se você empacar, digite "ajuda" para receber algumas dicas
+gerais.)
+
+
+[msg.002]
+Um anãozinho com um facão bloqueia seu caminho.
+
+[msg.003]
+Um anãozinho acabou de dobrar uma esquina, viu você, atirou um
+machadinho, errou, praguejou e saiu correndo.
+
+[msg.004]
+Há um anãozinho ameaçador na sala com você!
+
+[msg.005]
+Uma faca afiada e traiçoeira é atirada em você!
+
+[msg.006]
+Nenhuma acerta você!
+
+[msg.007]
+Uma delas acerta você!
+
+[msg.008]
+Uma voz cavernosa diz "Pluft".
+
+[msg.009]
+Não há como ir nessa direção.
+
+[msg.010]
+Não sei bem para que lado você está virado. Use os pontos cardeais
+ou objetos próximos.
+
+[msg.011]
+Daqui não sei distinguir dentro de fora. Use os pontos cardeais ou
+cite algo que fique mais ou menos na direção aonde você quer ir.
+
+[msg.012]
+Não sei como aplicar essa palavra aqui.
+
+[msg.013]
+Não entendo isso!
+
+[msg.014]
+Eu topo. Você se importaria de explicar como?
+
+[msg.015]
+Desculpe, mas não tenho permissão para dar mais detalhes. Vou
+repetir a descrição completa do lugar onde você está.
+
+[msg.016]
+Agora está escuro como breu. Se você continuar, provavelmente vai
+cair em um poço.
+
+[msg.017]
+Se preferir, digite só O em vez de OESTE.
+
+[msg.018]
+Você está tentando pegar o passarinho?
+
+[msg.019]
+O passarinho está assustado agora, e você não vai conseguir
+pegá-lo, não importa o que tente. Talvez seja melhor tentar mais
+tarde.
+
+[msg.020]
+Você está tentando dar um jeito na cobra?
+
+[msg.021]
+Você não consegue matar a cobra, nem espantá-la, nem desviar dela,
+nem nada parecido. Há um jeito de passar, mas você não tem os
+recursos necessários agora.
+
+[msg.022]
+Você quer mesmo desistir agora?
+
+[msg.023]
+Você caiu em um poço e quebrou todos os ossos do corpo!
+
+[msg.024]
+Você já está carregando isso!
+
+[msg.025]
+Você não pode estar falando sério!
+
+[msg.026]
+O passarinho não estava com medo quando você entrou, mas, quando
+você se aproxima, ele se agita, e você não consegue pegá-lo.
+
+[msg.027]
+Você consegue pegar o passarinho, mas não tem como carregá-lo.
+
+[msg.028]
+Não há nada aqui com fechadura!
+
+[msg.029]
+Você não está carregando isso!
+
+[msg.030]
+O passarinho ataca a cobra verde e, em um alvoroço espantoso, a
+põe para correr.
+
+[msg.031]
+Você não tem chaves!
+
+[msg.032]
+Isso não tem fechadura.
+
+[msg.033]
+Não sei como trancar ou destrancar uma coisa dessas.
+
+[msg.034]
+Já estava trancada.
+
+[msg.035]
+Agora a grade está trancada.
+
+[msg.036]
+Agora a grade está destrancada.
+
+[msg.037]
+Já estava destrancada.
+
+[msg.038]
+Você não tem nenhuma fonte de luz.
+
+[msg.039]
+Agora sua lâmpada está acesa.
+
+[msg.040]
+Agora sua lâmpada está apagada.
+
+[msg.041]
+Não há como passar pelo urso para destrancar a corrente, o que
+provavelmente é até melhor.
+
+[msg.042]
+Nada acontece.
+
+[msg.043]
+Onde?
+
+[msg.044]
+Não há nada aqui para atacar.
+
+[msg.045]
+O passarinho agora está morto. O corpo dele desaparece.
+
+[msg.046]
+Atacar a cobra não funciona e ainda é muito perigoso.
+
+[msg.047]
+Você matou um anãozinho.
+
+[msg.048]
+Você ataca um anãozinho, mas ele se esquiva.
+
+[msg.049]
+Com o quê? Com as próprias mãos?
+
+[msg.050]
+Boa tentativa, mas essa é uma palavra mágica velha e gasta.
+
+[msg.051]
+Conheço lugares, ações e coisas. A maior parte do meu vocabulário
+descreve lugares e serve para levar você até eles. Para se mover,
+tente palavras como floresta, casa, correnteza, entrar, leste,
+oeste, norte, sul, subir ou descer.
+Conheço alguns objetos especiais, como uma vara preta escondida na
+caverna. Dá para mexer nesses objetos usando algumas das palavras
+de ação que conheço. Em geral, você precisa dizer o objeto e a
+ação (em qualquer ordem), mas às vezes consigo deduzir o objeto só
+pelo verbo. Alguns objetos também implicam verbos; em especial,
+"inventário" implica "fazer o inventário", o que me leva a listar
+o que você está carregando.
+Os objetos têm efeitos colaterais; por exemplo, a vara assusta o
+passarinho. Em geral, quem não consegue se mover só precisa tentar
+mais algumas palavras. Em geral, quem tenta mexer em um objeto e
+não consegue está tentando algo além da própria capacidade (ou da
+minha!) e deveria experimentar uma abordagem completamente
+diferente.
+Para acelerar o jogo, às vezes dá para percorrer longas distâncias
+com uma única palavra. Por exemplo, "casa" costuma levar você até
+a casa de qualquer lugar da superfície, menos quando se está
+perdido na floresta. Note também que as passagens da caverna fazem
+muitas curvas, e que sair de uma sala pelo norte não garante que
+você entre na próxima pelo sul. Boa sorte!
+
+[msg.052]
+Ela erra!
+
+[msg.053]
+Ela acerta você!
+
+[msg.054]
+OK
+
+[msg.055]
+Não dá para destrancar as chaves.
+
+[msg.056]
+Você rastejou por uns buraquinhos e acabou de volta na passagem
+principal.
+
+[msg.057]
+Não sei onde fica a caverna, mas por estas bandas nenhum riacho
+corre na superfície por muito tempo. Eu tentaria o riacho.
+
+[msg.058]
+Preciso de instruções mais detalhadas para fazer isso.
+
+[msg.059]
+Só posso contar o que você vê enquanto anda por aí e mexe nas
+coisas. Não posso dizer onde estão as coisas distantes.
+
+[msg.060]
+Não conheço essa palavra.
+
+[msg.061]
+O quê?
+
+[msg.062]
+Você está tentando entrar na caverna?
+
+[msg.063]
+A grade é muito sólida e tem uma fechadura de aço temperado. Você
+não pode entrar sem uma chave, e não há chaves por perto. Eu
+recomendaria procurar as chaves em outro lugar.
+
+[msg.064]
+As árvores da floresta são grandes carvalhos e bordos de madeira
+de lei, com um ou outro bosque de pinheiros ou abetos. A vegetação
+rasteira é bem densa, em grande parte mudas de bétula e de freixo,
+além de arbustos comuns de vários tipos. Nesta época do ano,
+tantas folhas limitam bastante a visão, mas é fácil andar, desde
+que se desvie dos abetos e das amoreiras.
+
+[msg.065]
+
+                             Boas-vindas à
+
+                       Aventura da Caverna Colossal!
+
+
+             Desenvolvimento original de Willie Crowther.
+            Principais recursos acrescentados por Don Woods.
+               Conversão para BDS C por J. R. Jaeger.
+             Padronização para Unix por Jerry D. Pohl.
+         Versão para QNX 4 e correções por James Lummel.
+              Em português do Brasil: Adventure BR.
+
+Você quer instruções?
+
+
+[msg.066]
+Cavar sem uma pá é bem pouco prático. Mesmo com uma pá, é
+improvável que adiante.
+
+[msg.067]
+Para explodir é preciso dinamite.
+
+[msg.068]
+Estou tão confuso quanto você.
+
+[msg.069]
+Névoa é um vapor branco, em geral de água, que se vê de vez em
+quando em cavernas. Pode aparecer em qualquer lugar, mas muitas
+vezes é sinal de um poço profundo que desce até a água.
+
+[msg.070]
+Agora seus pés estão molhados.
+
+[msg.071]
+Acho que acabo de perder o apetite.
+
+[msg.072]
+Obrigado. Estava uma delícia!
+
+[msg.073]
+Você bebeu do riacho. A água tem um gosto forte de minerais, mas
+não é desagradável. Está extremamente fria.
+
+[msg.074]
+Agora a garrafa de água está vazia.
+
+[msg.075]
+Esfregar a lâmpada elétrica não é lá muito recompensador. De todo
+modo, nada de interessante acontece.
+
+[msg.076]
+Curioso. Nada de inesperado acontece.
+
+[msg.077]
+Sua garrafa está vazia, e o chão está molhado.
+
+[msg.078]
+Não dá para despejar isso.
+
+[msg.079]
+Olha a boca!
+
+[msg.080]
+Para que lado?
+
+[msg.081]
+Ah, não, parece que você conseguiu morrer. Talvez eu possa ajudar,
+mas nunca fiz isso antes. Quer que eu tente reencarnar você?
+
+[msg.082]
+Está bem. Mas não me culpe se alguma coisa der err......
+                    --- PUF !! ---
+Uma nuvem de fumaça laranja envolve você. Tossindo e sem fôlego,
+você sai da fumaça e encontra...
+
+[msg.083]
+Mas que desastre, você conseguiu de novo! Não sei por quanto tempo
+vou aguentar isso. Quer que eu tente reencarnar você outra vez?
+
+[msg.084]
+Certo, onde foi que eu pus minha fumaça laranja? ... > PUF! <
+Tudo desaparece em uma densa nuvem de fumaça laranja.
+
+[msg.085]
+Agora você se superou! Minha fumaça laranja acabou! Você não
+espera que eu faça uma reencarnação decente sem fumaça laranja,
+espera?
+
+[msg.086]
+Certo, se você sabe tanto, faça sozinho! Vou embora!
+
+[msg.087]
+Reservado
+
+[msg.088]
+Reservado
+
+[msg.089]
+Reservado
+
+[msg.090]
+Reservado
+
+[msg.091]
+Desculpe, mas já não me lembro de como você chegou aqui.
+
+[msg.092]
+Você não consegue carregar mais nada. Vai ter de largar alguma
+coisa primeiro.
+
+[msg.093]
+Você não consegue atravessar uma grade de aço trancada!
+
+[msg.094]
+Acho que o que você quer está bem aqui com você.
+
+[msg.095]
+Você não cabe em uma fresta de 5 cm!
+
+[msg.096]
+Sugiro, com todo o respeito, que você atravesse pela ponte em vez
+de pular.
+
+[msg.097]
+Não há como atravessar a fissura.
+
+[msg.098]
+Você não está carregando nada.
+
+[msg.099]
+Você está carregando o seguinte:
+
+[msg.100]
+Ele não está com fome (só está com saudade dos fiordes). Além
+disso, você não tem alpiste.
+
+[msg.101]
+A cobra acaba de devorar seu passarinho.
+
+[msg.102]
+Não há nada aqui que sirva de comida (exceto, talvez, você).
+
+[msg.103]
+Seu tolo, anões só comem carvão! Agora ele ficou MUITO bravo!!
+
+[msg.104]
+Você não tem em que carregar isso.
+
+[msg.105]
+Sua garrafa já está cheia.
+
+[msg.106]
+Não há nada aqui com que encher a garrafa.
+
+[msg.107]
+Agora sua garrafa está cheia de água.
+
+[msg.108]
+Agora sua garrafa está cheia de óleo.
+
+[msg.109]
+Não dá para encher isso.
+
+[msg.110]
+Não seja ridículo!
+
+[msg.111]
+A porta está enferrujada demais e se recusa a abrir.
+
+[msg.112]
+A planta, indignada, sacode o óleo das folhas e pergunta: "Água?".
+
+[msg.113]
+As dobradiças agora estão completamente enferrujadas e não cedem.
+
+[msg.114]
+O óleo soltou as dobradiças, e agora a porta se move, embora com
+algum esforço.
+
+[msg.115]
+A planta tem raízes excepcionalmente profundas e não pode ser
+arrancada.
+
+[msg.116]
+As facas dos anões desaparecem ao bater nas paredes da caverna.
+
+[msg.117]
+Alguma coisa que você está carregando não passa pelo túnel. É
+melhor ver o inventário e largar algo.
+
+[msg.118]
+Não dá para passar com este mexilhão de 1,5 m por aquela
+passagenzinha!
+
+[msg.119]
+Não dá para passar com esta ostra de 1,5 m por aquela
+passagenzinha!
+
+[msg.120]
+Aconselho você a pôr o mexilhão no chão antes de abri-lo. >OOOF!<
+
+[msg.121]
+Aconselho você a pôr a ostra no chão antes de abri-la. >NHEC!<
+
+[msg.122]
+Você não tem nada forte o bastante para abrir o mexilhão.
+
+[msg.123]
+Você não tem nada forte o bastante para abrir a ostra.
+
+[msg.124]
+Uma pérola cintilante cai de dentro do mexilhão e sai rolando.
+Nossa, isto deve ser uma ostra, na verdade. (Nunca fui muito bom
+em identificar bivalves.) Seja lá o que for, já se fechou de novo
+com um estalo.
+
+[msg.125]
+A ostra se abre com um rangido e não revela nada além de ostra. Na
+mesma hora, fecha-se de novo com um estalo.
+
+[msg.126]
+Você rastejou por uns buraquinhos e encontrou o caminho bloqueado
+por um desmoronamento recente. Agora está de volta na passagem
+principal.
+
+[msg.127]
+Ouvem-se leves ruídos de algo se arrastando na escuridão atrás de
+você.
+
+[msg.128]
+Das sombras atrás de você salta um pirata barbudo! "Har, har", ri
+ele, "vou levar toda essa pilhagem e esconder junto do meu baú, no
+fundo do labirinto!". Ele agarra seu tesouro e some na escuridão.
+
+[msg.129]
+Uma voz sepulcral ecoa pela caverna e diz: "A caverna vai fechar
+em breve. Todos os aventureiros devem sair imediatamente pelo
+escritório central."
+
+[msg.130]
+Uma misteriosa voz gravada ganha vida com um gemido e anuncia:
+"Esta saída está fechada. Por favor, saia pelo escritório
+central."
+
+[msg.131]
+Tudo indica que você morreu. Bem, como já está quase na hora de
+fechar, acho que vamos encerrar por hoje.
+
+[msg.132]
+A voz sepulcral entoa: "A caverna está fechada." Quando os ecos se
+calam, há um clarão ofuscante (e uma pequena baforada de fumaça
+laranja). . . .
+Quando seus olhos voltam a enxergar, você olha em volta e
+encontra...
+
+[msg.133]
+Há uma forte explosão, e um buraco de 6 m aparece na parede do
+fundo, soterrando os anões nos escombros. Você atravessa o buraco
+em marcha e se vê no escritório central, onde um animado bando de
+elfos amigáveis carrega nos ombros o aventureiro vitorioso rumo ao
+pôr do sol.
+
+[msg.134]
+Há uma forte explosão, e um buraco de 6 m aparece na parede do
+fundo, soterrando as cobras nos escombros. Um rio de lava
+derretida entra pelo buraco e destrói tudo em seu caminho,
+inclusive você!!
+
+[msg.135]
+Há uma forte explosão, e de repente você está espalhado pelas
+paredes da sala.
+
+[msg.136]
+A confusão acordou os anões. Agora há vários anõezinhos
+ameaçadores na sala com você! A maioria atira facas em você! Todas
+acertam!
+
+[msg.137]
+Ah, deixe o pobre passarinho infeliz em paz.
+
+[msg.138]
+Ouso dizer que o que você quer está por aqui em algum lugar.
+
+[msg.139]
+Não conheço a palavra "parar". Use "desistir" se quiser entregar
+os pontos.
+
+[msg.140]
+Não dá para chegar lá saindo daqui.
+
+[msg.141]
+Um urso muito grande e manso está seguindo você.
+
+[msg.142]
+Se quiser terminar sua aventura antes da hora, diga "desistir".
+Para suspender a aventura de modo a continuá-la depois, diga
+"salvar" (ou "suspender", ou "pausar"). Para carregar uma partida
+salva, diga "restaurar" ou "retomar". Para ver como você está
+indo, diga "pontos". Para ganhar todos os pontos de um tesouro, é
+preciso deixá-lo em segurança na casa, mas você já ganha uma parte
+só por encontrá-lo. Você perde pontos se morrer ou desistir, e
+morrer custa mais.
+Também há pontos conforme o quanto da caverna você conseguiu
+explorar (se é que explorou); em especial, há um bônus grande só
+por entrar (para distinguir os iniciantes do resto da turma), e há
+outras formas de saber se você passou por algumas das partes mais
+angustiantes.
+Se você acha que já encontrou todos os tesouros, continue
+explorando mais um pouco. Se nada de interessante acontecer, você
+ainda não encontrou todos. Se algo interessante ACONTECER, é sinal
+de que você está ganhando um bônus e tem a chance de conseguir
+muitos pontos a mais na seção dos mestres.
+Talvez eu ofereça dicas de vez em quando, se você parecer estar em
+dificuldades. Nesse caso, avisarei antes o quanto aceitá-las vai
+afetar sua pontuação. Por fim, para poupar papel, você pode dizer
+"breve", o que me diz para nunca repetir a descrição completa de
+um lugar, a menos que você peça.
+
+[msg.143]
+Você deseja realmente desistir agora?
+
+[msg.144]
+Não há nada aqui com que encher o vaso.
+
+[msg.145]
+A mudança brusca de temperatura estilhaçou delicadamente o vaso.
+
+[msg.146]
+Fazer isso está além dos seus poderes.
+
+[msg.147]
+Não sei como.
+
+[msg.148]
+Está alto demais para você alcançar.
+
+[msg.149]
+Você matou um anãozinho. O corpo desapareceu em uma nuvem de
+fumaça preta e gordurosa.
+
+[msg.150]
+A concha é muito resistente e imune a ataques.
+
+[msg.151]
+Qual é o problema, não sabe ler? Agora é melhor começar de novo.
+
+[msg.152]
+O machado bate nas grossas escamas do dragão e quica sem causar
+dano.
+
+[msg.153]
+O dragão parece bem perigoso. É melhor não tentar passar.
+
+[msg.154]
+O passarinho ataca o dragão verde e, em um alvoroço espantoso,
+vira carvão. As cinzas se espalham no ar.
+
+[msg.155]
+Em quê?
+
+[msg.156]
+Certo, de agora em diante só vou descrever um lugar por completo
+na primeira vez que você chegar a ele. Para ter a descrição
+completa, diga "olhar".
+
+[msg.157]
+Trolls são parentes próximos das rochas e têm a pele tão dura
+quanto a de um rinoceronte. O troll apara seus golpes sem esforço.
+
+[msg.158]
+O troll apanha o machado com destreza, examina-o com atenção e o
+atira de volta, declarando: "Belo trabalho, mas não vale o
+bastante."
+
+[msg.159]
+O troll apanha seu tesouro e sai correndo até sumir de vista.
+
+[msg.160]
+O troll se recusa a deixar você atravessar.
+
+[msg.161]
+Não há mais como atravessar o abismo.
+
+[msg.162]
+Bem na hora em que você chega ao outro lado, a ponte cede sob o
+peso do urso, que ainda estava seguindo você. Você tenta
+desesperadamente se segurar em alguma coisa, mas, quando a ponte
+desaba, tropeça para trás e cai no abismo.
+
+[msg.163]
+O urso avança pesadamente na direção do troll, que solta um grito
+assustado e sai correndo. O urso logo desiste da perseguição e
+volta sem pressa.
+
+[msg.164]
+O machado erra e cai perto do urso, onde você não consegue
+pegá-lo.
+
+[msg.165]
+Com o quê? Com as próprias mãos? Contra um abraço DE URSO??
+
+[msg.166]
+O urso está confuso; ele só quer ser seu amigo.
+
+[msg.167]
+Ora, pelo amor de Deus, o coitado já está morto!
+
+[msg.168]
+O urso devora sua comida com avidez e, depois disso, parece se
+acalmar bastante e fica até bem amigável.
+
+[msg.169]
+O urso ainda está acorrentado à parede.
+
+[msg.170]
+A corrente ainda está trancada.
+
+[msg.171]
+Agora a corrente está destrancada.
+
+[msg.172]
+Agora a corrente está trancada.
+
+[msg.173]
+Não há nada aqui em que prender a corrente.
+
+[msg.174]
+Não há nada aqui para comer.
+
+[msg.175]
+Você quer a dica?
+
+[msg.176]
+Você precisa de ajuda para sair do labirinto?
+
+[msg.177]
+Você pode deixar as passagens menos parecidas largando coisas
+nelas.
+
+[msg.178]
+Você está tentando explorar além da Sala da Tarambola?
+
+[msg.179]
+Há um jeito de explorar aquela região sem se preocupar em cair em
+um poço. Nenhum dos objetos disponíveis é de utilidade imediata
+para descobrir o segredo.
+
+[msg.180]
+Você precisa de ajuda para sair daqui?
+
+[msg.181]
+Não vá para oeste.
+
+[msg.182]
+A gula não é um dos vícios do troll. A avareza, porém, é.
+
+[msg.183]
+Sua lâmpada está ficando fraca.. É melhor ir terminando, a menos
+que você encontre pilhas novas. Se bem me lembro, há uma máquina
+de vendas no labirinto. Leve algumas moedas.
+
+[msg.184]
+A carga da sua lâmpada acabou.
+
+[msg.185]
+Não faz muito sentido ficar andando aqui fora, e você não pode
+explorar a caverna sem lâmpada. Então vamos encerrar por hoje.
+
+[msg.186]
+Ouvem-se leves ruídos de algo se arrastando na escuridão atrás de
+você. Quando você se vira, o facho da sua lâmpada ilumina um
+pirata barbudo. Ele está carregando um grande baú. "Com mil
+trovões!", grita ele, "fui descoberto! É melhor correr para o
+labirinto e esconder meu baú!". Dito isso, ele some na escuridão.
+
+[msg.187]
+Sua lâmpada está ficando fraca. É melhor voltar para buscar
+aquelas pilhas.
+
+[msg.188]
+Sua lâmpada está ficando fraca.. Tomei a liberdade de trocar as
+pilhas.
+
+[msg.189]
+Sua lâmpada está ficando fraca, e você não tem mais pilhas de
+reserva. É melhor ir terminando.
+
+[msg.190]
+Receio que a revista esteja escrita na língua dos anões.
+
+[msg.191]
+"Este não é o labirinto onde o pirata deixa o baú do tesouro."
+
+[msg.192]
+Hmm, isto parece uma pista, o que quer dizer que ler vai custar 10
+pontos. Quer que eu leia mesmo assim?
+
+[msg.193]
+Diz: "Há algo de estranho neste lugar, tanto que uma das palavras
+que eu sempre soube agora tem um efeito novo."
+
+[msg.194]
+Diz a mesma coisa que antes.
+
+[msg.195]
+Receio não ter entendido.
+
+[msg.196]
+"Parabéns por trazer luz à câmara escura!"
+
+[msg.197]
+Você dá um golpe retumbante no espelho, que se estilhaça em uma
+miríade de pedacinhos.
+
+[msg.198]
+Você pegou o vaso e o arremessou delicadamente ao chão.
+
+[msg.199]
+Você cutuca o anão mais próximo, que acorda de mau humor, dá uma
+olhada em você, pragueja e agarra o machado.
+
+[msg.200]
+Isto é aceitável?
+
+[msg.201]
+Não faz sentido suspender uma partida de demonstração.
+
+[ui.objeto_ausente]
+Não vejo {nenhum}{palavra} aqui.
+
+[ui.fazer_o_que]
+O que você quer fazer com {o}{palavra}?
+
+[ui.acao_com_que]
+{palavra} o quê?
+
+[ui.disse]
+Certo.
+{palavra}
+
+[ui.frase_invalida]
+Essa frase não faz sentido para mim...
+
+[ui.acao_sem_uso]
+Ainda não sei fazer isso.
+
+[ui.acao_sozinha_sem_uso]
+Ainda não sei fazer isso sem um objeto.
+
+[ui.anoes_presentes]
+Há {numero} anõezinhos ameaçadores na sala com você!
+
+[ui.anoes_atiram]
+{numero} deles atiram facas em você!!
+
+[ui.anoes_acertam]
+{numero} delas acertam você!!!
+
+[ui.pontos_tesouros]
+Tesouros:           {numero}
+
+[ui.pontos_vida]
+Sobrevivência:      {numero}
+
+[ui.pontos_anoes]
+Chegar bem longe:   {numero}
+
+[ui.pontos_fechamento]
+Seção dos mestres:  {numero}
+
+[ui.pontos_bonus]
+Bônus:              {numero}
+
+[ui.pontos_total]
+Pontuação:          {numero}
+
+[ui.responda_sim_ou_nao]
+Por favor, responda sim ou não.
+
+[ui.horario]
+A Caverna Colossal fica aberta o dia inteiro, todos os dias.
+
+[ui.erro_fatal]
+Erro fatal número {numero}
+
+[ui.continuar]
+
+{sino}Tecle <ENTER> para continuar
+
+
+[ui.opcao_desconhecida]
+opção desconhecida: {palavra}
+
+[ui.nome_para_salvar]
+Que nome você quer dar à partida salva?
+
+[ui.nome_para_carregar]
+Qual é o nome da partida salva?
+
+[ui.salvo]
+Partida salva em {palavra} -- até mais!
+
+[ui.carregado]
+Partida restaurada de {palavra}
+
+[ui.erro_salvar]
+Desculpe, não consegui salvar sua partida em {palavra}
+
+[ui.erro_sem_arquivo]
+Desculpe, não encontrei nenhuma partida salva em {palavra}
+
+[ui.erro_arquivo_invalido]
+Não consegui ler a partida salva: {palavra} está danificado
+
+[ui.erro_arquivo_mais_novo]
+Esta partida foi salva por uma versão mais nova do programa:
+{palavra}
