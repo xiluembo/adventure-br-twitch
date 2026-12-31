@@ -78,7 +78,7 @@ FakeTwitch::FakeTwitch() : server_(std::make_unique<httplib::Server>())
 			return refuse(r, 401, "invalid access token");
 		answer(r, 200, { { "client_id", client },
 				 { "login", "canal" },
-				 { "scopes", { "user:read:chat", "user:write:chat" } },
+				 { "scopes", scopes },
 				 { "user_id", "100" },
 				 { "expires_in", 14000 } });
 	});

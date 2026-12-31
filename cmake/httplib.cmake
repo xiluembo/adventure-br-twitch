@@ -14,3 +14,6 @@ FetchContent_Declare(httplib
   URL_HASH SHA256=edb729bc92a6df6ccc803fca25177a051cc3263397a8e234d12ca1520651da69
   DOWNLOAD_NAME cpp-httplib-0.73.0.tar.gz)
 FetchContent_MakeAvailable(httplib)
+if(WIN32) # o MinGW assume um Windows mais antigo do que a biblioteca aceita
+  target_compile_definitions(httplib INTERFACE _WIN32_WINNT=0x0A00)
+endif()

@@ -264,7 +264,9 @@ void run_events()
 	for (const char *bad : { "", "null", "[]", "{}", "{\"metadata\":3}", "{\"metadata\":{}}", "{",
 				 "{\"metadata\":{\"message_type\":7}}", "\xFF\xFE" })
 		CHECK(!read_envelope(bad));
-	CHECK(read_envelope("{\"metadata\":{\"message_type\":\"x\"},\"payload\":[1]}"));
+	for (const char *odd : { "[1]", "null", "3" })
+		CHECK(read_envelope(std::string("{\"metadata\":{\"message_type\":\"x\"},\"payload\":") +
+				    odd + "}")->payload.is_object());
 	for (const json &bad : { json(), json(3), json::array(), json::object(),
 				 json{ { "badges", 3 }, { "message", "x" } },
 				 message("x", { { "badges", { 1, "a", nullptr } } }),
@@ -743,6 +745,22 @@ void run_login()
 	again.forget();
 	CHECK(!fs::exists(file) && again.check() == Auth::State::login_needed);
 
+	// Uma autorização com menos permissões não serve
+	{
+		auto l = fake.lock();
+
+		fake.scopes = { "user:read:chat" };
+	}
+	Auth few(fake.endpoints(), "cliente-de-teste", file);
+	device = few.begin_login();
+	CHECK(device && few.poll_login(*device) == Auth::Poll::done);
+	CHECK(few.check() == Auth::State::login_needed);
+	{
+		auto l = fake.lock();
+
+		fake.scopes = { "user:read:chat", "user:write:chat" };
+	}
+
 	// Fora do ar não é o mesmo que sem login
 	Auth last(fake.endpoints(), "cliente-de-teste", file);
 	device = last.begin_login();
@@ -1005,6 +1023,17 @@ void run_refusals()
 	g.sees("msg_rejected");
 	fake.chat("ana", "inventário");
 	g.chat_sees("Molho de chaves, Lâmpada");
+
+	// Se nem conectou, a mensagem não saiu: pode tentar de novo. Erro da Twitch: não se sabe
+	Endpoints nowhere{ "http://127.0.0.1:1", "http://127.0.0.1:1", "", true };
+	Auth auth(nowhere, "cliente-de-teste", g.directory() / "nada.json");
+	CHECK(Api(nowhere, auth).send("1", "a").result == Sent::Result::later);
+	{
+		auto l = fake.lock();
+
+		fake.api_status = 500;
+	}
+	CHECK(Api(fake.endpoints(), auth).send("1", "a").result == Sent::Result::unknown);
 }
 
 void run_other()

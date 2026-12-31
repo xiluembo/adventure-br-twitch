@@ -45,6 +45,7 @@ public:
 	std::string send_drop;       // se não for vazio, o motivo da próxima recusa
 	int subscribe_status = 0;    // idem, da assinatura do chat
 	int api_status = 0;          // de toda a API e do login, até voltar a 0
+	std::vector<std::string> scopes = { "user:read:chat", "user:write:chat" };
 	bool hang_send = false;      // o próximo envio chega ao chat, mas a resposta não volta
 	std::map<std::string, std::string> created; // conta -> data
 
