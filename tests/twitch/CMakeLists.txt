@@ -1,0 +1,27 @@
+add_executable(test_twitch test_twitch.cpp fake.cpp)
+target_link_libraries(test_twitch PRIVATE
+  advent_twitch httplib::httplib advent_text_en advent_text_pt_BR advent_cxx_flags)
+
+# Sem rede
+set(pure eventos conexao textos caixa horas)
+foreach(t ${pure})
+  add_test(NAME twitch.${t} COMMAND test_twitch ${t})
+endforeach()
+foreach(from 0 20 40)
+  math(EXPR to "${from} + 20")
+  add_test(NAME twitch.quedas-${from} COMMAND test_twitch conexao ${from} ${to})
+  list(APPEND pure quedas-${from})
+endforeach()
+# Contra o servidor simulado, em 127.0.0.1
+set(net partida login renovacao queda reconexao mudo revogacao moderacao idade recusas outro)
+foreach(t ${net})
+  add_test(NAME twitch.${t} COMMAND test_twitch ${t})
+endforeach()
+foreach(t antes depois nunca perdida)
+  add_test(NAME twitch.eco-${t} COMMAND test_twitch eco ${t})
+  list(APPEND net eco-${t})
+endforeach()
+add_test(NAME twitch.programa COMMAND test_twitch programa $<TARGET_FILE:advent-twitch>)
+foreach(t ${pure} ${net} programa)
+  set_tests_properties(twitch.${t} PROPERTIES LABELS twitch TIMEOUT 120)
+endforeach()

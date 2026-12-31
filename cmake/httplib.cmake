@@ -1,0 +1,16 @@
+# cpp-httplib, licença MIT: HTTP e WebSocket com TLS. As distribuições ainda trazem versões
+# sem WebSocket, então é sempre a oficial, com versão fixa.
+include(FetchContent)
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)
+endif()
+set(HTTPLIB_REQUIRE_OPENSSL ON)
+set(HTTPLIB_INSTALL OFF)
+set(HTTPLIB_USE_ZLIB_IF_AVAILABLE OFF)
+set(HTTPLIB_USE_BROTLI_IF_AVAILABLE OFF)
+set(HTTPLIB_USE_ZSTD_IF_AVAILABLE OFF)
+FetchContent_Declare(httplib
+  URL https://codeload.github.com/yhirose/cpp-httplib/tar.gz/refs/tags/v0.73.0
+  URL_HASH SHA256=edb729bc92a6df6ccc803fca25177a051cc3263397a8e234d12ca1520651da69
+  DOWNLOAD_NAME cpp-httplib-0.73.0.tar.gz)
+FetchContent_MakeAvailable(httplib)

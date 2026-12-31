@@ -28,6 +28,8 @@ All relevant changes to the project are documented in this file.
  - Add chat sessions, in `host/`, with voting, other modes, moderation and a
    journal that survives crashes, and `advent-chatsim` to try them without
    Twitch.  Needs C++20, and `-DADVENT_BUILD_HOST=ON`
+ - Add `advent-twitch`, which lets a Twitch chat play.  Needs OpenSSL, and
+   `-DADVENT_BUILD_TWITCH=ON`
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 
