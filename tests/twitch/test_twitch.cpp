@@ -681,6 +681,7 @@ void run_play()
 	g.chat_sees("Expedição nº 2");
 	CHECK(g.close() == 0);
 	CHECK(fs::exists(g.directory() / "expedicao-0002.jsonl"));
+	CHECK(!has(g.log(), "Aviso") && !has(g.log(), "Fila cheia") && !has(g.log(), "enviada"));
 	CHECK(fake.validations() == 1); // a próxima seria daqui a uma hora
 
 	// Fechar e abrir retoma a mesma partida, sem pedir login
@@ -780,8 +781,11 @@ void run_login()
 	auto device = again.begin_login();
 	CHECK(device && again.poll_login(*device) == Auth::Poll::done);
 	CHECK(again.check() == Auth::State::ready && again.account().login == "canal");
+	std::string copy = read_file(file);
 	again.forget();
 	CHECK(!fs::exists(file) && again.check() == Auth::State::login_needed);
+	replace_file(file, copy); // revogada: nem uma cópia serve
+	CHECK(Auth(fake.endpoints(), "cliente-de-teste", file).check() == Auth::State::login_needed);
 
 	// Uma autorização com menos permissões não serve
 	{
