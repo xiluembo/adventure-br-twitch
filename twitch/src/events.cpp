@@ -1,5 +1,7 @@
 #include "advent/twitch/events.hpp"
 
+#include <algorithm>
+
 namespace advent::twitch {
 
 using nlohmann::json;
@@ -86,7 +88,7 @@ std::optional<Message> read_message(const json &event, const std::string &self)
 		for (const auto &f : event.at(where)) {
 			std::string type = text_at(f, "/type");
 
-			if (type == "emote" || type == "cheermote")
+			if (type == "emote" || type == "cheermote" || type == "gif")
 				continue; // "norte Kappa" também é um voto
 			if (type == "mention" && text_at(f, "/mention/user_id") == self &&
 			    m.text.find_first_not_of(' ') == std::string::npos)
@@ -97,6 +99,13 @@ std::optional<Message> read_message(const json &event, const std::string &self)
 		m.text = text_at(event, "/message/text");
 	}
 	drop_invisible(m.text);
+	if (m.text.rfind("\1" "ACTION ", 0) == 0) // "/me norte"
+		m.text.erase(0, 8);
+	if (!m.text.empty() && m.text.back() == '\1')
+		m.text.pop_back();
+	// Uma resposta começa com "@nome "
+	if (!m.text.empty() && m.text[0] == '@' && text_at(event, "/reply/parent_user_id") == self)
+		m.text.erase(0, std::min(m.text.find(' '), m.text.size()));
 	return m;
 }
 

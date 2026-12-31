@@ -55,7 +55,7 @@ public:
 	std::vector<std::string> sent();     // mensagens que chegaram ao chat
 	std::vector<std::string> problems(); // pedidos que a Twitch recusaria
 	std::set<std::string> secrets();     // todas as chaves que já existiram
-	int logins(), refreshes(), connections(), subscriptions();
+	int logins(), validations(), refreshes(), connections(), subscriptions();
 
 	std::string chat(const std::string &user, const std::string &text,
 			 const std::vector<std::string> &badges = {});
@@ -87,7 +87,7 @@ private:
 	std::set<std::string> secrets_;
 	std::vector<std::string> sent_, problems_;
 	std::string last_event_;
-	int logins_ = 0, refreshes_ = 0, opened_ = 0, subscriptions_ = 0;
+	int logins_ = 0, validations_ = 0, refreshes_ = 0, opened_ = 0, subscriptions_ = 0;
 
 	void problem(const std::string &what) { problems_.push_back(what); }
 	std::string fresh(const std::string &kind);

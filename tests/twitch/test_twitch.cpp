@@ -258,6 +258,15 @@ void run_events()
 	CHECK(read_message(fragments({ text, emote }), "100")->text == "norte ");
 	CHECK(understand(read_message(fragments({ us, text }), "100")->text, ADV_WAIT_COMMAND, ADV_RULES_FIXED));
 	CHECK(!understand(read_message(fragments({ other, text }), "100")->text, ADV_WAIT_COMMAND, ADV_RULES_FIXED));
+	json gif = { { "type", "gif" }, { "text", "https://exemplo" } };
+	json reply = message("@Canal norte", { { "reply", { { "parent_user_id", "100" } } } });
+
+	CHECK(read_message(fragments({ text, gif }), "100")->text == "norte ");
+	CHECK(read_message(reply, "100")->text == " norte");
+	CHECK(read_message(reply, "9")->text == "@Canal norte");
+	reply["message"]["text"] = "@Canal";
+	CHECK(read_message(reply, "100")->text == "");
+	CHECK(read_message(message("\1" "ACTION norte\1"), "100")->text == "norte");
 	CHECK(read_message(message("norte \xF3\xA0\x80\x80"), "100")->text == "norte ");
 
 	// Nada disso pode derrubar o jogo
@@ -423,6 +432,34 @@ void run_link_rules()
 		link.tick(now);
 	}
 	CHECK((waits == std::vector<Millis>{ 0, 1000, 2000, 4000, 8000, 16000, 32000, 60000, 60000, 60000 }));
+
+	// O endereço novo não recebe, e o antigo já se foi, em qualquer ordem: começa de novo
+	for (bool old_first : { true, false }) {
+		for (bool by_time : { true, false }) {
+			Link l("wss://a.twitch.tv/ws", false);
+			bool down = false, again = false;
+
+			l.start(0);
+			l.received(0, 1, welcome("s", 600));
+			l.subscribed(0, "s", true);
+			l.received(0, 1, move_to("wss://b.twitch.tv/ws"));
+			l.take();
+			l.closed(1, old_first ? 1 : 2);
+			CHECK(l.up() && l.take().empty());
+			if (by_time && old_first)
+				l.tick(*l.deadline());
+			else
+				l.closed(2, old_first ? 2 : 1);
+			CHECK(!l.up() && l.deadline());
+			l.tick(l.deadline().value_or(0));
+			for (const auto &d : l.take()) {
+				down = down || d.what == Do::What::down;
+				again = again || (d.what == Do::What::connect &&
+						  d.text == "wss://a.twitch.tv/ws");
+			}
+			CHECK(down && again);
+		}
+	}
 
 	// Um endereço de fora da Twitch nunca é seguido
 	for (const char *url : { "wss://twitch.tv.example/ws", "ws://a.twitch.tv/ws", "http://a.twitch.tv",
@@ -644,6 +681,7 @@ void run_play()
 	g.chat_sees("Expedição nº 2");
 	CHECK(g.close() == 0);
 	CHECK(fs::exists(g.directory() / "expedicao-0002.jsonl"));
+	CHECK(fake.validations() == 1); // a próxima seria daqui a uma hora
 
 	// Fechar e abrir retoma a mesma partida, sem pedir login
 	g.open();
@@ -1021,6 +1059,21 @@ void run_refusals()
 	}
 	fake.chat("ana", "pegar lâmpada");
 	g.sees("msg_rejected");
+
+	Auth ready(fake.endpoints(), "cliente-de-teste", g.config().credentials);
+	const std::pair<const char *, Sent::Result> reasons[] = {
+		{ "unique_mode", Sent::Result::repeated }, { "slow_mode", Sent::Result::later },
+		{ "automod_held", Sent::Result::refused },
+	};
+	CHECK(ready.check() == Auth::State::ready);
+	for (const auto &[code, result] : reasons) {
+		{
+			auto l = fake.lock();
+
+			fake.send_drop = code;
+		}
+		CHECK(Api(fake.endpoints(), ready).send("100", "a").result == result);
+	}
 	fake.chat("ana", "inventário");
 	g.chat_sees("Molho de chaves, Lâmpada");
 

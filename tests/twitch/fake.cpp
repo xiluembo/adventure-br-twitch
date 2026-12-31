@@ -72,6 +72,7 @@ FakeTwitch::FakeTwitch() : server_(std::make_unique<httplib::Server>())
 
 		if (api_status)
 			return refuse(r, api_status, "fora do ar");
+		++validations_;
 		if (auth.rfind("OAuth ", 0) != 0)
 			problem("validate: " + auth.substr(0, 6));
 		if (access_.empty() || auth != "OAuth " + access_)
@@ -457,6 +458,7 @@ std::vector<std::string> FakeTwitch::sent() { auto l = lock(); return sent_; }
 std::vector<std::string> FakeTwitch::problems() { auto l = lock(); return problems_; }
 std::set<std::string> FakeTwitch::secrets() { auto l = lock(); return secrets_; }
 int FakeTwitch::logins() { auto l = lock(); return logins_; }
+int FakeTwitch::validations() { auto l = lock(); return validations_; }
 int FakeTwitch::refreshes() { auto l = lock(); return refreshes_; }
 int FakeTwitch::connections() { auto l = lock(); return opened_; }
 int FakeTwitch::subscriptions() { auto l = lock(); return subscriptions_; }

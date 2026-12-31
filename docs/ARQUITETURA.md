@@ -372,8 +372,8 @@ Os testes `sessao`:
 | `vitoria` | A partida de 350 pontos, retomada do registro e terminada por votação |
 | `roteiro.*` | Transmissões curtas: modos, empates, moderação, fins de jogo |
 
-Os testes `twitch` não usam a internet. `tests/twitch/fake.cpp` é uma Twitch simulada, que
-recusa e acusa pedidos fora das regras:
+Os testes `twitch` não usam a internet. `tests/twitch/fake.cpp` é uma Twitch simulada, escrita
+a partir da documentação oficial, que recusa e acusa pedidos fora das regras:
 
 | Teste | Casos |
 |---|---|

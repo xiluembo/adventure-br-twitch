@@ -122,8 +122,11 @@ Sent Api::send(const std::string &channel, const std::string &text)
 			std::string code = text_at(j, "/data/0/drop_reason/code");
 
 			s.id.clear();
-			s.result = code == "msg_duplicate" ? Sent::Result::repeated
-							   : Sent::Result::refused;
+			s.result = code == "msg_duplicate" || code == "unique_mode" ?
+					   Sent::Result::repeated :
+				   code == "slow_mode" ? Sent::Result::later :
+							 Sent::Result::refused;
+			s.wait = code == "slow_mode" ? 10'000 : 0;
 			s.why = code + ": " + text_at(j, "/data/0/drop_reason/message");
 		} else {
 			s.result = Sent::Result::ok;
