@@ -1,0 +1,137 @@
+# Os outros modos
+@config {"rodada": 10, "modo": "direto"}
+ana: não
+? ▸ não (ana)
+bia: norte
+?! ▸
++3
+bia: norte
+? ▸ norte (bia)
+
+@banir bia
+?! sortear
+
+# rodízio: a fila anda a cada ação, e quem some sai dela
++1
+streamer: !modo rodízio
+? Modo rodízio
+ana: !entrar
+? Vez de ana (30 s).
+bia: !entrar
+? bia entrou na fila, no lugar 2.
++1
+caio: norte
+?! ▸
+streamer: !fila
+? Fila: ana, bia, caio
+bia: norte
+?! ▸
+ana: norte
+? ▸ norte (ana)
+? Vez de bia
++30
+? Vez de caio
++1
+caio: !deixar
+? Vez de ana
+# uma ação forçada não passa a vez, e recomeça o tempo dela
++20
+streamer: !forçar olhar
++20
+?! Vez de
+ana: sul
+? ▸ sul (ana)
+? Vez de bia
++30
+? bia saiu da fila por não responder.
+? Vez de ana
++1
+ana: !deixar
+streamer: !fila
+? A fila está vazia.
+# a pergunta fica com quem a abriu
+dora: desistir
+? ▸ desistir (dora)
+? O streamer confirma
++50
+?! ▸
+?! Vez de
+?! saiu
+streamer: !recusar
+? ▸ não (streamer)
+@queda
+? Expedição nº 1 retomada
+streamer: !fila
+? A fila está vazia.
+
+# sorteio: só quem participa concorre
+streamer: !modo sorteio
+? Ninguém para sortear.
+eva: olhar
+? Sorteio entre 1 pessoa: eva controla por 2 min.
++1
+ana: norte
+?! ▸
+eva: olhar
+? ▸ olhar (eva)
++30
+? ana controla
++1
+ana: !deixar
+
+ana: !deixar
+eva: !deixar
+? Ninguém para sortear.
++1
+fabi: !entrar
+? fabi controla por
+
+# streamer: o chat sugere
+streamer: !modo streamer
+bia: norte
+caio: sul
+dora: sul
++100
+?! ▸
+streamer: !votos
+? 1. sul (2), 2. norte (1).
+streamer: !escolher 5
+? Escolha um número
+streamer: !escolher 2
+? ▸ norte (1 de 3 votos, escolha do streamer)
+streamer: olhar
+? ▸ olhar (streamer)
+streamer: !modo qualquer
+? Modos:
+
+# depois do fim, ninguém é sorteado
+streamer: !modo sorteio
+eva: olhar
+? controla por
+streamer: !forçar desistir
+streamer: !confirmar
+? Fim da expedição
++300
+eva: olhar
+eva: !deixar
+?! sort
+streamer: !reiniciar
+
+# uma fila comprida aparece resumida
+streamer: !modo rodízio
+p1: !entrar
+p2: !entrar
+p3: !entrar
+p4: !entrar
+p5: !entrar
+p6: !entrar
+p7: !entrar
+p8: !entrar
+p9: !entrar
+p10: !entrar
+p11: !entrar
+p12: !entrar
++1
+p1: !entrar
+streamer: !fila
+? Fila: p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 e mais 2

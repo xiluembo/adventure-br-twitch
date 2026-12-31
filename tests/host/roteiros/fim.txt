@@ -1,0 +1,135 @@
+# Desistência, morte, fins de jogo e reinício
+@config {"rodada": 10}
+streamer: !forçar não
+
+# desistir precisa de dois terços
+ana: desistir
+bia: desistir
+caio: norte
+dora: norte
+eva: desistir
++10
+? Desistir precisa de dois terços dos votos.
+? ▸ norte (2 de 5 votos)
++1
+ana: desistir
+bia: desistir
+caio: norte
++10
+? ▸ desistir (2 de 3 votos)
+? O streamer confirma a desistência
++1
+ana: sim
+bia: sim
++30
+?! ▸
++30
+? Sem confirmação, a resposta é não.
+? ▸ não (tempo esgotado)
+ana: desistir
++10
+? O streamer confirma a desistência
+streamer: não
+? ▸ não (streamer)
+ana: desistir
++10
+@queda
+? O streamer confirma a desistência
+streamer: !confirmar
+? ▸ sim (streamer)
+? Fim da expedição nº 1. Vamos tentar de novo?
+
+# depois do fim, o chat não manda nada ao jogo
+ana: norte
++100
+?! ▸
+@queda
+? Fim da expedição nº 1.
+
+# votação aberta pelo streamer
+streamer: !forçar norte
+?! ▸
+streamer: !votar
+? Começar outra expedição?
+streamer: !forçar norte
+?! ▸
+ana: não
+bia: sim
++10
+? Ficamos por aqui.
+?! Fim da expedição
+streamer: !votar
+ana: sim
+bia: sim
+caio: não
+streamer: !escolher 1
+? Não há opções para escolher.
++10
+? Outra expedição: 2 de 3 votos.
+?! Ficamos por aqui
+?! continua
+? Expedição nº 2.
+? Você quer instruções?
+
+# no meio da partida, dois terços, ou o streamer duas vezes
+streamer: !forçar não
+streamer: !votar
+? A atual está em andamento
+ana: sim
+bia: não
++10
+? A expedição continua.
+# o pedido de abandono não sobrevive a outra ação, nem ao tempo
+streamer: !reiniciar
+? repita !reiniciar
+streamer: !forçar olhar
+streamer: !reiniciar
+? repita !reiniciar
++61
+streamer: !reiniciar
+? repita !reiniciar
+streamer: !reiniciar
+? Expedição nº 3.
+
+# uma votação recusada no meio de uma pergunta volta à pergunta
+streamer: !votar
+ana: não
++10
+? A expedição continua.
+? Vale só "sim" ou "não".
+
+# morrer: cai em um poço no escuro, e a ressurreição tem uma rodada mais longa
+@semente 5
+streamer: !forçar não
+streamer: !forçar casa
+streamer: !forçar xazzu
+streamer: !forçar oeste
+? Morte nº 1 da expedição.
++1
+ana: oeste
+ana: sim
++39
+?! ▸
++1
+? ▸ sim (1 de 1 voto)
+? fumaça laranja
+streamer: !forçar xazzu
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+streamer: !forçar oeste
+? Morte nº 2 da expedição.
+streamer: !forçar não
+? Fim da expedição nº 3. Vamos tentar de novo?
+streamer: !desfazer
+? Morte nº 2 da expedição.
+streamer: !forçar sim
+? ▸ sim (streamer)

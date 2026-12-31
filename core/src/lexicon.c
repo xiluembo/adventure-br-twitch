@@ -549,6 +549,7 @@ static void hear_answer(const struct adv_lexicon *lex, const struct tokens *t,
 	int no = t->count == 1 && listed(lex->no, key);
 
 	/* sem ser sim nem não, só a primeira letra importa, e só no legado (P02) */
+	h->whole = (char)(yes || no);
 	strcpy(h->line, yes ? "y" : no ? "n" : key[0] == 'n' ? "n-" : key[0] ? "-" : "");
 }
 
@@ -562,6 +563,7 @@ void adv_hear(const struct adv_lexicon *lex, enum adv_pending pending,
 
 	memset(h, 0, sizeof(*h));
 	split(line, &t);
+	h->whole = 1;
 	if (pending == ADV_WAIT_YESNO) {
 		hear_answer(lex, &t, h);
 		return;
@@ -573,8 +575,11 @@ void adv_hear(const struct adv_lexicon *lex, enum adv_pending pending,
 		used = next_word(lex, &t, i, &f, &at);
 		if (!used)
 			break;
+		if (!f)
+			h->whole = 0;
 		if (says)
-			set_said(h, f, t.raw[at]);
+			set_said(h, f, f && !strchr(f->english, ' ') &&
+				       strchr(f->show, ' ') ? f->show : t.raw[at]);
 		else if (!f)
 			set_word(h, word, UNKNOWN, t.raw[at], NULL);
 		else if ((space = strchr(f->english, ' ')) == NULL)
@@ -584,10 +589,17 @@ void adv_hear(const struct adv_lexicon *lex, enum adv_pending pending,
 			h->word[word].english[space - f->english] = '\0';
 			if (word == 0) {
 				set_word(h, 1, space + 1, "", NULL);
+				i += used;
 				break;
 			}
 		}
 	}
+	/* o resto não muda o comando: "jogar machado no anão" */
+	for (; (used = next_word(lex, &t, i, &f, &at)) != 0; i += used)
+		if (!f)
+			h->whole = 0;
+	if (!h->word[0].english[0])
+		h->whole = 0;
 	if (t.count && !h->word[0].english[0]) /* só "a", "de"... */
 		set_word(h, 0, UNKNOWN, t.raw[0], NULL);
 	snprintf(h->line, sizeof(h->line), "%s%s%s", h->word[0].english,

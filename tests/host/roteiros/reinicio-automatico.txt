@@ -1,0 +1,15 @@
+@config {"rodada": 10, "reinicio": "automatico", "espera_reinicio": 15}
+streamer: !forçar não
+streamer: !forçar desistir
+streamer: !confirmar
+? Outra começa em 15 s.
+streamer: !recusar
+? Reinício cancelado.
++60
+?! Expedição nº 2
+streamer: !desfazer
+? O streamer confirma a desistência
+streamer: !confirmar
+? Outra começa em 15 s.
++15
+? Expedição nº 2.

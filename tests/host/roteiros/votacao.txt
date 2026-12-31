@@ -1,0 +1,121 @@
+# Uma transmissão curta em democracia: votos, conversa, empate, moderação e queda.
+@config {"rodada": 10}
+? Você quer instruções?
+? Vale só "sim" ou "não"
+# em uma pergunta, um comando não é resposta
+ana: norte
+bia: não
++9
+?! Você está
++1
+? ▸ não (1 de 1 voto)
+? Você está no fim de uma estrada
+
+# sem votos, o tempo não corre
++500
+?! ▸
+
+# "n", "norte" e "ir para o norte" somam; conversa não conta
+ana: n
+bia: norte
+caio: Vamos para o Norte!
+caio: ir para o norte
+dora: casa
+eva: kkkk olha isso aí
+eva: norte de quê?
+streamer: !votos
+? 1. norte (3), 2. casa (1). Faltam 10 s.
++10
+? ▸ norte (3 de 4 votos)
+? floresta
+
+# o voto pode mudar, e conta o último
++1
+ana: sul
+bia: norte
++2
+ana: norte
++8
+? ▸ norte (2 de 2 votos)
+
+# empate: vale quem chegou antes
++1
+ana: olhar
+bia: inventário
++10
+? ▸ olhar (1 de 2 votos)
+
+# mensagem apagada e pessoa expulsa perdem o voto; sem votos, o prazo para
++1
+ana: norte
+bia: sul
+@apagar ana
+@banir bia
++20
+?! ▸
+
+# sobrando algum voto, a rodada segue
+ana: norte
+bia: norte
++5
+@apagar ana
++4
+?! ▸
++1
+? ▸ norte (1 de 1 voto)
+streamer: !desfazer x
+? Diga quantas ações.
+streamer: !desfazer 0
+? Diga quantas ações.
+streamer: !desfazer
+
+# e o próximo voto ganha a rodada inteira
+ana: norte
++5
+@apagar ana
+bia: inventário
++5
+?! ▸
+streamer: !vetar
+? Votação cancelada
+caio: norte
++9
+?! ▸
+streamer: !vetar 1
++1
+
+# a queda no meio da votação perde só os votos
+ana: inventário
+@queda
+? Expedição nº 1 retomada, com 4 ações.
++20
+?! ▸
+ana: inventário
++10
+? ▸ inventário (1 de 1 voto)
+? Você não está carregando nada
+
+# palavras mágicas não aparecem na lista, e salvar não vai para o jogo
+ana: ajuda ajuda
++1
+ana: salvar
+? A partida é salva sozinha
++10
+?! ▸
+?! xazzu
+
+# a resposta usa a palavra de quem pediu, e uma frase pela metade ganha uma dica
+ana: pegue a lanterna
++10
+? ▸ pegar lâmpada (1 de 1 voto)
+? nenhuma lanterna aqui
+ana: pegar
++10
+? Escreva a frase inteira, com a ação e o objeto.
+streamer: !desfazer 50
+streamer: !forçar não
+streamer: !forçar casa
+ana: chaves
++10
+? Escreva a frase inteira, com a ação antes.
+?! com a ação e o objeto

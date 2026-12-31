@@ -1,0 +1,191 @@
+// O chat jogando: votação, modos, perguntas, moderação e reinício. Não sabe de onde vêm as
+// mensagens nem que horas são: quem chama informa os dois, e os testes correm sem esperar.
+#pragma once
+
+#include <deque>
+#include <filesystem>
+#include <functional>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "advent/host/ballot.hpp"
+#include "advent/host/expedition.hpp"
+#include "advent/host/settings.hpp"
+
+namespace advent {
+
+struct Message {
+	std::string id;    // da mensagem, para quando for apagada
+	std::string user;  // identificador que não muda
+	std::string login; // nome usado em "!bloquear"
+	std::string name;  // como aparece
+	std::string text;
+	Role role = Role::everyone;
+	std::optional<int> account_days; // idade da conta, se conhecida
+};
+
+struct Output {
+	enum class Kind {
+		game,   // o texto do jogo
+		notice, // da sessão, para o chat
+		log     // só para quem opera o programa
+	};
+	Kind kind;
+	std::string text;
+	std::vector<adv_event> events; // só os que podem ser públicos
+};
+
+// O que se pode mostrar da sessão, sem nada do jogo que o texto não tenha dito
+struct View {
+	enum class Phase { playing, question, confirming, tie, restart_vote, over, paused };
+	struct Line {
+		std::string label;
+		std::size_t votes;
+	};
+	Phase phase = Phase::playing;
+	Mode mode = Mode::democracy;
+	int expedition = 0;
+	std::vector<Line> options;     // mais votadas antes
+	std::optional<Millis> left;    // tempo da votação, da vez ou da espera
+	std::string holder;            // quem controla, no rodízio e no sorteio
+	std::vector<std::string> queue;
+};
+
+class Session {
+public:
+	struct Hooks {
+		std::function<std::uint32_t()> seed;  // uma nova a cada chamada
+		std::function<std::int64_t()> wall;   // segundos desde 1970; pode faltar
+		bool sync = true;                     // esperar o disco
+	};
+
+	// directory guarda uma expedição por arquivo, e o estado da sessão
+	Session(Settings settings, std::filesystem::path directory, Hooks hooks);
+
+	// Retoma a última expedição, ou começa uma. fresh: começa outra de qualquer jeito.
+	// Lança FileError ou JournalError.
+	void start(Millis now, bool fresh = false);
+
+	void message(Millis now, const Message &message);
+	void message_deleted(Millis now, const std::string &id);
+	void user_removed(Millis now, const std::string &user); // expulso ou suspenso
+	void tick(Millis now);
+
+	// Quando chamar tick() se nada acontecer antes
+	std::optional<Millis> deadline() const;
+
+	std::vector<Output> take_output();
+	View view() const;
+
+	void close(); // encerramento normal: grava um instantâneo
+
+	const Expedition &expedition() const { return *expedition_; }
+
+private:
+	struct Person {
+		std::string name, login;
+		Role role = Role::everyone;
+		std::optional<Millis> active; // último comando, no relógio da sessão
+	};
+	using Timer = std::optional<Millis>; // no relógio da sessão, que para na pausa
+
+	Settings settings_;
+	std::filesystem::path directory_;
+	Hooks hooks_;
+	std::optional<Expedition> expedition_;
+	std::vector<Output> output_;
+	std::uint64_t random_ = 0;
+
+	Millis now_ = 0;
+	Millis stopped_ = 0; // tempo total em pausa
+	bool paused_ = false;
+	bool stopped_by_error_ = false;
+	Millis paused_at_ = 0;
+
+	std::map<std::string, Person> people_;
+	std::map<std::string, Millis> spoke_;
+	std::map<std::string, Millis> answered_; // para não repetir avisos
+	std::map<std::string, std::string> noted_; // nomes já no registro
+	std::map<std::string, std::string> blocked_;
+	std::vector<Forbidden> forbidden_;
+	Mode configured_mode_; // para saber se !modo e !tempo mudaram a configuração
+	Millis configured_round_;
+
+	Ballot ballot_;
+	Timer round_end_;
+	bool quorum_warned_ = false;
+	std::set<std::string> vetoed_, only_;
+	std::optional<Ballot::Option> fallback_; // vence se o novo turno não decidir
+	std::vector<Ballot::Option> tie_;
+	Timer tie_end_;
+	Timer confirm_end_;
+	bool restart_vote_ = false;
+	Timer restart_at_;
+	Timer restart_asked_;
+
+	std::deque<std::string> queue_; // no rodízio, o primeiro tem a vez
+	std::string announced_;
+	std::map<std::string, int> missed_;
+	std::string controller_; // no sorteio
+	Timer turn_end_, control_end_;
+	Timer next_direct_;
+
+	const adv_game &game() const { return expedition_->game(); }
+	Millis clock() const { return (paused_ ? paused_at_ : now_) - stopped_; }
+	Timer next_timer() const;
+	void fire(Millis at);
+
+	void say(Output::Kind kind, std::string text);
+	void notice(std::string text) { say(Output::Kind::notice, std::move(text)); }
+	bool once(const std::string &what, Millis interval);
+	void game_text(const Reply &reply);
+	std::string name(const std::string &user) const;
+	std::uint64_t draw_number(std::uint64_t below);
+	void note_draw(const nlohmann::json &among, const std::string &drawn);
+	void save_state() const;
+	void load_state();
+	std::filesystem::path path_of(int number) const;
+	Expedition::Options options(int number);
+
+	void order(const Message &m, const std::string &text);
+	void run_order(Order order, const Message &m, const std::string &rest);
+	void play_text(const Message &m, const std::string &text);
+	bool may_speak(const Message &m);
+	bool is_forbidden(const Intent &intent) const;
+
+	void reset_round();
+	void reset_all();
+	Millis round_length() const;
+	void vote(const Message &m, const Intent &intent);
+	void withdraw();
+	void resolve_round();
+	void resolve_tie(std::vector<Ballot::Option> tied);
+	void finish(const Ballot::Option &winner, const std::string &origin);
+	bool execute(const Intent &intent, const std::string &origin,
+		     const std::vector<std::string> &who, const std::string &credit);
+	void stop(const FileError &error);
+	void settle(bool advance);
+	void ended();
+	void answer_confirm(bool yes, const std::string &user);
+
+	void begin_expedition(int number);
+	void ask_restart();
+	void resolve_restart();
+	void restart();
+	void undo(std::size_t count, const std::string &user);
+
+	void set_mode(Mode mode);
+	void start_turn();
+	void pass_turn();
+	void draw_controller(std::string leaving);
+	void drop_person(std::string user);
+	void block(const Message &m, const std::string &rest);
+	void veto(const std::string &rest);
+	void choose(const Message &m, const std::string &rest);
+	std::string standings() const;
+};
+
+} // namespace advent

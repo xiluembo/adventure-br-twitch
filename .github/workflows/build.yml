@@ -26,6 +26,7 @@ jobs:
           - { compiler: gcc, preset: sanitize }
     env:
       CC: ${{ matrix.compiler }}
+      CXX: ${{ matrix.compiler == 'clang' && 'clang++' || 'g++' }}
     steps:
       - uses: actions/checkout@v4
       - run: cmake --preset ${{ matrix.preset }}

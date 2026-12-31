@@ -1,0 +1,35 @@
+@config {"rodada": 10, "empate": "streamer", "espera_streamer": 20, "reinicio": "votacao", "prefixo": ">"}
+ana: não
++20
+?! ▸
+ana: > não
++10
+? ▸ não
+ana: >norte
+bia: >sul
++10
+? O streamer decide com !escolher
+caio: >leste
+ana: >sul
++5
+streamer: !escolher 2
+? ▸ sul (1 de 2 votos, escolha do streamer)
++1
+ana: >norte
+bia: >sul
++10
+streamer: >sul
+? ▸ sul (1 de 2 votos, escolha do streamer)
++1
+ana: >norte
+bia: >sul
++30
+? O streamer não escolheu.
+? ▸ norte (1 de 2 votos)
+streamer: !forçar desistir
+streamer: !confirmar
+? Fim da expedição nº 1.
+? Começar outra expedição?
+ana: > sim
++10
+? Expedição nº 2.

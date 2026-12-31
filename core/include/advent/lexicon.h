@@ -52,6 +52,9 @@ struct adv_heard {
 		char show[64];       /* "" se não veio do jogador    */
 		char gender, plural;
 	} word[2];
+	/* 1: conhece todas as palavras, inclusive as que passam das duas usadas.
+	 * Separa um comando de uma conversa; no terminal, vale a regra do original. */
+	char whole;
 };
 
 /* Entende uma linha. pending: o pedido em aberto, que muda o sentido de "n" e "s". */
