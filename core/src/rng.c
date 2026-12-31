@@ -1,17 +1,18 @@
-#include "glibc_rand.h"
+#include "advent/rng.h"
 
-int glibc_rand_next(struct glibc_rand *g)
+int adv_rng_next(struct adv_rng *g)
 {
 	/* r[i] += r[i-3], em círculo e módulo 2^32; o bit 0 é descartado */
 	uint32_t v = g->r[g->pos] + g->r[(g->pos + 28) % 31];
 
 	g->r[g->pos] = v;
 	g->pos = (g->pos + 1) % 31;
+	++g->draws;
 
 	return (int)(v >> 1);
 }
 
-void glibc_srand(struct glibc_rand *g, uint32_t seed)
+void adv_rng_seed(struct adv_rng *g, uint32_t seed)
 {
 	int64_t word = seed ? (int32_t)seed : 1;
 	int i;
@@ -26,5 +27,6 @@ void glibc_srand(struct glibc_rand *g, uint32_t seed)
 
 	g->pos = 3;
 	for (i = 0; i < 310; ++i)
-		(void)glibc_rand_next(g);
+		(void)adv_rng_next(g);
+	g->draws = 0;
 }

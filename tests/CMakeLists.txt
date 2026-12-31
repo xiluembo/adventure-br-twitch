@@ -1,2 +1,5 @@
 add_subdirectory(oracle)
 add_subdirectory(legacy)
+add_subdirectory(differential)
+add_subdirectory(unit)
+add_subdirectory(terminal)

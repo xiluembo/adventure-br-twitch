@@ -12,6 +12,10 @@ All relevant changes to the project are documented in this file.
  - Move the original source from `src/` to `legacy/`, unmodified, as the
    reference for the upcoming Portuguese version
  - Add a test oracle and an audit of the original game, `docs/AUDITORIA.md`
+ - Separate the rules from input and output, in `core/`, with the whole game in
+   one struct and texts in `data/lang/en/textos.txt`.  `advent` is now the new
+   terminal; the original is built as `advent-legado`, for the tests only
+ - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 
 

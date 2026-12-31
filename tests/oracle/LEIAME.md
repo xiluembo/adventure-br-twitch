@@ -8,7 +8,7 @@ nos testes. `shim.h` é incluído à força antes de cada `.c` e desvia:
 | `fgets(stdin)` | Pede a próxima linha ao teste, que pode ler ou montar o estado |
 | `printf`, `fputs`, `putchar`, `fputc` | Guardam o texto na memória |
 | `exit`, `err` | Voltam ao teste com o código de saída |
-| `rand`, `srand` | Gerador igual ao da glibc, para repetir em qualquer sistema |
+| `rand`, `srand` | O gerador do núcleo (`core/src/rng.c`), igual ao da glibc, para repetir em qualquer sistema |
 | `getenv("HOME")` | Pasta escolhida pelo teste |
 
 ## Ajustes no código

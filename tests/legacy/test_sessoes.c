@@ -10,16 +10,16 @@
 
 #include "advent.h"
 #include "advdec.h"
-#include "glibc_rand.h"
+#include "advent/rng.h"
 #include "oracle.h"
 
 #define COMMANDS 200
 
-static struct glibc_rand rng; /* separado do sorteio do jogo */
+static struct adv_rng rng; /* separado do sorteio do jogo */
 static int left, started;
 static char last[2048];
 
-static int pick(int n) { return glibc_rand_next(&rng) % n; }
+static int pick(int n) { return adv_rng_next(&rng) % n; }
 
 /* Palavra de um dos tipos do vocabulário: 0 movimento, 1 objeto, 2 ação, 3 aviso */
 static const char *word(int type)
@@ -35,6 +35,7 @@ static const char *word(int type)
 static const char *next_line(void *ctx, enum oracle_prompt prompt, const char *output)
 {
 	static char line[80];
+	const char *first; /* sorteada antes, para não depender do compilador */
 
 	(void)ctx;
 	snprintf(last, sizeof(last), "%s", output);
@@ -70,13 +71,15 @@ static const char *next_line(void *ctx, enum oracle_prompt prompt, const char *o
 		snprintf(line, sizeof(line), "%s", word(0));
 		break;
 	case 5: case 6: case 7:
-		snprintf(line, sizeof(line), "%s %s", word(2), word(1));
+		first = word(2);
+		snprintf(line, sizeof(line), "%s %s", first, word(1));
 		break;
 	case 8:
 		snprintf(line, sizeof(line), "%s", word(2));
 		break;
 	default:
-		snprintf(line, sizeof(line), "%s %s", word(pick(4)), word(pick(4)));
+		first = word(pick(4));
+		snprintf(line, sizeof(line), "%s %s", first, word(pick(4)));
 	}
 	return line;
 }
@@ -94,7 +97,7 @@ int main(int argc, char *argv[])
 		struct oracle_result r;
 		const char *out, *bug_text;
 
-		glibc_srand(&rng, (uint32_t)i);
+		adv_rng_seed(&rng, (uint32_t)i);
 		left = COMMANDS;
 		started = 0;
 		r = oracle_run(NULL, next_line, NULL);

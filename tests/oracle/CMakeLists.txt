@@ -45,7 +45,9 @@ else()
     COMPILE_OPTIONS "-include;${shim}" OBJECT_DEPENDS "${shim}")
 endif()
 
-add_library(advent_oracle STATIC ${ORACLE_GAME} oracle.c glibc_rand.c)
-target_link_libraries(advent_oracle PRIVATE advent_legacy_flags)
+add_library(advent_oracle STATIC ${ORACLE_GAME} oracle.c)
+target_link_libraries(advent_oracle
+  PUBLIC advent_core # gerador de números; GERADOR o compara com a glibc
+  PRIVATE advent_legacy_flags)
 target_include_directories(advent_oracle PUBLIC
   "${ORACLE_SRC}" "${CMAKE_CURRENT_SOURCE_DIR}")

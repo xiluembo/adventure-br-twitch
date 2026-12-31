@@ -17,7 +17,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # Equivalentes de --disable-builtin, --with-savedir e --program-suffix.
-option(ADVENT_BUILTIN "Embute os textos do jogo no executável" ON)
+option(ADVENT_BUILTIN "Embute os textos no executável; OFF instala textos.txt" ON)
 set(ADVENT_SAVEDIR "" CACHE STRING
   "Diretório global de partidas salvas; vazio usa $HOME/.adventure")
 set(ADVENT_PROGRAM_SUFFIX "" CACHE STRING
@@ -29,8 +29,10 @@ if(ADVENT_SANITIZE)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
-add_subdirectory(legacy)
+add_subdirectory(core)
+add_subdirectory(apps/cli)
 if(BUILD_TESTING)
+  add_subdirectory(legacy) # só como referência dos testes
   add_subdirectory(tests)
 endif()
 
