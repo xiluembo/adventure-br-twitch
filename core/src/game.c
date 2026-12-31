@@ -405,7 +405,7 @@ void adv_start(struct adv_game *g, const struct adv_out *out, int restore)
 		return;
 	v.g = g;
 	v.out = out;
-	if (setjmp(v.unwind))
+	if (ADV_SETJMP(v.unwind))
 		return;
 	if (restore) {
 		g->resume = ADV_FIRST_TURN;
@@ -422,7 +422,7 @@ enum adv_pending adv_submit(struct adv_game *g, const struct adv_out *out,
 
 	v.g = g;
 	v.out = out;
-	if (setjmp(v.unwind))
+	if (ADV_SETJMP(v.unwind))
 		return (enum adv_pending)g->pending;
 
 	switch ((enum adv_pending)g->pending) {
@@ -453,7 +453,7 @@ enum adv_pending adv_load_done(struct adv_game *g, const struct adv_out *out,
 		return (enum adv_pending)g->pending;
 	v.g = g;
 	v.out = out;
-	if (setjmp(v.unwind))
+	if (ADV_SETJMP(v.unwind))
 		return (enum adv_pending)g->pending;
 
 	g->resume = ADV_NEXT_TURN;

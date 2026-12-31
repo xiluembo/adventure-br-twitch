@@ -6,6 +6,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#endif
 
 #include "advent/text_en.h"
 #include "advent/world.h"
@@ -832,6 +835,9 @@ int main(int argc, char *argv[])
 	int count = argc > 2 ? atoi(argv[2]) : 1000;
 	int first = argc > 3 ? atoi(argv[3]) : 1;
 
+#ifdef _WIN32
+	_fmode = _O_BINARY; /* o original salva em modo texto, e se corrompe (A07) */
+#endif
 	remove("./.adventure");
 	if (strcmp(test, "tabelas") == 0)
 		failures = oracle_tables_diff(&adv_text_en);

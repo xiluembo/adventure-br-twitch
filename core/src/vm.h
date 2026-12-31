@@ -3,9 +3,21 @@
 #define ADVENT_VM_H
 
 #include <setjmp.h>
+#include <stddef.h>
 
 #include "advent/game.h"
 #include "advent/world.h"
+
+/*
+ * No MinGW de 64 bits, longjmp() percorre os quadros da pilha como numa exceção, e
+ * falha com STATUS_BAD_STACK. Sem o quadro, é um salto simples, e basta: não há
+ * nada a desfazer no caminho.
+ */
+#if defined(__MINGW32__) && defined(__x86_64__)
+#define ADV_SETJMP(buf) _setjmp((buf), NULL)
+#else
+#define ADV_SETJMP(buf) setjmp(buf)
+#endif
 
 #if defined(_MSC_VER)
 #define ADV_NORETURN __declspec(noreturn)
