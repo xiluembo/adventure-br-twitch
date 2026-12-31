@@ -2,6 +2,7 @@
 Version=1.0
 Name=Colossal Cave Adventure
 Comment=The original text based adventure
+Comment[pt_BR]=A primeira aventura em texto
 Exec=advent@SUFFIX@
 Icon=utilities-terminal
 Terminal=true

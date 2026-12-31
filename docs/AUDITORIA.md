@@ -84,6 +84,7 @@ Parte das que não saem do lugar está certa: há passagens de mão única. As c
 | B12 | O marcador interno `>$<` aparece na tela, e a mensagem dos anões acordados (136) nunca é exibida | C |
 | B13 | Acender a lâmpada no escuro descreve o local, mas não os objetos | P |
 | B14 | `plover` com a esmeralda na mão a larga em silêncio, sem mover o jogador | P, com evento |
+| B15 | **`downstream` anda rio acima.** A tabela de palavras dá a ela o código 4, de `upstream`, e nenhuma palavra tem o 5, que o mapa usa para rio abaixo em 5 locais. O histórico do jogo diz que isso foi corrigido | C |
 
 **Por causa de B01 e B02, ninguém chega aos 350 pontos no original.** O troll fica com
 um tesouro, que só `fee fie foe foo` traria de volta (menos 12 pontos com a pepita,
@@ -144,6 +145,11 @@ O que a leitura do código sugeriu e a execução corrigiu:
   das passagens condicionais.
 - **A04:** a leitura fora da tabela de textos só apareceu nas sessões aleatórias
   com sanitizer.
+- **B15:** a auditoria inicial não viu. Apareceu na tradução, ao escolher as palavras
+  para `downstream` e `upstream`. As demais saídas foram então conferidas, e só
+  quatro ficam sem palavra. Duas são as de `steps` (B09). As outras duas têm códigos que não
+  são de movimento, e não fazem falta: a do local 113 repete a saída sul, e a do 119
+  só deixa `forward` sem efeito ali.
 - **P11:** palavras com mais de 19 letras transbordam para a segunda, mas isso
   não tem efeito, porque a primeira já é desconhecida.
 

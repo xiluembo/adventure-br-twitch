@@ -46,6 +46,9 @@ install(FILES README.md LICENSE doc/advent.txt doc/cheat.txt doc/map.jpg doc/REA
 install(FILES doc/advent.6
   DESTINATION "${CMAKE_INSTALL_MANDIR}/man6"
   RENAME "advent${ADVENT_PROGRAM_SUFFIX}.6")
+install(FILES doc/pt_BR/advent.6
+  DESTINATION "${CMAKE_INSTALL_MANDIR}/pt_BR/man6"
+  RENAME "advent${ADVENT_PROGRAM_SUFFIX}.6")
 
 # Pacote de fontes (cmake --build . --target package_source)
 set(CPACK_PACKAGE_VENDOR "Adventure BR")

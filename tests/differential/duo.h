@@ -15,6 +15,7 @@ struct duo {
 	void (*setup)(struct duo *d);       /* antes do primeiro comando  */
 	const char *arg;                    /* "-r" ou NULL               */
 	const unsigned char *save;          /* partida para "load", ou NULL */
+	void (*speech)(struct duo *d, const struct adv_speech *s); /* ou NULL */
 	void *data;
 	int   show;                         /* imprime a partida          */
 

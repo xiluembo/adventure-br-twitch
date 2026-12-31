@@ -1,0 +1,53 @@
+# O terminal em português, com entrada em UTF-8
+function(play out_name rc_name input)
+  if(NOT EXISTS "${input}")
+    message(FATAL_ERROR "falta ${input}")
+  endif()
+  execute_process(COMMAND "${ADVENT}" ${ARGN} INPUT_FILE "${input}"
+    OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc ENCODING UTF8)
+  set(${out_name} "${out}${err}" PARENT_SCOPE)
+  set(${rc_name} "${rc}" PARENT_SCOPE)
+endfunction()
+function(expect out)
+  foreach(text ${ARGN})
+    string(FIND "${out}" "${text}" pos)
+    if(pos EQUAL -1)
+      message(SEND_ERROR "faltou na saída: ${text}\n${out}")
+    endif()
+  endforeach()
+endfunction()
+
+# A partida completa, toda em português, que é o idioma padrão
+play(out rc "${DIR}/partida-350.txt" --seed 3 --record "${WORK}/partida.txt")
+expect("${out}" "Boas-vindas" "pôr do sol")
+if(NOT out MATCHES "Pontuação: +350[^0-9]")
+  message(SEND_ERROR "A partida não fez 350 pontos")
+endif()
+
+# A gravação guarda as palavras do original, e serve para os dois idiomas
+file(READ "${WORK}/partida.txt" recording)
+expect("${recording}" "\n> take lamp\n" "\n> xyzzy\n")
+foreach(lang pt_BR en)
+  play(out rc "${DIR}/partida-350.txt" --replay "${WORK}/partida.txt" --lang ${lang})
+  expect("${out}" "366 entradas, tudo igual")
+  if(NOT rc EQUAL 0 OR NOT out MATCHES "(Pontuação|Score): +350[^0-9]")
+    message(SEND_ERROR "A gravação não se repetiu em ${lang}: ${rc}")
+  endif()
+endforeach()
+
+# Uma linha enorme é um comando só
+string(REPEAT "casa " 2000 long)
+file(WRITE "${WORK}/longa.txt" "n\n${long}\npegar a lâmpada\n")
+play(out rc "${WORK}/longa.txt")
+string(REGEX MATCHALL "Essa frase não faz sentido" wrong "${out}")
+list(LENGTH wrong count)
+if(NOT count EQUAL 1)
+  message(SEND_ERROR "A linha longa virou ${count} comandos")
+endif()
+expect("${out}" "nenhuma lâmpada")
+
+play(out rc "${WORK}/longa.txt" --lang fr)
+expect("${out}" "--lang pt_BR|en")
+if(NOT rc EQUAL 2)
+  message(SEND_ERROR "--lang fr devia ser recusado: ${rc}")
+endif()

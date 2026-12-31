@@ -22,6 +22,10 @@ static void put(void *ctx, const char *s, size_t len)
 
 static void say(void *ctx, const struct adv_speech *s)
 {
+	struct duo *d = ctx;
+
+	if (d->speech)
+		d->speech(d, s);
 	adv_text_render(&adv_text_en, s, put, ctx);
 }
 

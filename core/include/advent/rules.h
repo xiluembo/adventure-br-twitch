@@ -29,7 +29,8 @@ extern "C" {
 	X(B10) /* "-r" sem partida salva dá 100 turnos de lâmpada       */    \
 	X(B12) /* ">$<" na tela; anões acordados sem mensagem           */    \
 	X(P02) /* qualquer resposta que não comece com "n" vale "sim"   */    \
-	X(D02) /* "read", "brief", "hours" e "log" sem implementação    */
+	X(D02) /* "read", "brief", "hours" e "log" sem implementação    */    \
+	X(B15) /* "downstream" anda rio acima                           */
 
 enum adv_fix_id {
 #define X(id) ADV_FIX_##id,

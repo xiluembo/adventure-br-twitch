@@ -4,18 +4,18 @@ O que existe hoje. O desenho completo, com as etapas seguintes, está em
 [PLANO.md](PLANO.md).
 
 ```
-apps/cli ──► advent_core (regras) ─┬► falas ───► pacote de textos ──► tela
-   ▲              struct adv_game  │              data/lang/en/textos.txt
-   │                               └► eventos ─► diário, mapa, HUD (etapas 4 a 8)
+apps/cli ─► léxico ─► advent_core (regras) ─┬► falas ─► textos e léxico ─► tela
+   ▲       (português)     struct adv_game  │          data/lang/<idioma>/
+   │                                        └► eventos ─► diário, mapa, HUD (etapas 4 a 8)
    └── arquivos, teclado e gravações
 ```
 
 | Pasta | Conteúdo |
 |---|---|
 | `core/` | As regras, em C11, sem entrada, saída, relógio nem variáveis globais |
-| `data/lang/<idioma>/` | Os textos, por chave |
+| `data/lang/<idioma>/` | Os textos, por chave; em português, também o vocabulário e o glossário |
 | `apps/cli/` | O terminal: teclado, tela, partidas salvas e gravações |
-| `tools/` | `advtextc`, que confere os textos e os embute no executável |
+| `tools/` | `advtextc`, que confere os textos e o vocabulário e os embute no executável |
 | `legacy/` | O original, sem alteração, só como referência dos testes |
 | `tests/` | Ver [Testes](#testes) |
 
@@ -68,7 +68,7 @@ lancem exceções nem saltem.
 
 O motor não produz texto. Ele emite falas (`struct adv_speech`: descrição de
 local, objeto, mensagem ou frase, com número e palavra), e
-`adv_text_render()` as transforma no idioma escolhido.
+`adv_language_render()` as transforma no idioma escolhido.
 
 ### Sorteio
 
@@ -104,6 +104,7 @@ semente em qualquer perfil (é a correção do B11).
 | B08 | O pirata não entra nos becos 54, 56 e 58, e entra nos vizinhos |
 | B10 | `-r` sem partida salva começa uma partida normal |
 | B12 | `>$<` não aparece, e o aviso dos anões acordados aparece |
+| B15 | `downstream` anda rio abaixo |
 | P02 | Só `y`, `yes`, `n` e `no` respondem; o resto repete a pergunta |
 | D02 | `read` sozinho lê o que houver, `brief` e `hours` respondem, `load <objeto>` não é "carregar" |
 
@@ -167,8 +168,49 @@ As de `tests/partidas/` são reproduzidas pelo CTest em todos os sistemas.
 build falha com o número da linha se houver chave desconhecida, repetida ou
 faltando, ou se faltar a linha vazia antes de uma chave.
 
-Com `ADVENT_BUILTIN=OFF`, o executável lê `share/advent/en/textos.txt` ao abrir,
+Com `ADVENT_BUILTIN=OFF`, o executável lê `share/advent/<idioma>/` ao abrir,
 com as mesmas conferências.
+
+## Português
+
+**O motor só conhece as palavras do original.** O léxico troca cada linha pela
+equivalente em inglês antes de entregá-la, e por isso todas as regras, manias e
+correções valem igual nos dois idiomas:
+
+```
+"Pegue a lanterna!" ─► adv_hear() ─► "take lamp" ─► adv_submit()
+"Não vejo nenhuma lanterna aqui." ◄─ adv_language_render() ◄─ fala NOT_HERE "lamp"
+```
+
+A resposta usa a palavra que o jogador digitou, com a concordância dela.
+
+| Passo de `adv_hear()` | Regra |
+|---|---|
+| Letras | Aceita UTF-8 com acento junto ou separado, e Latin-1. Acentos e maiúsculas não contam |
+| Pontuação | Separa palavras. `?` sozinho é "ajuda" |
+| Expressões | A mais comprida vence: "jogar fora" é largar, "jogar" é atirar. Conta como uma palavra |
+| Ignoradas | Artigos e preposições saem quando há outra palavra depois. No fim da linha, `o`, `no`, `se` e `so` são direções |
+| Incompletas | Com 4 letras ou mais, se só puderem ser uma coisa. **Palavras mágicas nunca são completadas** |
+| Duas palavras | Como no original, só as duas primeiras contam |
+| Sim ou não | Em uma pergunta, `s` e `n` são respostas; fora dela, sul e norte |
+| Inglês | Não funciona. `xyzzy`, `plugh` e `plover` respondem que são velhas e gastas |
+
+A gravação guarda a linha já trocada: serve para os dois idiomas e continua valendo se
+o vocabulário mudar.
+
+### Vocabulário
+
+`data/lang/pt_BR/lexico.txt` explica o formato no começo. O build falha se uma palavra
+aparecer duas vezes, se faltar uma do original, ou se a forma principal tiver mais de
+uma palavra. A lista completa está em [VOCABULARIO.md](VOCABULARIO.md). Depois de mudar
+o arquivo, gere-a de novo:
+
+```bash
+cmake --build build/dev --target vocabulario
+```
+
+As escolhas de tradução, os nomes e as palavras com dois sentidos estão no
+[glossário](../data/lang/pt_BR/glossario.md).
 
 ## Diferenças intencionais do original
 
@@ -199,6 +241,7 @@ ctest --preset dev
 | `nucleo` | Partidas independentes, instantâneos, arquivos corrompidos, textos inválidos |
 | `regras` | Correções, eventos, instantâneos e nomes das regras |
 | `partidas` | As gravações dão o mesmo estado, linha a linha, em qualquer sistema |
+| `idioma` | O português equivale ao inglês |
 | `terminal` | O executável novo e o original dão a mesma saída, o mesmo código e o mesmo arquivo salvo (só Linux com glibc) |
 
 Os testes `diferencial.*` jogam as duas versões juntas. **A cada pedido de entrada**
@@ -219,7 +262,7 @@ Os testes `regras.*` usam o `legado`, já provado, como referência:
 
 | Teste | Casos |
 |---|---|
-| `correcoes` | Um roteiro para cada uma das 16; em A03, `back` depois de cada passagem direta do mapa |
+| `correcoes` | Um roteiro para cada uma das 17; em A03, `back` depois de cada passagem direta do mapa |
 | `iguais` | 6.000 sessões nos dois perfis, com todas as correções ou uma só: iguais até o `fix_applied` |
 | `robusto` | 3.000 sessões no `corrigido`, sem erro interno |
 | `eventos` | 2.000 sessões reconstruídas só pelos eventos, e o que é público conferido com o que o jogador vê |
@@ -227,7 +270,25 @@ Os testes `regras.*` usam o `legado`, já provado, como referência:
 | `instantaneos` | 400 pontos sorteados continuam iguais; 8.000 arquivos com um bit trocado são recusados |
 | `forjados` | 5.000 arquivos com valores absurdos e soma correta, e os limites de cada campo |
 | `salvas` | Partidas antigas e novas entre os perfis |
-| `nomes` | As 65.536 combinações de correções, ida e volta |
+| `nomes` | As 131.072 combinações de correções, ida e volta |
+
+Os testes `idioma.*`:
+
+| Teste | Casos |
+|---|---|
+| `vocabulario` | As 661 formas, com e sem acento, em maiúsculas, em outras codificações e com artigo; 134 frases escolhidas |
+| `incompletas` | Todo começo de toda palavra: não engana nem revela palavra mágica |
+| `lexico` | O que o arquivo pode ter de errado, e a leitura na hora igual à embutida |
+| `classes` | 639 textos, par a par: iguais em português se, e somente se, iguais em inglês |
+| `textos` | Medidas, largura, dados das frases, restos de inglês |
+| `frases` | Concordância, eco, e a lista de "ajuda ajuda" completa |
+| `partidas` | 2.000 sessões, cerca de 177 mil linhas: cada comando dito de um jeito sorteado em português, com o original jogando em inglês ao lado |
+| `lixo` | 100 mil linhas de bytes ao acaso |
+| `terminal` | Uma partida de 350 pontos toda em português |
+| `documentado` | `VOCABULARIO.md` em dia |
+
+Duas diferenças do inglês são descuidos, e não distinguem lugares: o ponto final que
+falta em "Dead end" e a palavra "paralled". Em português, esses textos são iguais.
 
 As gravações incluem duas partidas completas: **350 pontos** no `corrigido` e **326**
 no `legado`.
@@ -246,12 +307,16 @@ build/dev/tests/rules/test_rules iguais 60000 100000
 
 Medido em 31/12/2026, fora do CTest:
 
-- **Sessões longas:** 200 mil, com 11,3 milhões de linhas, sem divergência.
+- **Sessões longas:** 200 mil, com 11,3 milhões de linhas, sem divergência. Em português,
+  60 mil, com 5,3 milhões de linhas, também sem divergência.
 - **Defeitos de propósito:** 960 alterações de um operador, número ou desvio nas
   regras, uma por vez, em três rodadas sorteadas (pode haver repetições entre elas). Os testes diferenciais acusaram 858; 5 não
   compilaram e 97 passaram. As lacunas de teste encontradas entre as 97 viraram
   roteiros. As demais foram lidas, e não injetadas de novo: na maioria não mudam o
   comportamento (um limite que nunca é atingido) ou estão em ramos de estado
   impossível.
+- **Defeitos de propósito no tradutor:** todas as 238 alterações possíveis do mesmo
+  tipo em `lexicon.c`, uma por vez. Os testes acusaram 191. As outras 47 foram lidas:
+  mudam folgas de memória, limites que nenhum texto atinge ou o espaçamento da lista.
 - **Linhas não alcançadas** pelos testes diferenciais: erros internos, chamadas
   fora de hora e recusa de arquivos. As duas últimas são cobertas por `nucleo`.

@@ -50,7 +50,10 @@ int adv_vocab_code(const char *word, int min)
 	return -1;
 }
 
-/* A correção que vale para uma palavra de dois códigos, ou -1 */
+/* No mapa, 4 é rio acima e 5 é rio abaixo. A tabela do original dá 4 às duas. */
+#define DOWNSTREAM 5
+
+/* A correção que vale para uma palavra, ou -1 */
 static int fix_for(const char *word, uint32_t fixes)
 {
 	int i = binary(word, adv_vocab_size), id;
@@ -61,6 +64,8 @@ static int fix_for(const char *word, uint32_t fixes)
 		id = ADV_FIX_B01;
 	else if (adv_vocab[i].code == 1000 + PLANT || adv_vocab[i].code == 1000 + PLANT2)
 		id = ADV_FIX_B03;
+	else if (strcmp(word, "downstream") == 0)
+		id = ADV_FIX_B15;
 	else
 		return -1;
 	return fixes >> id & 1 ? id : -1;
@@ -68,10 +73,12 @@ static int fix_for(const char *word, uint32_t fixes)
 
 int adv_vocab_fixed(const char *word, int min, uint32_t fixes)
 {
-	int i, best = -1;
+	int i, best = -1, id = fix_for(word, fixes);
 
-	if (fix_for(word, fixes) < 0)
+	if (id < 0)
 		return adv_vocab_code(word, min);
+	if (id == ADV_FIX_B15)
+		return min ? -1 : DOWNSTREAM;
 	for (i = 0; i < adv_vocab_size; ++i)
 		if (strcmp(word, adv_vocab[i].text) == 0 && adv_vocab[i].code >= min &&
 		    (best < 0 || adv_vocab[i].code < best))

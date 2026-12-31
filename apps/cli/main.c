@@ -9,13 +9,17 @@
 #include <time.h>
 
 #include "advent/game.h"
+#include "advent/lexicon.h"
 #include "advent/world.h"
 #include "record.h"
-#ifndef ADVENT_TEXT_FILE
+#include "console.h"
+#ifndef ADVENT_TEXT_DIR
 #include "advent/text_en.h"
+#include "advent/text_pt_BR.h"
 #endif
 
-static const struct adv_text *text;
+static struct adv_language language;
+static struct adv_heard heard; /* a última linha, se o idioma não é o do motor */
 static const char *program = "advent";
 static struct recording tape; /* fp é NULL quando não grava */
 
@@ -28,7 +32,7 @@ static void put(void *ctx, const char *s, size_t len)
 
 static void say(void *ctx, const struct adv_speech *s)
 {
-	adv_text_render(text, s, put, ctx);
+	adv_language_render(&language, &heard, s, put, ctx);
 }
 
 static const struct adv_out *out(void)
@@ -74,7 +78,7 @@ static void phrase_line(struct line *l, enum adv_phrase id, const char *word)
 	s.word = word;
 	l->len = 0;
 	l->s[0] = '\0';
-	adv_text_render(text, &s, put_line, l);
+	adv_language_render(&language, &heard, &s, put_line, l);
 	if (l->len && l->s[l->len - 1] == '\n')
 		l->s[--l->len] = '\0';
 }
@@ -188,35 +192,102 @@ static int load(struct adv_game *g)
 
 /* ---- textos e opções ----------------------------------------------------- */
 
-static int open_text(void)
+#ifdef ADVENT_TEXT_DIR
+/* Lê um arquivo do idioma. O conteúdo fica na memória até o fim do programa. */
+static char *read_file(const char *lang, const char *name, char *path, size_t len)
 {
-#ifdef ADVENT_TEXT_FILE
-	static struct adv_text t;
-	static char buf[1 << 18];
-	struct adv_text_error err;
-	FILE *fp = fopen(ADVENT_TEXT_FILE, "rb");
+	const size_t max = 1 << 18;
+	char *buf = malloc(max);
 	size_t n;
+	FILE *fp;
 
-	if (!fp) {
-		printf("Sorry, I cannot open %s...\n", ADVENT_TEXT_FILE);
-		return 0;
+	snprintf(path, len, "%s/%s/%s", ADVENT_TEXT_DIR, lang, name);
+	fp = fopen(path, "rb");
+	if (!fp || !buf) {
+		fprintf(stderr, "%s: %s: %s\n", program, path, strerror(errno));
+		return NULL;
 	}
-	n = fread(buf, 1, sizeof(buf), fp);
+	n = fread(buf, 1, max, fp);
 	fclose(fp);
-	if (n == sizeof(buf)) {
-		printf("%s: arquivo grande demais\n", ADVENT_TEXT_FILE);
-		return 0;
+	if (n == max) {
+		fprintf(stderr, "%s: %s: arquivo grande demais\n", program, path);
+		return NULL;
 	}
 	buf[n] = '\0';
-	if (!adv_text_parse(&t, buf, &err)) {
-		printf("%s:%d: %s\n", ADVENT_TEXT_FILE, err.line, err.what);
+	return buf;
+}
+
+static int open_files(const char *lang)
+{
+	static struct adv_text text;
+	static struct adv_lexicon lexicon;
+	static char keys[1 << 18];
+	struct adv_text_error err;
+	char path[4096], *buf;
+	int ok;
+
+	buf = read_file(lang, "textos.txt", path, sizeof(path));
+	if (!buf)
+		return 0;
+	ok = adv_text_parse(&text, buf, &err);
+	language.text = &text;
+	if (ok && strcmp(lang, "en") != 0) {
+		buf = read_file(lang, "lexico.txt", path, sizeof(path));
+		if (!buf)
+			return 0;
+		ok = adv_lexicon_parse(&lexicon, buf, keys, sizeof(keys), &err);
+		language.lexicon = &lexicon;
+	}
+	if (!ok)
+		fprintf(stderr, "%s: %s:%d: %s\n", program, path, err.line, err.what);
+	return ok;
+}
+#endif
+
+/* 0: idioma desconhecido, ou arquivos ausentes ou com erro */
+static int open_language(const char *lang)
+{
+	int english = strcmp(lang, "en") == 0;
+
+	if (!english && strcmp(lang, "pt_BR") != 0) {
+		fprintf(stderr, "%s: --lang pt_BR|en\n", program);
 		return 0;
 	}
-	text = &t;
+	language.id = lang;
+#ifdef ADVENT_TEXT_DIR
+	return open_files(lang);
 #else
-	text = &adv_text_en;
-#endif
+	language.text = english ? &adv_text_en : &adv_text_pt_BR;
+	language.lexicon = english ? NULL : &adv_lexicon_pt_BR;
 	return 1;
+#endif
+}
+
+/*
+ * Lê uma linha e a devolve como o motor entende, ou NULL no fim da entrada. Em
+ * inglês, o resto de uma linha com mais de 79 letras é outro comando (P11).
+ */
+static const char *read_line(const struct adv_game *g)
+{
+	static char line[1024];
+
+	if (!language.lexicon) {
+		if (!console_gets(line, 80))
+			return NULL;
+		line[strcspn(line, "\r\n")] = '\0';
+		return line;
+	}
+	if (!console_gets(line, sizeof(line)))
+		return NULL;
+	if (!strchr(line, '\n')) { /* descarta o resto */
+		char rest[256];
+
+		while (console_gets(rest, sizeof(rest)) && !strchr(rest, '\n'))
+			;
+	}
+	line[strcspn(line, "\r\n")] = '\0';
+	adv_hear(language.lexicon, (enum adv_pending)g->pending, line, &heard);
+	return heard.line;
 }
 
 static void trace(const struct adv_game *g, const char *line)
@@ -306,7 +377,9 @@ int main(int argc, char *argv[])
 	int restore = 0, debug = 0;
 	uint32_t fixes = ADV_RULES_FIXED, seed = 0;
 	int seeded = 0;
-	const char *value, *record = NULL;
+	const char *value, *record = NULL, *play = NULL, *lang = "pt_BR";
+	char unknown[16];
+	int unknowns = 0, i;
 
 	if (argc > 0 && argv[0]) {
 		const char *s;
@@ -316,8 +389,6 @@ int main(int argc, char *argv[])
 			if ((*s == '/' || *s == '\\') && s[1])
 				program = s + 1;
 	}
-	if (!open_text())
-		return -1;
 	while (--argc > 0 && **++argv == '-') {
 		char flag[2] = { 0, 0 };
 
@@ -344,16 +415,33 @@ int main(int argc, char *argv[])
 			record = value;
 			continue;
 		}
-		if ((value = long_option("--replay", &argc, &argv)) != NULL)
-			return replay(value);
+		if ((value = long_option("--replay", &argc, &argv)) != NULL) {
+			play = value;
+			continue;
+		}
+		if ((value = long_option("--lang", &argc, &argv)) != NULL) {
+			lang = value;
+			continue;
+		}
 		flag[0] = argv[0][1];
 		if (flag[0] == 'r' || flag[0] == 'R')
 			restore = 1;
 		else if (flag[0] == 'd' || flag[0] == 'D')
 			++debug; /* liga com -d -d, como no original */
-		else
-			tell(ADV_PHRASE_BAD_FLAG, flag);
+		else if (unknowns < (int)sizeof(unknown))
+			unknown[unknowns++] = flag[0];
 	}
+	if (!open_language(lang))
+		return 2;
+	console_open();
+	for (i = 0; i < unknowns; ++i) {
+		char flag[2] = { 0, 0 };
+
+		flag[0] = unknown[i];
+		tell(ADV_PHRASE_BAD_FLAG, flag);
+	}
+	if (play)
+		return replay(play);
 
 	if (!seeded) /* o original usa sempre a mesma (B11) */
 		seed = fixes == ADV_RULES_LEGACY ? ADV_LEGACY_SEED : any_seed();
@@ -366,7 +454,7 @@ int main(int argc, char *argv[])
 	adv_start(&g, out(), restore);
 	record_state(&tape, &g);
 	while (g.pending != ADV_OVER) {
-		char line[80]; /* o resto de uma linha maior é outro comando (P11) */
+		const char *line;
 
 		if (g.pending == ADV_WAIT_LOAD) {
 			int loaded = load(&g);
@@ -380,11 +468,11 @@ int main(int argc, char *argv[])
 		else
 			fputs("> ", stdout);
 		fflush(stdout);
-		if (!fgets(line, sizeof(line), stdin))
+		line = read_line(&g);
+		if (!line)
 			return 0;
 		if (debug > 1)
 			trace(&g, line);
-		line[strcspn(line, "\r\n")] = '\0';
 		record_line(&tape, line);
 		adv_submit(&g, out(), line);
 		record_state(&tape, &g);

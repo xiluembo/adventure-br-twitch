@@ -4,7 +4,7 @@ target_link_libraries(test_auditoria PRIVATE advent_oracle advent_legacy_flags)
 # Um teste do CTest por item: o nome é o ID usado em docs/AUDITORIA.md.
 set(AUDIT_IDS
   A01 A02 A03 A04 A05 A06 A07 A08
-  B01 B02 B03 B04 B05 B06 B07 B08 B09 B10 B11 B12 B13 B14
+  B01 B02 B03 B04 B05 B06 B07 B08 B09 B10 B11 B12 B13 B14 B15
   P01 P02 P03 P04 P05 P06 P07 P08 P09 P10 P11 P12 P13 P14
   D01 D02 D03 GERADOR)
 foreach(id ${AUDIT_IDS})
@@ -46,7 +46,7 @@ foreach(rules legado corrigido)
   add_test(NAME terminal.roteiro.${rules}
     COMMAND "${CMAKE_COMMAND}"
       -DADVENT=$<TARGET_FILE:advent>
-      "-DARGS=--rules;${rules};--seed;511"
+      "-DARGS=--lang;en;--rules;${rules};--seed;511"
       -DDIR=${CMAKE_CURRENT_SOURCE_DIR}
       -P "${CMAKE_CURRENT_SOURCE_DIR}/roteiro.cmake")
 endforeach()

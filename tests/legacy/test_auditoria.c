@@ -453,6 +453,19 @@ static void B14(void)
 	CHECK(place[EMERALD] == 100 && loc == 100);
 }
 
+static void in_valley(void)
+{
+	with_lamp(4);
+}
+
+static void B15(void)
+{
+	PLAY(in_valley, "n", "downstream");
+	CHECK(loc == 1);
+	PLAY(in_valley, "n", "upstream");
+	CHECK(loc == 1);
+}
+
 /* ---- P: peculiaridades preservadas -------------------------------------- */
 
 static void P01(void) /* instruções mudam a duração da lâmpada */
@@ -660,7 +673,7 @@ static const struct {
 } tests[] = {
 	T(A01), T(A02), T(A03), T(A04), T(A05), T(A06), T(A07), T(A08),
 	T(B01), T(B02), T(B03), T(B04), T(B05), T(B06), T(B07), T(B08),
-	T(B09), T(B10), T(B11), T(B12), T(B13), T(B14),
+	T(B09), T(B10), T(B11), T(B12), T(B13), T(B14), T(B15),
 	T(P01), T(P02), T(P03), T(P04), T(P05), T(P06), T(P07), T(P08),
 	T(P09), T(P10), T(P11), T(P12), T(P13), T(P14),
 	T(D01), T(D02), T(D03), T(GERADOR),
