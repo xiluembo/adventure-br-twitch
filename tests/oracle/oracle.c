@@ -1,5 +1,5 @@
 #include "oracle.h"
-#include "glibc_rand.h"
+#include "advent/rng.h"
 
 #include <setjmp.h>
 #include <stdarg.h>
@@ -18,9 +18,8 @@ static struct {
 	char              line[1024]; /* linha ainda não lida por completo */
 	size_t            line_pos;
 	char              home[512];
-	struct glibc_rand rng;
+	struct adv_rng    rng;
 	unsigned          seed;
-	unsigned long     draws;
 } o;
 
 static void append(const char *s, size_t n)
@@ -34,8 +33,9 @@ static void append(const char *s, size_t n)
 
 const char *oracle_output(void) { return o.out; }
 void oracle_clear(void) { o.len = 0; o.out[0] = '\0'; }
+struct adv_rng *oracle_rng(void) { return &o.rng; }
 unsigned oracle_seed(void) { return o.seed; }
-unsigned long oracle_draws(void) { return o.draws; }
+unsigned long oracle_draws(void) { return o.rng.draws; }
 
 void oracle_set_home(const char *dir)
 {
@@ -86,15 +86,13 @@ void oracle_exit(int code)
 
 int oracle_rand(void)
 {
-	++o.draws;
-	return glibc_rand_next(&o.rng);
+	return adv_rng_next(&o.rng);
 }
 
 void oracle_srand(unsigned seed)
 {
 	o.seed = seed;
-	o.draws = 0;
-	glibc_srand(&o.rng, seed);
+	adv_rng_seed(&o.rng, seed);
 }
 
 char *oracle_getenv(const char *name)

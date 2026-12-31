@@ -41,6 +41,8 @@ const char *oracle_output(void); /* texto desde o último pedido */
 void oracle_clear(void);
 void oracle_set_home(const char *dir);
 
+struct adv_rng;
+struct adv_rng *oracle_rng(void);
 unsigned oracle_seed(void);         /* última semente usada            */
 unsigned long oracle_draws(void);   /* sorteios desde a última semente */
 

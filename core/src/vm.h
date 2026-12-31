@@ -1,0 +1,88 @@
+/* Uso interno do motor. */
+#ifndef ADVENT_VM_H
+#define ADVENT_VM_H
+
+#include <setjmp.h>
+
+#include "advent/game.h"
+#include "advent/world.h"
+
+#if defined(_MSC_VER)
+#define ADV_NORETURN __declspec(noreturn)
+#else
+#define ADV_NORETURN __attribute__((noreturn))
+#endif
+
+/*
+ * Uma chamada em andamento. Qualquer regra pode parar o jogo para esperar uma
+ * entrada ou encerrar a partida: o salto volta ao início da chamada, dentro de
+ * game.c, e nunca passa pelo código de quem chamou.
+ */
+struct vm {
+	struct adv_game      *g;
+	const struct adv_out *out;
+	jmp_buf               unwind;
+};
+
+/* game.c */
+ADV_NORETURN void adv_wait_for(struct vm *v, enum adv_pending what);
+ADV_NORETURN void adv_ask(struct vm *v, enum adv_question q, enum adv_resume then);
+ADV_NORETURN void adv_finish(struct vm *v, enum adv_end why);
+ADV_NORETURN void adv_bug(struct vm *v, int n);
+
+/* say.c */
+void adv_rspeak(struct vm *v, int msg);
+void adv_pspeak(struct vm *v, int obj, int state);
+void adv_phrase(struct vm *v, enum adv_phrase id, int number, const char *word);
+void adv_actspk(struct vm *v, int verb);
+void adv_needobj(struct vm *v);
+const char *adv_probj(const struct adv_game *g);
+void adv_describe(struct vm *v);
+void adv_descitem(struct vm *v);
+void adv_list_words(struct vm *v, int from);
+void adv_inventory(struct vm *v);
+
+/* world.c */
+int  adv_cond_at(int loc);
+int  adv_dark(const struct adv_game *g);
+int  adv_here(const struct adv_game *g, int obj);
+int  adv_toting(const struct adv_game *g, int obj);
+int  adv_at(const struct adv_game *g, int obj);
+int  adv_forced(int loc);
+int  adv_pct(struct adv_game *g, int x);
+void adv_move(struct adv_game *g, int obj, int where);
+void adv_carry(struct adv_game *g, int obj);
+void adv_drop(struct adv_game *g, int obj, int where);
+int  adv_put(struct adv_game *g, int obj, int where, int pval);
+int  adv_dcheck(const struct adv_game *g);
+int  adv_liq(const struct adv_game *g);
+int  adv_liqloc(int loc);
+
+/* travel.c */
+void adv_domove(struct vm *v);
+
+/* dwarves.c */
+void adv_dwarves(struct vm *v);
+
+/* end.c */
+void adv_score(struct vm *v);
+ADV_NORETURN void adv_death(struct vm *v, enum adv_resume then);
+void adv_reincarnate(struct vm *v, int yes);
+ADV_NORETURN void adv_dwarfend(struct vm *v);
+ADV_NORETURN void adv_normend(struct vm *v, enum adv_end why);
+
+/* verbs.c */
+void adv_trverb(struct vm *v);
+void adv_vtake(struct vm *v);
+void adv_vopen(struct vm *v);
+void adv_vkill(struct vm *v);
+void adv_vkill_dragon(struct vm *v);
+void adv_veat(struct vm *v);
+void adv_vdrink(struct vm *v);
+void adv_vfill(struct vm *v);
+void adv_vblast(struct vm *v);
+
+/* iverbs.c */
+void adv_itverb(struct vm *v);
+
+#endif

@@ -1,0 +1,31 @@
+# O jogo no terminal
+
+add_executable(advent main.c)
+target_link_libraries(advent PRIVATE advent_core)
+if(MSVC)
+  target_compile_options(advent PRIVATE /W3 /utf-8)
+else()
+  target_compile_options(advent PRIVATE -Wall -Wextra)
+endif()
+set_target_properties(advent PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
+
+if(ADVENT_BUILTIN)
+  target_link_libraries(advent PRIVATE advent_text_en)
+else()
+  target_compile_definitions(advent PRIVATE
+    ADVENT_TEXT_FILE="${CMAKE_INSTALL_FULL_DATADIR}/advent/en/textos.txt")
+  install(FILES "${PROJECT_SOURCE_DIR}/data/lang/en/textos.txt"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/advent/en")
+endif()
+if(NOT ADVENT_SAVEDIR STREQUAL "")
+  target_compile_definitions(advent PRIVATE ADVENT_SAVEDIR="${ADVENT_SAVEDIR}")
+endif()
+
+if(ADVENT_PROGRAM_SUFFIX STREQUAL "")
+  install(TARGETS advent RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+else()
+  install(PROGRAMS "$<TARGET_FILE:advent>"
+    DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    RENAME "advent${ADVENT_PROGRAM_SUFFIX}${CMAKE_EXECUTABLE_SUFFIX}")
+endif()

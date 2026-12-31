@@ -1,0 +1,3 @@
+# Espaços no fim das linhas e quebras fazem parte dos textos
+data/lang/** text eol=lf whitespace=-blank-at-eol
+legacy/*.txt whitespace=-blank-at-eol

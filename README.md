@@ -103,12 +103,13 @@ Adventure BR
 ------------
 
 This fork is being turned into a Brazilian Portuguese version of the game that a
-Twitch chat can play. So far it has the CMake build, the frozen original in
-`legacy/` and an audit of its behaviour. The game itself is unchanged and still
-in English. In Portuguese:
+Twitch chat can play. So far the rules have been separated from input and output,
+and tested against the frozen original in `legacy/`. The game plays the same and
+is still in English. In Portuguese:
 
  - [Plano](docs/PLANO.md)
  - [Auditoria do jogo original](docs/AUDITORIA.md)
+ - [Arquitetura e testes](docs/ARQUITETURA.md)
 
 
 Origin & References

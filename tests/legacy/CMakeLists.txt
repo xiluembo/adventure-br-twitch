@@ -28,7 +28,7 @@ endif()
 # O executável completo, pelo roteiro de doc/cheat.txt.
 add_test(NAME legacy.roteiro
   COMMAND "${CMAKE_COMMAND}"
-    -DADVENT=$<TARGET_FILE:advent>
+    -DADVENT=$<TARGET_FILE:advent-legado>
     -DDIR=${CMAKE_CURRENT_SOURCE_DIR}
     -P "${CMAKE_CURRENT_SOURCE_DIR}/roteiro.cmake")
 
@@ -40,3 +40,10 @@ add_test(NAME oraculo.sessoes_aleatorias COMMAND test_sessoes 2000
   WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 set_tests_properties(oraculo.sessoes_aleatorias PROPERTIES
   TIMEOUT 60 RUN_SERIAL ON)
+
+# O terminal novo, pelo mesmo roteiro. Também roda no Windows.
+add_test(NAME terminal.roteiro
+  COMMAND "${CMAKE_COMMAND}"
+    -DADVENT=$<TARGET_FILE:advent>
+    -DDIR=${CMAKE_CURRENT_SOURCE_DIR}
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/roteiro.cmake")

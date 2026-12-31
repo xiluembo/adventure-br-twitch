@@ -10,7 +10,7 @@
 
 #include "advent.h"
 #include "advdec.h"
-#include "glibc_rand.h"
+#include "advent/rng.h"
 #include "oracle.h"
 
 /* ---- apoio ------------------------------------------------------------- */
@@ -625,14 +625,14 @@ static void D03(void) /* o aviso sobre dicas não tem código por trás */
 
 static void GERADOR(void)
 {
-	struct glibc_rand r;
+	struct adv_rng r;
 	/* primeiras saídas de rand() da glibc com srand(1) */
 	const int one[] = { 1804289383, 846930886, 1681692777, 1714636915, 1957747793 };
 	int i;
 
-	glibc_srand(&r, 1);
+	adv_rng_seed(&r, 1);
 	for (i = 0; i < 5; ++i)
-		CHECK(glibc_rand_next(&r) == one[i]);
+		CHECK(adv_rng_next(&r) == one[i]);
 #ifdef __GLIBC__
 	{
 		const unsigned seeds[] = { 0, 1, 511, 123456789, 4000000000u };
@@ -642,9 +642,9 @@ static void GERADOR(void)
 			int same = 1;
 
 			srand(seeds[s]);
-			glibc_srand(&r, seeds[s]);
+			adv_rng_seed(&r, seeds[s]);
 			for (i = 0; i < 10000; ++i)
-				same &= rand() == glibc_rand_next(&r);
+				same &= rand() == adv_rng_next(&r);
 			CHECK(same);
 		}
 	}
