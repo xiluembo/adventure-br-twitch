@@ -79,6 +79,13 @@ eva: olhar
 +1
 ana: !deixar
 
+ana: !deixar
+eva: !deixar
+? Ninguém para sortear.
++1
+fabi: !entrar
+? fabi controla por
+
 # streamer: o chat sugere
 streamer: !modo streamer
 bia: norte

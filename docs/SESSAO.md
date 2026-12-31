@@ -27,8 +27,9 @@ O que você escreve vale como o streamer. Para falar por outra pessoa, use
 
 ## O que conta como comando
 
-Uma mensagem só vale se o jogo entender **todas** as palavras dela. "Norte", "n" e
-"vamos para o norte!" somam votos na mesma opção; "norte de quê?" é conversa.
+Uma mensagem só vale se o jogo conhecer **todas** as palavras dela. "Norte", "n" e
+"vamos para o norte!" somam votos na mesma opção; "norte de quê?" é conversa. Como no
+terminal, só as duas primeiras palavras contam: "jogar machado no anão" é "jogar machado".
 
 | Mensagem | O que acontece |
 |---|---|

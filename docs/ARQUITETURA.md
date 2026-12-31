@@ -339,6 +339,7 @@ Os testes `sessao`:
 | `relogio` | O mesmo chat com `tick()` frequente ou raro |
 | `visao` | O que o HUD vai receber, e os limites por pessoa |
 | `configuracao`, `documentado` | Valores errados, e `SESSAO.md` em dia |
+| `vitoria` | A partida de 350 pontos, retomada do registro e terminada por votação |
 | `roteiro.*` | Transmissões curtas: modos, empates, moderação, fins de jogo |
 
 As gravações incluem duas partidas completas: **350 pontos** no `corrigido` e **326**

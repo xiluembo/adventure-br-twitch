@@ -594,7 +594,11 @@ void adv_hear(const struct adv_lexicon *lex, enum adv_pending pending,
 			}
 		}
 	}
-	if (next_word(lex, &t, i, &f, &at) || !h->word[0].english[0])
+	/* o resto não muda o comando: "jogar machado no anão" */
+	for (; (used = next_word(lex, &t, i, &f, &at)) != 0; i += used)
+		if (!f)
+			h->whole = 0;
+	if (!h->word[0].english[0])
 		h->whole = 0;
 	if (t.count && !h->word[0].english[0]) /* só "a", "de"... */
 		set_word(h, 0, UNKNOWN, t.raw[0], NULL);

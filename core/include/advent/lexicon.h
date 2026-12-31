@@ -52,8 +52,8 @@ struct adv_heard {
 		char show[64];       /* "" se não veio do jogador    */
 		char gender, plural;
 	} word[2];
-	/* 1: entendeu todas as palavras e nenhuma sobrou. Serve para separar um
-	 * comando de uma conversa; no terminal, vale a regra do original. */
+	/* 1: conhece todas as palavras, inclusive as que passam das duas usadas.
+	 * Separa um comando de uma conversa; no terminal, vale a regra do original. */
 	char whole;
 };
 

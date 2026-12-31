@@ -87,6 +87,8 @@ void run_understand()
 		{ "?", "ajuda", "socorro" },
 		{ "olhar", "examinar", "olha" },
 		{ "sair", "saia", "fora" },
+		{ "jogar machado", "jogue o machado no anão!" },
+		{ "passar óleo", "passar óleo na porta" },
 	};
 	for (const auto &group : same)
 		for (const char *s : group)
@@ -109,7 +111,7 @@ void run_understand()
 
 	for (const char *s : { "", "   ", "kkkkk", "olha isso", "norte sul", "norte agora gente",
 			       "vai pro norte logo", "não", "a", "de", "pegar pegar", "dizer oi",
-			       "dizer palavrão", "xyz norte", "eu pegar lâmpada", "dizer dar comida agora",
+			       "dizer palavrão", "xyz norte", "eu pegar lâmpada", "não pegar lâmpada", "jogar machado no anão feio", "dizer dar comida agora",
 			       "lâmpada chaves", "take lamp", "north", "😀", "\xff\xfe" })
 		if (understand(s, ADV_WAIT_COMMAND, fixes)) {
 			std::printf("não devia entender: %s\n", s);
@@ -995,6 +997,51 @@ void run_view()
 	CHECK(t.view().options[0].label == "não");
 }
 
+// A partida de 350 pontos, com a última ação votada pelo chat. A vitória não propõe
+// reinício. As outras vão direto ao registro: algumas são palavras que o chat ignora, mas
+// que gastam um sorteio do jogo.
+void run_victory(const char *file)
+{
+	fs::path dir = clean_directory("vitoria");
+	std::ifstream in(file, std::ios::binary);
+	std::vector<std::string> lines;
+	std::string all;
+	Settings settings;
+	Expedition::Options o = options();
+
+	for (std::string line; std::getline(in, line);) {
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		lines.push_back(line);
+	}
+	o.seed = 3;
+	{
+		Expedition e = Expedition::begin(dir / "expedicao-0001.jsonl", o);
+
+		for (std::size_t i = 0; i + 1 < lines.size(); ++i) {
+			adv_heard heard;
+
+			adv_hear(&adv_lexicon_pt_BR, static_cast<adv_pending>(e.game().pending),
+				 lines[i].c_str(), &heard);
+			e.submit(heard.line, lines[i], json::object());
+		}
+	}
+
+	settings.restart = Restart::vote;
+	Session s(settings, dir, counting_hooks());
+
+	s.start(0);
+	CHECK(s.view().phase == View::Phase::playing);
+	s.message(0, { "1", "ana", "ana", "Ana", lines.back(), Role::everyone, {} });
+	s.tick(settings.round);
+	for (const auto &out : s.take_output())
+		all += out.text + "\n";
+	CHECK(all.find("Vitória!") != std::string::npos);
+	CHECK(all.find("350") != std::string::npos);
+	CHECK(all.find("Começar outra expedição?") == std::string::npos);
+	CHECK(s.view().phase == View::Phase::over && !s.deadline());
+}
+
 // docs/SESSAO.md fala de tudo o que existe
 void run_documented(const char *file)
 {
@@ -1106,6 +1153,8 @@ int main(int argc, char **argv)
 		run_view();
 	else if (test == "documentado" && argc > 2)
 		run_documented(argv[2]);
+	else if (test == "vitoria" && argc > 2)
+		run_victory(argv[2]);
 	else if (test == "relogio")
 		run_clock();
 	else if (test == "configuracao")

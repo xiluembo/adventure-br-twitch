@@ -8,7 +8,9 @@ add_test(NAME sessao.isolamento COMMAND test_host isolamento 0 60)
 set_tests_properties(sessao.isolamento PROPERTIES LABELS sessao TIMEOUT 300)
 add_test(NAME sessao.documentado
   COMMAND test_host documentado "${PROJECT_SOURCE_DIR}/docs/SESSAO.md")
-set_tests_properties(sessao.documentado PROPERTIES LABELS sessao)
+add_test(NAME sessao.vitoria
+  COMMAND test_host vitoria "${PROJECT_SOURCE_DIR}/tests/idioma/partida-350.txt")
+set_tests_properties(sessao.vitoria sessao.documentado PROPERTIES LABELS sessao)
 
 file(GLOB scripts CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/roteiros/*.txt")
 foreach(script ${scripts})

@@ -62,6 +62,8 @@ streamer: !votar
 ana: sim
 bia: sim
 caio: não
+streamer: !escolher 1
+? Não há opções para escolher.
 +10
 ? Outra expedição: 2 de 3 votos.
 ?! Ficamos por aqui
