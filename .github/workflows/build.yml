@@ -35,7 +35,7 @@ jobs:
       - name: Navegador, para o teste das páginas
         if: matrix.compiler == 'gcc' && matrix.preset == 'dev'
         run: |
-          npm install --prefix "$RUNNER_TEMP/navegador" playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/navegador" playwright@1.63.0
           "$RUNNER_TEMP/navegador/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/navegador/node_modules" >> "$GITHUB_ENV"
       - run: ctest --preset ${{ matrix.preset }}

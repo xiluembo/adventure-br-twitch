@@ -9,7 +9,7 @@ function svg(nome, atributos = {}, texto) {
 	return e;
 }
 
-function quebrar(nome, limite = 19) {
+function quebrar(nome, limite = 17) {
 	const linhas = [""];
 	for (const palavra of nome.split(" ")) {
 		const atual = linhas[linhas.length - 1];
