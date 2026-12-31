@@ -104,8 +104,16 @@ Adventure BR
 
 This fork is being turned into a Brazilian Portuguese version of the game that a
 Twitch chat can play. So far the rules have been separated from input and output,
-and tested against the frozen original in `legacy/`. The game plays the same and
-is still in English. In Portuguese:
+and tested against the frozen original in `legacy/`. The game is still in English.
+
+By default, the defects found in the original are corrected, and luck changes from
+game to game. For the game exactly as it was:
+
+```bash
+advent --rules legado
+```
+
+`--record <file>` records a game, and `--replay <file>` plays it back. In Portuguese:
 
  - [Plano](docs/PLANO.md)
  - [Auditoria do jogo original](docs/AUDITORIA.md)

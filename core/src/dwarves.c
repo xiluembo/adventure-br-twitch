@@ -35,6 +35,7 @@ static void dopirate(struct vm *v)
 	}
 
 	if (j <= LAST_TREASURE) {
+		adv_emit(v, ADV_EV_PIRATE_STOLE, 0, 0, 0);
 		adv_rspeak(v, 128);
 		if (g->place[MESSAGE] == 0)
 			adv_move(g, CHEST, g->chloc);
@@ -42,6 +43,8 @@ static void dopirate(struct vm *v)
 		for (j = FIRST_TREASURE; j <= LAST_TREASURE; ++j) {
 			if (spares(g, j))
 				continue;
+			if ((j == SPICES || j == CHAIN) && adv_at(g, j))
+				adv_fix(v, ADV_FIX_B02); /* fixed[j] pode ser outro */
 			if (adv_at(g, j) && g->fixed[j] == 0)
 				adv_carry(g, j);
 			if (adv_toting(g, j))
@@ -53,14 +56,17 @@ static void dopirate(struct vm *v)
 
 	if (g->tally == g->tally2 + 1 && near == 0 && g->place[CHEST] == 0 &&
 	    adv_here(g, LAMP) && g->prop[LAMP] == 1) {
+		adv_emit(v, ADV_EV_PIRATE_HID_CHEST, 0, 0, 0);
 		adv_rspeak(v, 186);
 		adv_move(g, CHEST, g->chloc);
 		adv_move(g, MESSAGE, g->chloc2);
 		pirate_leaves(g);
 		return;
 	}
-	if (g->odloc[PIRATE] != g->dloc[PIRATE] && adv_pct(g, 20))
+	if (g->odloc[PIRATE] != g->dloc[PIRATE] && adv_pct(g, 20)) {
+		adv_emit(v, ADV_EV_PIRATE_NOISE, 0, 0, 0);
 		adv_rspeak(v, 127);
+	}
 }
 
 /* Os anões aparecem: até dois somem, e o primeiro atira um machado. */
@@ -78,6 +84,7 @@ static void first_meeting(struct vm *v)
 			g->dloc[i] = g->daltloc;
 		g->odloc[i] = g->dloc[i];
 	}
+	adv_emit(v, ADV_EV_DWARF_FIRST, 0, 0, 0);
 	adv_rspeak(v, 3);
 	adv_drop(g, AXE, g->newloc);
 }
@@ -87,7 +94,7 @@ void adv_dwarves(struct vm *v)
 	struct adv_game *g = v->g;
 	int i, j = 0, k, try, present = 0, attack = 0, stick = 0;
 
-	if (g->newloc == 0 || adv_forced(g->newloc) || adv_cond_at(g->newloc) & NOPIRAT)
+	if (g->newloc == 0 || adv_forced(g->newloc) || adv_nopirat(v, g->newloc))
 		return;
 	if (!g->dflag) {
 		if (g->newloc > 15)
@@ -107,7 +114,7 @@ void adv_dwarves(struct vm *v)
 		for (try = 1; try < 20; ++try) {
 			j = adv_rng_next(&g->rng) % 106 + 15;
 			if (j != g->odloc[i] && j != g->dloc[i] &&
-			    !(i == PIRATE && adv_cond_at(j) & NOPIRAT))
+			    !(i == PIRATE && adv_nopirat(v, j)))
 				break;
 		}
 		g->odloc[i] = g->dloc[i];
@@ -133,12 +140,14 @@ void adv_dwarves(struct vm *v)
 
 	if (present == 0)
 		return;
+	adv_emit(v, ADV_EV_DWARF_NEAR, present, 0, 0);
 	if (present > 1)
 		adv_phrase(v, ADV_PHRASE_DWARVES, present, NULL);
 	else
 		adv_rspeak(v, 4);
 	if (attack == 0)
 		return;
+	adv_emit(v, ADV_EV_DWARF_ATTACK, attack, stick, 0);
 	if (g->dflag == 2)
 		++g->dflag;
 	if (attack > 1) {
@@ -156,5 +165,5 @@ void adv_dwarves(struct vm *v)
 		adv_phrase(v, ADV_PHRASE_KNIVES_HIT, stick, NULL);
 	}
 	g->oldloc2 = g->newloc;
-	adv_death(v, ADV_AFTER_DWARVES);
+	adv_death(v, ADV_AFTER_DWARVES, ADV_DEATH_KNIFE);
 }

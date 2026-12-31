@@ -727,9 +727,11 @@ static void run_eggs(void)
 
 		egg_text[0] = '\0';
 		out.say = egg_say;
+		out.event = NULL;
 		out.ctx = NULL;
 		v.g = &d.g;
 		v.out = &out;
+		v.quiet = 0;
 		adv_itverb(&v);
 		if (!oracle_state_equal(&d.g, msg, sizeof(msg)) ||
 		    strcmp(egg_text, oracle_output()) != 0) {
@@ -770,7 +772,7 @@ static void run_saves(int count)
 	int i, loaded = 0;
 
 	for (i = 1; i <= count && failures < 3; ++i) {
-		static unsigned char bytes[ADV_SAVE_SIZE], again[ADV_SAVE_SIZE];
+		static unsigned char bytes[ADV_LEGACY_SAVE_SIZE], again[ADV_LEGACY_SAVE_SIZE];
 		struct adv_game g;
 
 		saved_session.seed = (unsigned)i;
@@ -791,14 +793,14 @@ static void run_saves(int count)
 		if (d.g.end != ADV_END_SAVED || d.g.loc == 0 || d.g.visited[ADV_MAXLOC])
 			continue;
 
-		adv_export(&d.g, bytes);
+		adv_export_legacy(&d.g, bytes);
 		adv_init(&g);
-		if (!adv_import(&g, bytes, sizeof(bytes))) {
+		if (adv_import(&g, bytes, sizeof(bytes)) != ADV_RESTORE_OK) {
 			printf("salvar %d: recusou a própria partida\n", i);
 			++failures;
 			continue;
 		}
-		adv_export(&g, again);
+		adv_export_legacy(&g, again);
 		CHECK(memcmp(bytes, again, sizeof(bytes)) == 0);
 
 		/* o original lê o arquivo que ele mesmo acabou de gravar */

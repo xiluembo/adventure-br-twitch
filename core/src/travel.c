@@ -11,7 +11,9 @@ static void gettrav(struct vm *v, int loc)
 {
 	int i;
 
-	if (loc <= 0 || loc >= ADV_MAXLOC) /* o 140 existe, mas é recusado (A01) */
+	if (loc <= 0 || loc > ADV_MAXLOC)
+		adv_bug(v, 42);
+	if (loc == ADV_MAXLOC && !adv_fix(v, ADV_FIX_A01)) /* a máquina de vendas */
 		adv_bug(v, 42);
 	for (i = 0; adv_map[loc][i].dest != -1; ++i)
 		v->g->travel[i] = adv_map[loc][i];
@@ -81,7 +83,7 @@ static void spcmove(struct vm *v, int rdest)
 		if (g->prop[SPICES] < 0)
 			++g->tally2;
 		g->oldloc2 = g->newloc;
-		adv_death(v, ADV_NEXT_TURN);
+		adv_death(v, ADV_NEXT_TURN, ADV_DEATH_BRIDGE);
 	default:
 		adv_bug(v, 38);
 	}
@@ -137,6 +139,29 @@ static void dotrav(struct vm *v)
 }
 
 /*
+ * A saída que leva de volta, ou -1. Prefere, nesta ordem: direta; direta com
+ * condição, que dotrav() confere depois; por um local de passagem.
+ */
+static int way_back(int loc, int want)
+{
+	const struct adv_trav *t = adv_map[loc];
+	int k, maybe = -1, through = -1;
+
+	for (k = 0; t[k].dest != -1; ++k) {
+		if (t[k].dest == want) {
+			if (!t[k].cond)
+				return k;
+			if (maybe < 0)
+				maybe = k;
+		} else if (adv_forced(t[k].dest) &&
+			   adv_map[t[k].dest][0].dest == want) {
+			through = k;
+		}
+	}
+	return maybe >= 0 ? maybe : through;
+}
+
+/*
  * "back". Preserva os defeitos do original (A03): só a primeira saída do local
  * atual é restaurada depois de consultar a tabela de um vizinho, e um número de
  * local acaba usado como posição na tabela.
@@ -152,6 +177,16 @@ static void goback(struct vm *v)
 	g->oldloc = g->loc;
 	if (want == g->loc) {
 		adv_rspeak(v, 91);
+		return;
+	}
+	if (adv_fix(v, ADV_FIX_A03)) {
+		k = way_back(g->loc, want);
+		if (k < 0) {
+			adv_rspeak(v, 140);
+		} else {
+			g->motion = g->travel[k].verb;
+			dotrav(v);
+		}
 		return;
 	}
 	first = g->travel[0];
@@ -197,6 +232,7 @@ void adv_domove(struct vm *v)
 		g->visited[g->loc] = 0;
 		g->newloc = g->loc;
 		g->loc = 0;
+		v->looking = 1;
 		break;
 	case CAVE:
 		adv_rspeak(v, g->loc < 8 ? 57 : 58);

@@ -25,6 +25,8 @@ void adv_vtake(struct vm *v)
 		msg = 169;
 	if (g->object == CHAIN && g->prop[BEAR] != 0)
 		msg = 170;
+	if (g->object == SPICES || g->object == CHAIN)
+		adv_fix(v, ADV_FIX_B02); /* fixed é outro desde o começo */
 	if (g->fixed[g->object]) {
 		adv_rspeak(v, msg);
 		return;
@@ -130,8 +132,9 @@ static void vdrop(struct vm *v)
 	adv_drop(g, g->object, g->loc);
 }
 
-static int open_shell(struct adv_game *g)
+static int open_shell(struct vm *v)
 {
+	struct adv_game *g = v->g;
 	int oyster = g->object == OYSTER;
 
 	if (g->verb == LOCK)
@@ -142,7 +145,8 @@ static int open_shell(struct adv_game *g)
 		return 120 + oyster;
 	adv_move(g, CLAM, 0);
 	adv_drop(g, OYSTER, g->loc);
-	adv_drop(g, PEARL, 105);
+	if (!oyster || g->place[PEARL] == 105 || !adv_fix(v, ADV_FIX_B05))
+		adv_drop(g, PEARL, 105);
 	return 124 + oyster;
 }
 
@@ -199,7 +203,7 @@ void adv_vopen(struct vm *v)
 	switch (g->object) {
 	case CLAM:
 	case OYSTER:
-		msg = open_shell(g);
+		msg = open_shell(v);
 		break;
 	case DOOR:
 		msg = g->prop[DOOR] == 1 ? 54 : 111;
@@ -220,7 +224,7 @@ void adv_vopen(struct vm *v)
 	adv_rspeak(v, msg);
 }
 
-static void vsay(struct vm *v)
+void adv_vsay(struct vm *v)
 {
 	struct adv_game *g = v->g;
 	int code = adv_vocab_code(g->word1, 0);
@@ -507,6 +511,7 @@ static void vthrow(struct vm *v)
 		if (adv_pct(g, 33)) {
 			g->dseen[i] = g->dloc[i] = 0;
 			msg = ++g->dkill == 1 ? 149 : 47;
+			adv_emit(v, ADV_EV_DWARF_KILLED, g->dkill, 0, 0);
 		}
 	} else if (adv_at(g, DRAGON) && g->prop[DRAGON] == 0) {
 		msg = 152;
@@ -577,7 +582,7 @@ void adv_vfill(struct vm *v)
 	adv_rspeak(v, msg);
 }
 
-static void vread(struct vm *v)
+void adv_vread(struct vm *v)
 {
 	struct adv_game *g = v->g;
 
@@ -666,6 +671,12 @@ void adv_trverb(struct vm *v)
 	struct adv_game *g = v->g;
 
 	switch (g->verb) {
+	case LOG: /* sem resposta padrão: erro fatal 39 */
+		if (adv_fix(v, ADV_FIX_A05))
+			adv_rspeak(v, 13);
+		else
+			adv_actspk(v, g->verb);
+		break;
 	case CALM:
 	case WALK:
 	case QUIT:
@@ -674,7 +685,6 @@ void adv_trverb(struct vm *v)
 	case BRIEF:
 	case SUSPEND:
 	case HOURS:
-	case LOG: /* não tem resposta padrão: erro fatal 39 (A05) */
 		adv_actspk(v, g->verb);
 		break;
 	case TAKE:
@@ -688,7 +698,7 @@ void adv_trverb(struct vm *v)
 		adv_vopen(v);
 		break;
 	case SAY:
-		vsay(v);
+		adv_vsay(v);
 		break;
 	case NOTHING:
 		adv_rspeak(v, 54);
@@ -734,7 +744,7 @@ void adv_trverb(struct vm *v)
 		adv_vfill(v);
 		break;
 	case READ:
-		vread(v);
+		adv_vread(v);
 		break;
 	case BLAST:
 		adv_vblast(v);
@@ -746,6 +756,9 @@ void adv_trverb(struct vm *v)
 		vwake(v);
 		break;
 	default:
-		adv_phrase(v, ADV_PHRASE_NO_VERB, 0, NULL);
+		if (adv_fix(v, ADV_FIX_D02))
+			adv_rspeak(v, 13);
+		else
+			adv_phrase(v, ADV_PHRASE_NO_VERB, 0, NULL);
 	}
 }

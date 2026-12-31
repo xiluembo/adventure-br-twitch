@@ -6,15 +6,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "advent/game.h"
 #include "advent/world.h"
+#include "record.h"
 #ifndef ADVENT_TEXT_FILE
 #include "advent/text_en.h"
 #endif
 
 static const struct adv_text *text;
 static const char *program = "advent";
+static struct recording tape; /* fp é NULL quando não grava */
 
 /* ---- saída --------------------------------------------------------------- */
 
@@ -118,18 +121,32 @@ static void save_path(int saving, char *path, size_t len)
 #endif
 }
 
+/*
+ * Com as regras do original, usa também o formato dele. O novo guarda as regras e o
+ * sorteio.
+ */
+static size_t pack(const struct adv_game *g, unsigned char data[ADV_SAVE_MAX])
+{
+	if (g->fixes == ADV_RULES_LEGACY && g->seed == ADV_LEGACY_SEED) {
+		adv_export_legacy(g, data);
+		return ADV_LEGACY_SAVE_SIZE;
+	}
+	adv_snapshot(g, data);
+	return ADV_SNAPSHOT_SIZE;
+}
+
 static int save(const struct adv_game *g)
 {
-	unsigned char data[ADV_SAVE_SIZE];
+	unsigned char data[ADV_SAVE_MAX];
+	size_t size = pack(g, data);
 	char path[4096];
 	FILE *fp;
 	int ok;
 
 	save_path(1, path, sizeof(path));
-	adv_export(g, data);
 	errno = 0;
 	fp = fopen(path, "wb");
-	ok = fp && fwrite(data, 1, sizeof(data), fp) == sizeof(data);
+	ok = fp && fwrite(data, 1, size, fp) == size;
 	if (fp && fclose(fp) != 0)
 		ok = 0;
 	if (!ok) {
@@ -142,8 +159,9 @@ static int save(const struct adv_game *g)
 
 static int load(struct adv_game *g)
 {
-	unsigned char data[ADV_SAVE_SIZE + 1]; /* +1: percebe arquivo maior */
+	unsigned char data[ADV_SAVE_MAX + 1]; /* +1: percebe arquivo maior */
 	char path[4096];
+	enum adv_restore_result result;
 	size_t n;
 	FILE *fp;
 
@@ -151,14 +169,19 @@ static int load(struct adv_game *g)
 	fp = fopen(path, "rb");
 	if (!fp) {
 		complain(ADV_PHRASE_NO_SAVE, path, errno);
+		record_load(&tape, NULL, 0);
 		return 0;
 	}
 	n = fread(data, 1, sizeof(data), fp);
 	fclose(fp);
-	if (!adv_import(g, data, n)) {
-		complain(ADV_PHRASE_BAD_SAVE, path, 0);
+	result = adv_import(g, data, n);
+	if (result != ADV_RESTORE_OK) {
+		complain(result == ADV_RESTORE_NEWER ? ADV_PHRASE_NEWER_SAVE
+						     : ADV_PHRASE_BAD_SAVE, path, 0);
+		record_load(&tape, NULL, 0);
 		return 0;
 	}
+	record_load(&tape, data, n);
 	tell(ADV_PHRASE_LOADED, path);
 	return 1;
 }
@@ -200,16 +223,90 @@ static void trace(const struct adv_game *g, const char *line)
 {
 	struct adv_command c;
 
-	adv_parse(line, &c);
+	adv_parse(line, g->fixes, &c);
 	if (g->pending == ADV_WAIT_COMMAND && c.kind == ADV_PARSE_COMMAND)
 		printf("loc = %d, verb = %d, object = %d, motion = %d\n",
 		       (int)g->loc, c.verb, c.object, c.motion);
+}
+
+/* ---- reprodução ---------------------------------------------------------- */
+
+/* Mostra uma partida gravada, conferindo o estado a cada entrada */
+static int replay(const char *path)
+{
+	static struct adv_game g;
+	static struct record_input in;
+	struct recording r;
+	enum record_entry e;
+	int ok, count = 0;
+
+	ok = record_open(&r, path);
+	if (ok) {
+		adv_init(&g);
+		adv_setup(&g, r.fixes, r.seed);
+		adv_start(&g, out(), r.restore);
+		ok = record_check(&r, &g);
+	}
+	while (ok && (e = record_next(&r, &in)) != RECORD_END) {
+		if (e == RECORD_ERROR) {
+			ok = 0;
+			break;
+		}
+		if (e == RECORD_LINE) {
+			printf("> %s\n", in.line);
+			adv_submit(&g, out(), in.line);
+		} else {
+			adv_load_done(&g, out(), in.size && adv_import(&g, in.data,
+						in.size) == ADV_RESTORE_OK);
+		}
+		ok = record_check(&r, &g);
+		++count;
+	}
+	fflush(stdout);
+	if (ok)
+		fprintf(stderr, "%s: %d entradas, tudo igual\n", path, count);
+	else
+		fprintf(stderr, "%s:%s\n", path, r.error);
+	record_close(&r);
+	return !ok;
+}
+
+/* Valor de "--nome valor" ou "--nome=valor"; NULL se a opção for outra */
+static const char *long_option(const char *name, int *argc, char ***argv)
+{
+	const char *arg = **argv;
+	size_t n = strlen(name);
+
+	if (strncmp(arg, name, n) != 0)
+		return NULL;
+	if (arg[n] == '=')
+		return arg + n + 1;
+	if (arg[n])
+		return NULL;
+	if (*argc < 2) {
+		fprintf(stderr, "%s: %s: falta o valor\n", program, name);
+		exit(2);
+	}
+	--*argc;
+	return *++*argv;
+}
+
+/* Muda a cada partida. Só precisa variar: quem joga não a escolhe. */
+static uint32_t any_seed(void)
+{
+	int here;
+
+	return (uint32_t)time(NULL) * 2654435761u ^ (uint32_t)clock() ^
+	       (uint32_t)((size_t)&here >> 4);
 }
 
 int main(int argc, char *argv[])
 {
 	static struct adv_game g;
 	int restore = 0, debug = 0;
+	uint32_t fixes = ADV_RULES_FIXED, seed = 0;
+	int seeded = 0;
+	const char *value, *record = NULL;
 
 	if (argc > 0 && argv[0]) {
 		const char *s;
@@ -224,6 +321,31 @@ int main(int argc, char *argv[])
 	while (--argc > 0 && **++argv == '-') {
 		char flag[2] = { 0, 0 };
 
+		if ((value = long_option("--rules", &argc, &argv)) != NULL) {
+			if (!adv_rules_parse(value, &fixes)) {
+				fprintf(stderr, "%s: --rules corrigido|legado[,+ID|,-ID]...\n",
+					program);
+				return 2;
+			}
+			continue;
+		}
+		if ((value = long_option("--seed", &argc, &argv)) != NULL) {
+			char *end;
+
+			seed = (uint32_t)strtoul(value, &end, 10);
+			seeded = 1;
+			if (*end || end == value) {
+				fprintf(stderr, "%s: --seed <0-4294967295>\n", program);
+				return 2;
+			}
+			continue;
+		}
+		if ((value = long_option("--record", &argc, &argv)) != NULL) {
+			record = value;
+			continue;
+		}
+		if ((value = long_option("--replay", &argc, &argv)) != NULL)
+			return replay(value);
 		flag[0] = argv[0][1];
 		if (flag[0] == 'r' || flag[0] == 'R')
 			restore = 1;
@@ -233,8 +355,16 @@ int main(int argc, char *argv[])
 			tell(ADV_PHRASE_BAD_FLAG, flag);
 	}
 
+	if (!seeded) /* o original usa sempre a mesma (B11) */
+		seed = fixes == ADV_RULES_LEGACY ? ADV_LEGACY_SEED : any_seed();
 	adv_init(&g);
+	adv_setup(&g, fixes, seed);
+	if (record && !record_create(&tape, record, &g, restore)) {
+		fprintf(stderr, "%s: %s: %s\n", program, record, strerror(errno));
+		return 2;
+	}
 	adv_start(&g, out(), restore);
+	record_state(&tape, &g);
 	while (g.pending != ADV_OVER) {
 		char line[80]; /* o resto de uma linha maior é outro comando (P11) */
 
@@ -242,6 +372,7 @@ int main(int argc, char *argv[])
 			int loaded = load(&g);
 
 			adv_load_done(&g, out(), loaded);
+			record_state(&tape, &g);
 			continue;
 		}
 		if (g.pending == ADV_WAIT_MORE)
@@ -253,7 +384,11 @@ int main(int argc, char *argv[])
 			return 0;
 		if (debug > 1)
 			trace(&g, line);
+		line[strcspn(line, "\r\n")] = '\0';
+		record_line(&tape, line);
 		adv_submit(&g, out(), line);
+		record_state(&tape, &g);
 	}
+	record_close(&tape);
 	return g.end == ADV_END_SAVED ? save(&g) : -1;
 }

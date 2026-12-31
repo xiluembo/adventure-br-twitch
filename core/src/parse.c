@@ -50,6 +50,45 @@ int adv_vocab_code(const char *word, int min)
 	return -1;
 }
 
+/* A correção que vale para uma palavra de dois códigos, ou -1 */
+static int fix_for(const char *word, uint32_t fixes)
+{
+	int i = binary(word, adv_vocab_size), id;
+
+	if (i < 0)
+		return -1;
+	if (adv_vocab[i].code == 2000 + FOO || adv_vocab[i].code / 1000 == WORD_NOTICE)
+		id = ADV_FIX_B01;
+	else if (adv_vocab[i].code == 1000 + PLANT || adv_vocab[i].code == 1000 + PLANT2)
+		id = ADV_FIX_B03;
+	else
+		return -1;
+	return fixes >> id & 1 ? id : -1;
+}
+
+int adv_vocab_fixed(const char *word, int min, uint32_t fixes)
+{
+	int i, best = -1;
+
+	if (fix_for(word, fixes) < 0)
+		return adv_vocab_code(word, min);
+	for (i = 0; i < adv_vocab_size; ++i)
+		if (strcmp(word, adv_vocab[i].text) == 0 && adv_vocab[i].code >= min &&
+		    (best < 0 || adv_vocab[i].code < best))
+			best = adv_vocab[i].code;
+	return best >= 0 && min ? best % 1000 : best;
+}
+
+/* Código para a frase; anota em cmd se a correção fez diferença */
+static int lookup(const char *word, uint32_t fixes, struct adv_command *cmd)
+{
+	int code = adv_vocab_fixed(word, 0, fixes);
+
+	if (code != adv_vocab_code(word, 0))
+		cmd->fixed = 1 + fix_for(word, fixes);
+	return code;
+}
+
 static int blank(char c)
 {
 	return c == ' ' || (c >= '\t' && c <= '\r');
@@ -71,7 +110,7 @@ static const char *next_word(const char *s, char word[ADV_WORDSIZE])
 	return s;
 }
 
-void adv_parse(const char *line, struct adv_command *cmd)
+void adv_parse(const char *line, uint32_t fixes, struct adv_command *cmd)
 {
 	int type1, val1, type2 = -1, val2 = -1, code;
 
@@ -85,7 +124,7 @@ void adv_parse(const char *line, struct adv_command *cmd)
 	}
 
 	cmd->kind = ADV_PARSE_UNKNOWN;
-	code = adv_vocab_code(cmd->word1, 0);
+	code = lookup(cmd->word1, fixes, cmd);
 	if (code < 0)
 		return;
 	type1 = code / 1000;
@@ -99,7 +138,7 @@ void adv_parse(const char *line, struct adv_command *cmd)
 	}
 
 	if (cmd->word2[0]) {
-		code = adv_vocab_code(cmd->word2, 0);
+		code = lookup(cmd->word2, fixes, cmd);
 		if (code < 0)
 			return;
 		type2 = code / 1000;

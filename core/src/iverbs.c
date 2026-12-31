@@ -96,8 +96,10 @@ static void ivkill(struct vm *v)
 static void ivfoo(struct vm *v)
 {
 	struct adv_game *g = v->g;
-	int k = adv_vocab_code(g->word1, 3000);
+	int k = adv_vocab_fixed(g->word1, 3000, g->fixes);
 
+	if (k != adv_vocab_code(g->word1, 3000))
+		adv_fix(v, ADV_FIX_B01);
 	if (g->foobar != 1 - k) {
 		adv_rspeak(v, g->foobar != 0 ? 151 : 42);
 		return;
@@ -116,6 +118,61 @@ static void ivfoo(struct vm *v)
 	k = adv_here(g, EGGS) ? 1 : g->loc == 92 ? 0 : 2;
 	adv_move(g, EGGS, 92);
 	adv_pspeak(v, EGGS, k);
+}
+
+/* "read" sozinho: o que houver para ler, se for uma coisa só */
+static void ivread(struct vm *v)
+{
+	static const int readable[] = { MAGAZINE, TABLET, MESSAGE, OYSTER };
+	struct adv_game *g = v->g;
+	int i, only = 0, count = 0;
+
+	for (i = 0; i < 4; ++i) {
+		int obj = readable[i];
+
+		if (!adv_here(g, obj) || (obj == OYSTER && !g->closed))
+			continue;
+		only = obj;
+		++count;
+	}
+	if (count != 1 || adv_dark(g)) {
+		adv_needobj(v);
+		return;
+	}
+	g->object = only;
+	adv_vread(v);
+}
+
+/* Verbos que o original aceita e não implementa (D02). Devolve 0 se não for um. */
+static int unfinished(struct vm *v)
+{
+	switch (v->g->verb) {
+	case READ:
+		if (adv_fix(v, ADV_FIX_D02)) {
+			ivread(v);
+			return 1;
+		}
+		break;
+	case BRIEF: /* o jogo já faz o que a mensagem promete */
+		if (adv_fix(v, ADV_FIX_D02)) {
+			adv_rspeak(v, 156);
+			return 1;
+		}
+		break;
+	case HOURS:
+		if (adv_fix(v, ADV_FIX_D02)) {
+			adv_phrase(v, ADV_PHRASE_HOURS, 0, NULL);
+			return 1;
+		}
+		break;
+	case LOG:
+		if (adv_fix(v, ADV_FIX_D02)) {
+			adv_rspeak(v, 13);
+			return 1;
+		}
+		break;
+	}
+	return 0;
 }
 
 void adv_itverb(struct vm *v)
@@ -201,6 +258,7 @@ void adv_itverb(struct vm *v)
 		g->resume = ADV_NEXT_TURN;
 		adv_wait_for(v, ADV_WAIT_LOAD);
 	default:
-		adv_phrase(v, ADV_PHRASE_NO_IVERB, 0, NULL);
+		if (!unfinished(v))
+			adv_phrase(v, ADV_PHRASE_NO_IVERB, 0, NULL);
 	}
 }

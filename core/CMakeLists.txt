@@ -2,8 +2,8 @@
 # Veja docs/ARQUITETURA.md.
 
 add_library(advent_core STATIC
-  src/dwarves.c src/end.c src/game.c src/iverbs.c src/map.c src/parse.c
-  src/rng.c src/save.c src/say.c src/text.c src/travel.c src/verbs.c
+  src/dwarves.c src/end.c src/event.c src/game.c src/iverbs.c src/map.c src/parse.c
+  src/rng.c src/rules.c src/save.c src/say.c src/text.c src/travel.c src/verbs.c
   src/vocab_en.c src/world.c)
 target_include_directories(advent_core PUBLIC include)
 if(MSVC)

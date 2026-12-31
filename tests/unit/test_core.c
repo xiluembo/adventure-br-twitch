@@ -48,9 +48,8 @@ static void say(void *ctx, const struct adv_speech *s)
 
 static struct adv_out listen(struct play *p)
 {
-	struct adv_out out;
+	struct adv_out out = { say, NULL, NULL };
 
-	out.say = say;
 	out.ctx = p;
 	return out;
 }
@@ -164,12 +163,12 @@ static void misuse(void)
 	CHECK(same(&p, &before));
 
 	/* bytes acima de 127 e linha longa */
-	adv_parse("\xc3\xa1gua \xff\xfe", &c);
+	adv_parse("\xc3\xa1gua \xff\xfe", 0, &c);
 	CHECK(c.kind == ADV_PARSE_UNKNOWN && strcmp(c.word1, "\xc3\xa1gua") == 0);
-	adv_parse("abcdefghijklmnopqrstuvwxyz", &c);
+	adv_parse("abcdefghijklmnopqrstuvwxyz", 0, &c);
 	CHECK(strcmp(c.word1, "abcdefghijklmnopqrs") == 0);
 	CHECK(strcmp(c.word2, "tuvwxyz") == 0);
-	adv_parse("\t get\t\vLAMP\r\n", &c);
+	adv_parse("\t get\t\vLAMP\r\n", 0, &c);
 	CHECK(c.kind == ADV_PARSE_COMMAND && c.verb == TAKE && c.object == LAMP);
 }
 
@@ -212,19 +211,19 @@ static void corrupt(void)
 		0x7fffffffu, 0x80000000u, 1000000000u
 	};
 	static struct play p, before;
-	static unsigned char good[ADV_SAVE_SIZE + 1], bad[ADV_SAVE_SIZE + 1];
+	static unsigned char good[ADV_LEGACY_SAVE_SIZE + 1], bad[ADV_LEGACY_SAVE_SIZE + 1];
 	int i, n, taken = 0, refused = 0;
 
 	begin(&p, 3);
 	for (n = 0; n < 40 && p.g.pending != ADV_OVER; ++n)
 		step(&p);
-	adv_export(&p.g, good);
-	CHECK(adv_import(&p.g, good, ADV_SAVE_SIZE));
+	adv_export_legacy(&p.g, good);
+	CHECK(adv_import(&p.g, good, ADV_LEGACY_SAVE_SIZE) == ADV_RESTORE_OK);
 
 	before = p;
-	CHECK(!adv_import(&p.g, good, 0));
-	CHECK(!adv_import(&p.g, good, ADV_SAVE_SIZE - 1));
-	CHECK(!adv_import(&p.g, good, ADV_SAVE_SIZE + 1));
+	CHECK(adv_import(&p.g, good, 0) == ADV_RESTORE_UNKNOWN);
+	CHECK(adv_import(&p.g, good, ADV_LEGACY_SAVE_SIZE - 1) != ADV_RESTORE_OK);
+	CHECK(adv_import(&p.g, good, ADV_LEGACY_SAVE_SIZE + 1) != ADV_RESTORE_OK);
 	CHECK(same(&p, &before));
 
 	for (i = 0; i < 20000; ++i) {
@@ -234,12 +233,12 @@ static void corrupt(void)
 
 		memcpy(bad, good, sizeof(bad));
 		while (changes--)
-			put32(bad + 4 * (adv_rng_next(&p.choice) % (ADV_SAVE_SIZE / 4)),
+			put32(bad + 4 * (adv_rng_next(&p.choice) % (ADV_LEGACY_SAVE_SIZE / 4)),
 			      odd[adv_rng_next(&p.choice) % 14]);
 		adv_init(&q.g);
 		adv_start(&q.g, &out, 1);
 		before = q;
-		if (!adv_import(&q.g, bad, ADV_SAVE_SIZE)) {
+		if (adv_import(&q.g, bad, ADV_LEGACY_SAVE_SIZE) != ADV_RESTORE_OK) {
 			++refused;
 			CHECK(same(&q, &before));
 			continue;

@@ -2339,6 +2339,12 @@ Bonus:              {numero}
 [ui.pontos_total]
 Score:              {numero}
 
+[ui.responda_sim_ou_nao]
+Please answer yes or no.
+
+[ui.horario]
+Colossal Cave is open all day, every day.
+
 [ui.erro_fatal]
 Fatal error number {numero}
 
@@ -2370,3 +2376,6 @@ Sorry, cannot find any saved game to load from {palavra}
 
 [ui.erro_arquivo_invalido]
 Failed reading saved gave file, {palavra}, data format error
+
+[ui.erro_arquivo_mais_novo]
+This game was saved by a newer version of the program: {palavra}
