@@ -1,7 +1,6 @@
-name: Bob the Builder
+name: Build e testes
 
-# Run on all branches, including all pull requests, except the 'dev'
-# branch since that's where we run Coverity Scan (limited tokens/day)
+# Todos os branches, exceto 'dev', usado pelo Coverity Scan (cota diária).
 on:
   push:
     branches:
@@ -11,79 +10,71 @@ on:
     branches:
       - '**'
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    # Verify we can build on latest Ubuntu with both gcc and clang
-    name: ${{ matrix.compiler }}
+  linux:
+    name: Linux ${{ matrix.compiler }} (${{ matrix.preset }})
     runs-on: ubuntu-latest
     strategy:
-      matrix:
-        compiler: [gcc, clang]
       fail-fast: false
+      matrix:
+        include:
+          - { compiler: gcc, preset: dev }
+          - { compiler: clang, preset: dev }
+          - { compiler: gcc, preset: sanitize }
     env:
-      MAKEFLAGS: -j3
       CC: ${{ matrix.compiler }}
     steps:
-      - name: Install dependencies
+      - uses: actions/checkout@v4
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - run: ctest --preset ${{ matrix.preset }}
+      - name: Instala e lista
         run: |
-          sudo apt-get -y update
-          sudo apt-get -y install tree
-      - uses: actions/checkout@v3
-      - name: Configure
-        run: |
-          ./autogen.sh
-          ./configure --prefix=
-      - name: Build
-        run: |
-          make V=1
-      - name: Install to ~/tmp and Inspect
-        run: |
-          DESTDIR=~/tmp make install-strip
-          tree ~/tmp
-          ldd ~/tmp/bin/advent
-          size ~/tmp/bin/advent
-  msys2:
+          cmake --preset release
+          cmake --build --preset release --parallel
+          DESTDIR=$PWD/build/inst cmake --install build/release --strip
+          find build/inst -type f
+
+  windows-msvc:
+    name: Windows MSVC
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset dev
+      - run: cmake --build --preset dev --parallel
+      - run: ctest --preset dev
+
+  windows-mingw:
+    name: Windows MinGW
     runs-on: windows-latest
     defaults:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
           update: true
-          install: git gcc make autoconf automake ncurses tree
-      - name: Configure
-        run: |
-          ./autogen.sh
-          ./configure --prefix=
-      - name: Build
-        run: |
-          make
-      - name: Install
-        run: |
-          DESTDIR=~/tmp make install-strip
-          tree ~/tmp
-          ldd  ~/tmp/mingw64/bin/advent.exe
-          size ~/tmp/mingw64/bin/advent.exe
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+      - run: cmake --preset dev -G Ninja
+      - run: cmake --build --preset dev
+      - run: ctest --preset dev
+
   debian:
-    # Verify that Debian packages can be built
-    name: Debian Package
+    name: Pacote Debian
     runs-on: ubuntu-latest
     container: debian:stable
     steps:
-      - uses: actions/checkout@v3
-      - name: Installing dependencies
-        run: |
+      - uses: actions/checkout@v4
+      - run: |
           apt-get update
-          apt-get install -y build-essential libncurses-dev autoconf automake \
-          		     dpkg-dev debhelper devscripts
-      - name: Building Debian package
-        run: |
-          ./autogen.sh
-          ./configure
-          make distcheck
-          make package
-          echo "== advent.changes ================================================"
-          cat ../advent*.changes
+          apt-get install -y build-essential cmake dpkg-dev debhelper
+      - run: dpkg-buildpackage -us -uc -b
+      - run: dpkg -c ../advent_*.deb

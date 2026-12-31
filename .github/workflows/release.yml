@@ -12,15 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - name: Creating Makefiles ...
+      - name: Build and test ...
         run: |
-          ./autogen.sh
-          ./configure --prefix=
+          cmake --preset dev
+          cmake --build --preset dev
+          ctest --preset dev
       - name: Build release ...
         run: |
-          make release
+          cmake --build --preset dev --target package_source
           mkdir -p artifacts/
-          mv ../*.tar.* artifacts/
+          mv build/dev/advent-*.tar.gz artifacts/
+          cd artifacts
+          for f in *.tar.gz; do
+            md5sum "$f" > "$f.md5"
+            sha256sum "$f" > "$f.sha256"
+          done
       - name: Extract ChangeLog entry ...
         run: |
           awk '/-----*/{if (x == 1) exit; x=1;next}x' ChangeLog.md \

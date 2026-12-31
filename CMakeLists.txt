@@ -1,0 +1,53 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(advent
+  VERSION 4.2
+  DESCRIPTION "Colossal Cave Adventure"
+  HOMEPAGE_URL "https://github.com/xiluembo/adventure-br-twitch"
+  LANGUAGES C)
+
+include(GNUInstallDirs)
+include(CTest)
+include(CheckIncludeFile)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Tipo de build" FORCE)
+endif()
+
+# Equivalentes de --disable-builtin, --with-savedir e --program-suffix.
+option(ADVENT_BUILTIN "Embute os textos do jogo no executável" ON)
+set(ADVENT_SAVEDIR "" CACHE STRING
+  "Diretório global de partidas salvas; vazio usa $HOME/.adventure")
+set(ADVENT_PROGRAM_SUFFIX "" CACHE STRING
+  "Sufixo do executável e do manual instalados (o pacote Debian usa 4)")
+option(ADVENT_SANITIZE "Compila com AddressSanitizer e UBSan" OFF)
+
+if(ADVENT_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+add_subdirectory(legacy)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
+
+# Documentação e atalho
+set(SUFFIX "${ADVENT_PROGRAM_SUFFIX}")
+configure_file(cmake/advent.desktop.in advent.desktop @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/advent.desktop"
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+install(FILES README.md LICENSE doc/advent.txt doc/cheat.txt doc/map.jpg doc/READ.ME
+  DESTINATION "${CMAKE_INSTALL_DOCDIR}")
+install(FILES doc/advent.6
+  DESTINATION "${CMAKE_INSTALL_MANDIR}/man6"
+  RENAME "advent${ADVENT_PROGRAM_SUFFIX}.6")
+
+# Pacote de fontes (cmake --build . --target package_source)
+set(CPACK_PACKAGE_VENDOR "Adventure BR")
+set(CPACK_SOURCE_GENERATOR "TGZ")
+set(CPACK_SOURCE_PACKAGE_FILE_NAME "advent-${PROJECT_VERSION}")
+set(CPACK_SOURCE_IGNORE_FILES "/\\\\.git/" "/build[^/]*/")
+include(CPack)
