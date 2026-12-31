@@ -27,6 +27,10 @@ option(ADVENT_BUILD_TWITCH "Compila o jogo pelo chat da Twitch (C++20 e OpenSSL)
 option(ADVENT_BUILD_HUD "Compila o HUD e o painel (C++20)" OFF)
 option(ADVENT_SANITIZE "Compila com AddressSanitizer e UBSan" OFF)
 
+# A biblioteca de C++ confere o próprio uso: um optional vazio, um índice fora do vetor.
+# O gcc 15 já faz isso sem otimização; os anteriores, só se pedirem.
+add_compile_definitions("$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Debug>>:_GLIBCXX_ASSERTIONS>")
+
 if(ADVENT_SANITIZE)
   add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
   add_link_options(-fsanitize=address,undefined)

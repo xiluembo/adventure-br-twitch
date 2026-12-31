@@ -373,7 +373,7 @@ void Observer::play(const Step &step, std::vector<Fact> &facts)
 	now_.eggs = step.game.place[EGGS];
 
 	// Passagens. Sem saber onde se está, a trilha recomeça.
-	if (described && !started) {
+	if (described && now_.look && !started) { // morrer na mesma ação apaga o lugar
 		const int look = *now_.look;
 
 		if (motion && motion != LOOK && before.look && *before.look && look && !died)
