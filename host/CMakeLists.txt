@@ -1,8 +1,9 @@
 # A sessão: o chat jogando, com votação e registro em disco. Sem rede.
 
 add_library(advent_host STATIC
-  src/ballot.cpp src/expedition.cpp src/file.cpp src/intent.cpp src/orders.cpp
-  src/session.cpp src/settings.cpp src/voting.cpp)
+  src/aids.cpp src/ballot.cpp src/chart.cpp src/charting.cpp src/expedition.cpp src/file.cpp
+  src/intent.cpp src/map.cpp src/names.cpp src/orders.cpp src/scene.cpp src/session.cpp
+  src/settings.cpp src/voting.cpp)
 target_include_directories(advent_host PUBLIC include)
 target_link_libraries(advent_host
   PUBLIC advent_core nlohmann_json::nlohmann_json

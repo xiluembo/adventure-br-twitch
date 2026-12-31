@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Desenha as imagens provisórias de web/imagens, uma por linha de hud/src/names.cpp.
+"""Desenha as imagens provisórias de web/imagens, uma por linha de host/src/names.cpp, e as
+camadas que ficam por cima delas.
 
     python3 tools/placeholders.py            cria as que faltam
     python3 tools/placeholders.py --refazer  refaz todas, por cima do que houver
@@ -619,8 +620,27 @@ def thing(name):
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">\n' + THINGS[name] + "\n</svg>\n")
 
 
+def layer(name):
+    """Uma camada transparente, do tamanho da cena"""
+    r = random.Random(zlib.crc32(name.encode()))
+    if name == "penumbra":  # a lâmpada fraca só alcança o meio
+        defs = ('<radialGradient id="p" cx=".36" cy=".5" r=".75"><stop offset=".15" stop-opacity="0"/>'
+                '<stop offset=".6" stop-opacity=".72"/><stop offset="1" stop-opacity=".94"/></radialGradient>')
+        body = rect(0, 0, W, H, "url(#p)")
+    elif name == "luz-da-lampada":
+        defs = ('<radialGradient id="l" cx=".34" cy=".62" r=".6"><stop stop-color="#ffcf7a" stop-opacity=".5"/>'
+                '<stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>')
+        body = rect(0, 0, W, H, "url(#l)")
+    else:  # poeira: o teto começa a ceder
+        defs = ""
+        body = "".join(ellipse(r.uniform(0, W), r.uniform(0, H), k := r.uniform(2, 9), k,
+                               "#e8d9b8", f' opacity="{r.uniform(.25, .7):.2f}"') for _ in range(140))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+            f'preserveAspectRatio="xMidYMid slice">\n<defs>{defs}</defs>\n{body}\n</svg>\n')
+
+
 def main():
-    source = (ROOT / "hud" / "src" / "names.cpp").read_text(encoding="utf-8")
+    source = (ROOT / "host" / "src" / "names.cpp").read_text(encoding="utf-8")
     tables = re.split(r"const Row (\w+)\[\]", source)[1:]
     made = kept = 0
     for table, body in zip(tables[::2], tables[1::2]):
@@ -634,6 +654,14 @@ def main():
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(draw(name) if kind == "locais" else thing(name), encoding="utf-8", newline="\n")
             made += 1
+    for name in ("luz-da-lampada", "penumbra", "poeira"):
+        file = OUT / "camadas" / f"{name}.svg"
+        if file.exists() and "--refazer" not in sys.argv:
+            kept += 1
+            continue
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(layer(name), encoding="utf-8", newline="\n")
+        made += 1
     print(f"{made} criadas, {kept} mantidas")
 
 

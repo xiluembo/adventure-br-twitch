@@ -14,7 +14,6 @@
 
 #include "advent/host/file.hpp"
 #include "advent/hud/look.hpp"
-#include "names.hpp"
 
 namespace advent::hud {
 
@@ -55,7 +54,9 @@ const char *type_of(const std::string &extension)
 		{ ".html", "text/html; charset=utf-8" }, { ".css", "text/css; charset=utf-8" },
 		{ ".js", "text/javascript; charset=utf-8" }, { ".png", "image/png" },
 		{ ".webp", "image/webp" }, { ".jpg", "image/jpeg" }, { ".jpeg", "image/jpeg" },
-		{ ".gif", "image/gif" }, { ".svg", "image/svg+xml" },
+		{ ".gif", "image/gif" }, { ".svg", "image/svg+xml" }, { ".ogg", "audio/ogg" },
+		{ ".mp3", "audio/mpeg" }, { ".m4a", "audio/mp4" }, { ".flac", "audio/flac" },
+		{ ".wav", "audio/wav" },
 	};
 
 	for (const auto &[from, to] : types)
@@ -90,16 +91,13 @@ void send_file(const httplib::Request &q, httplib::Response &r, const fs::path &
 		      type_of(path.extension().string()));
 }
 
-std::optional<fs::path> find_picture(const fs::path &folder, const std::string &id)
+Options with_web(Options options)
 {
-	std::error_code error;
-
-	if (folder.empty())
-		return std::nullopt;
-	for (const char *extension : { ".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg" })
-		if (fs::is_regular_file(folder / (id + extension), error))
-			return folder / (id + extension);
-	return std::nullopt;
+	if (options.web.empty())
+		options.web = find_web();
+	if (!fs::is_regular_file(options.web / "hud.html"))
+		throw std::runtime_error("não achei as páginas do HUD em " + to_utf8(options.web));
+	return options;
 }
 
 } // namespace
@@ -108,15 +106,12 @@ struct Server::Http {
 	httplib::Server server;
 };
 
-Server::Server(Options options) : options_(std::move(options)), http_(std::make_unique<Http>())
+Server::Server(Options options)
+	: options_(with_web(std::move(options))), http_(std::make_unique<Http>()),
+	  media_({ options_.web, options_.pictures, options_.sounds, options_.themes })
 {
 	auto &s = http_->server;
 	fs::path file = options_.directory / key_file;
-
-	if (options_.web.empty())
-		options_.web = find_web();
-	if (!fs::is_regular_file(options_.web / "hud.html"))
-		throw std::runtime_error("não achei as páginas do HUD em " + to_utf8(options_.web));
 
 	fs::create_directories(options_.directory);
 	if (fs::exists(file))
@@ -150,10 +145,11 @@ Server::Server(Options options) : options_(std::move(options)), http_(std::make_
 		throw std::runtime_error("a porta " + std::to_string(options_.port) +
 					 " já está em uso; feche o outro programa ou use --porta");
 	load_look();
-	publish_pictures();
+	publish_media();
 	routes();
 	thread_ = std::thread([this] { http_->server.listen_after_bind(); });
 	s.wait_until_ready();
+	watcher_ = std::thread([this] { watch_files(); });
 }
 
 Server::~Server()
@@ -164,6 +160,7 @@ Server::~Server()
 		closing_ = true;
 	}
 	changed_.notify_all();
+	watcher_.join();
 	http_->server.stop();
 	thread_.join();
 }
@@ -191,7 +188,13 @@ void Server::load_look()
 
 	if (fs::exists(path)) {
 		try {
-			look = check_look(json::parse(read_file(path)));
+			json saved = json::parse(read_file(path));
+
+			// O arquivo do tema pode ter sido apagado; o resto da aparência ainda vale
+			if (saved.is_object() && saved.contains("tema") && saved["tema"].is_string() &&
+			    !has_theme(saved["tema"]))
+				saved.erase("tema");
+			look = check_look(saved, [this](const auto &id) { return has_theme(id); });
 		} catch (const std::exception &e) {
 			throw std::runtime_error(to_utf8(path) + ": " + e.what());
 		}
@@ -201,13 +204,74 @@ void Server::load_look()
 
 void Server::save_look(const json &wanted)
 {
-	json look = check_look(wanted);
+	json look = check_look(wanted, [this](const auto &id) { return has_theme(id); });
 
 	replace_file(options_.directory / look_file, look.dump(2) + "\n");
 	publish("aparencia", look);
 }
 
-void Server::publish_pictures() { publish("imagens", { { "versao", pictures_version_ } }); }
+bool Server::has_theme(const std::string &id)
+{
+	std::lock_guard lock(media_mutex_);
+
+	return media_.theme(id).has_value();
+}
+
+// Com media_mutex_, ou antes de haver outra linha de execução
+void Server::publish_media()
+{
+	publish("midia", { { "versao", media_version_ } });
+	publish("arquivos", { { "temas", media_.themes() }, { "problema", media_.problem() } }, true);
+	if (!shown_.is_null())
+		publish_scene();
+}
+
+void Server::publish_scene()
+{
+	publish("cena", media_.scene(shown_));
+
+	json now = media_.background(shown_);
+
+	now["n"] = effects_;
+	now["efeitos"] = heard_;
+	publish("som", now);
+}
+
+void Server::show(const json &state, const std::vector<std::string> &sounds)
+{
+	std::lock_guard lock(media_mutex_);
+	json before = shown_.is_null() ? json() : media_.background(shown_);
+
+	shown_ = state;
+	if (!sounds.empty()) {
+		++effects_;
+		heard_ = media_.effects(sounds);
+	} else if (heard_.is_null() || media_.background(shown_) != before) {
+		heard_ = json::array(); // os de antes já tocaram
+	}
+	publish_scene();
+}
+
+// Trocar um arquivo basta para ele aparecer: não precisa reiniciar nem recarregar
+void Server::watch_files()
+{
+	for (;;) {
+		{
+			std::unique_lock lock(mutex_);
+
+			if (changed_.wait_for(lock, 1s, [this] { return closing_; }))
+				return;
+		}
+
+		std::lock_guard lock(media_mutex_);
+
+		if (!media_.refresh())
+			continue;
+		++media_version_;
+		heard_ = json::array();
+		publish_media();
+	}
+}
 
 void Server::routes()
 {
@@ -243,7 +307,7 @@ void Server::routes()
 	});
 
 	s.Get("/", [](const httplib::Request &, httplib::Response &r) { r.set_redirect("/hud"); });
-	for (const char *page : { "hud", "painel", "mapa" })
+	for (const char *page : { "hud", "painel", "mapa", "texto" })
 		s.Get(std::string("/") + page, [=, this](const auto &q, auto &r) {
 			send_file(q, r, options_.web / (std::string(page) + ".html"));
 		});
@@ -255,20 +319,26 @@ void Server::routes()
 		send_file(q, r, options_.web / q.matches[1].str() /
 					(q.matches[2].str() + "." + q.matches[3].str()));
 	});
-	s.Get(R"(/imagens/(locais|objetos)/([a-z0-9-]+))", [this](const auto &q, auto &r) {
-		const std::string kind = q.matches[1], id = q.matches[2];
-		std::optional<fs::path> path;
-
-		if (known_picture(kind, id)) {
-			if (!options_.pictures.empty())
-				path = find_picture(options_.pictures / kind, id);
-			if (!path)
-				path = find_picture(options_.web / "imagens" / kind, id);
-		}
+	auto send = [](const auto &q, auto &r, const std::optional<fs::path> &path) {
 		if (path)
 			send_file(q, r, *path);
 		else
 			r.status = 404;
+	};
+	auto find = [this](auto f) {
+		std::lock_guard lock(media_mutex_);
+
+		return f(media_);
+	};
+
+	s.Get(R"(/imagens/([a-z]+)/([a-z0-9-]+))", [=](const auto &q, auto &r) {
+		send(q, r, find([&](const Media &m) { return m.picture(q.matches[1], q.matches[2]); }));
+	});
+	s.Get(R"(/sons/([a-z0-9-]+))", [=](const auto &q, auto &r) {
+		send(q, r, find([&](const Media &m) { return m.sound(q.matches[1]); }));
+	});
+	s.Get(R"(/temas/([a-z0-9-]+)\.css)", [=](const auto &q, auto &r) {
+		send(q, r, find([&](const Media &m) { return m.theme(q.matches[1]); }));
 	});
 
 	auto stream = [this](httplib::Response &r, bool secret) {
@@ -367,15 +437,6 @@ void Server::routes()
 		} catch (const std::exception &e) {
 			refuse(r, e.what());
 		}
-	});
-	s.Post("/painel/imagens", [this](const auto &, auto &r) {
-		{
-			std::lock_guard lock(mutex_);
-
-			++pictures_version_;
-		}
-		publish_pictures();
-		r.status = 204;
 	});
 }
 

@@ -111,8 +111,9 @@ Adventure BR
 This fork is being turned into a Brazilian Portuguese version of the game that a
 Twitch chat can play. The game is translated, and tested command by command against
 the frozen original in `legacy/`. Voting, moderation and recovery work with a chat
-simulator or on Twitch. Web pages show the game on OBS, with a map, and give the
-streamer a control panel.
+simulator or on Twitch. Web pages show the game on OBS, with sounds and a map the
+chat can write on, and give the streamer a control panel. A text only page and
+`--linear` are for screen readers.
 
 By default, the defects found in the original are corrected, and luck changes from
 game to game. For the game exactly as it was:

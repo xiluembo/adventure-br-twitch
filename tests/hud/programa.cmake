@@ -16,6 +16,9 @@ endfunction()
 set(game "${HUD}" --porta 0 --pasta "${DIR}/jogo")
 run("não\ncasa\npegar lâmpada\n@sair\n" "Há uma lâmpada de latão" ${game})
 run("inventário\n" "Lâmpada de latão" ${game}) # o fim da entrada também encerra
+run("@situacao\n@mapa\n@sair\n" "Nas mãos: Lâmpada" ${game} --linear)
+run("@mapa\n@sair\n" "Fim da estrada" ${game})
+run("!nota para dormir\n@mapa\n@sair\n" "  Nota 1: para dormir" ${game})
 file(READ "${DIR}/jogo/expedicao-0001.jsonl" before)
 run("" "Fim da gravação" "${HUD}" --porta 0 --pasta "${DIR}/outra" --ritmo 0
   --reproduzir "${DIR}/jogo/expedicao-0001.jsonl")

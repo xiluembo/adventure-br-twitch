@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Só texto — Adventure BR</title>
+<link rel="stylesheet" href="/css/comum.css">
+<link rel="stylesheet" href="/css/pagina.css">
+<script type="module" src="/js/texto.js"></script>
+</head>
+<body class="pagina-texto">
+<main>
+	<h1>Adventure BR</h1>
+	<p id="ligacao" role="status"></p>
+	<section aria-labelledby="t-registro">
+		<h2 id="t-registro">O que acontece</h2>
+		<div class="campos">
+			<label><input id="com-avisos" type="checkbox" checked> Contar os avisos</label>
+			<label><input id="com-sons" type="checkbox"> Contar os sons</label>
+			<label><input id="seguir" type="checkbox" checked> Rolar até o mais novo</label>
+		</div>
+		<div id="registro" role="log" aria-live="polite" aria-relevant="additions"></div>
+	</section>
+	<section aria-labelledby="t-situacao"><h2 id="t-situacao">Situação</h2><ul id="situacao"></ul></section>
+	<section aria-labelledby="votos-titulo"><h2 id="votos-titulo">Votação</h2><ul id="votos"></ul></section>
+	<section aria-labelledby="t-aqui"><h2 id="t-aqui">Este lugar no mapa</h2><div id="aqui"></div></section>
+	<section aria-labelledby="t-lugares"><h2 id="t-lugares">Outros lugares do mapa</h2><ul id="lugares"></ul></section>
+</main>
+</body>
+</html>

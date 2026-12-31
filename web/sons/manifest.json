@@ -1,0 +1,36 @@
+{
+	"efeitos": {
+		"passos": { "arquivo": "passos", "legenda": "Passos" },
+		"pegar": { "arquivo": "pegar", "legenda": "Algo é pego" },
+		"largar": { "arquivo": "largar", "legenda": "Algo é largado" },
+		"tesouro": { "arquivo": "tesouro", "legenda": "Brilho de tesouro" },
+		"ferro": { "arquivo": "ferro", "legenda": "Ferro rangendo" },
+		"lampada-acesa": { "arquivo": "lampada-acesa", "legenda": "A lâmpada se acende" },
+		"lampada-apagada": { "arquivo": "lampada-apagada", "legenda": "A lâmpada se apaga" },
+		"lampada-fraca": { "arquivo": "lampada-fraca", "legenda": "A lâmpada falha" },
+		"anao": { "arquivo": "anao", "legenda": "Passinhos apressados" },
+		"faca": { "arquivo": "faca", "legenda": "Uma faca corta o ar" },
+		"golpe": { "arquivo": "golpe", "legenda": "Um golpe certeiro" },
+		"pirata": { "arquivo": "pirata", "legenda": "Ruídos no escuro" },
+		"roubo": { "arquivo": "roubo", "legenda": "Risada de pirata" },
+		"sino": { "arquivo": "sino", "legenda": "Um aviso ecoa pela caverna" },
+		"clarao": { "arquivo": "clarao", "legenda": "Um clarão" },
+		"morte": { "arquivo": "morte", "legenda": "Um acorde triste" },
+		"fumaca": { "arquivo": "fumaca", "legenda": "Uma nuvem de fumaça" },
+		"vitoria": { "arquivo": "vitoria", "legenda": "Fanfarra" },
+		"fim": { "arquivo": "fim", "legenda": "Acorde final" }
+	},
+	"ambientes": [
+		{ "quando": { "fim": true } },
+		{ "arquivo": "agua", "legenda": "Água correndo", "quando": { "lugar": ["casa", "vale", "fresta-do-riacho", "gruta-da-cachoeira", "reservatorio", "poco-do-riachinho"] } },
+		{ "arquivo": "mata", "legenda": "Pássaros e vento", "quando": { "lugar": ["fim-da-estrada", "colina", "floresta", "floresta-do-vale", "floresta-da-estrada", "fora-da-grade"] } },
+		{ "arquivo": "vulcao", "legenda": "O ronco do vulcão", "quando": { "lugar": ["vista-do-vulcao", "paredes-quentes", "camara-dos-rochedos"] } },
+		{ "arquivo": "caverna", "legenda": "Gotas e eco" }
+	],
+	"musicas": [
+		{ "quando": { "fim": true } },
+		{ "arquivo": "perigo", "legenda": "Música tensa", "quando": { "anoes": true } },
+		{ "arquivo": "perigo", "legenda": "Música tensa", "quando": { "fechando": true } },
+		{ "arquivo": "exploracao", "legenda": "Música calma" }
+	]
+}

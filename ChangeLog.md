@@ -33,6 +33,13 @@ All relevant changes to the project are documented in this file.
  - Add web pages for OBS with the scene, inventory, automatic map and votes, a
    control panel, and `advent-hud` to play or replay without a chat.  They only
    show what the game has already told.  Needs `-DADVENT_BUILD_HUD=ON`
+ - Add map making to the chat: names, notes, marks, and three modes, where the
+   program draws everything, asks for confirmation, or leaves it to the players.
+   Nothing of this takes a turn.  Optional aids, off by default, tell what the
+   game does not
+ - Add picture layers, sounds with captions, and themes in CSS.  Files replaced
+   while the program runs show up by themselves
+ - Add a page with text only, and `--linear`, for screen readers
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 

@@ -22,7 +22,7 @@ chat ─► host (sessão, votação, registro) ─► advent_core ─► host �
 | `host/` | O chat jogando, em C++20: votação, modos, moderação e registro. Sem rede e sem relógio |
 | `twitch/` | A ligação com a Twitch, em C++20: login, eventos e envio. Só aqui se usa a internet |
 | `apps/twitch/` | O programa que joga no chat |
-| `hud/` | O que o público vê, em C++20: cena, mapa automático e o servidor das páginas |
+| `hud/` | O servidor das páginas, em C++20: canais, painel, imagens, sons e temas |
 | `web/` | As páginas: HTML, CSS e JavaScript, sem etapa de build, e as imagens |
 | `apps/hud/` | Jogar sem chat, ou reproduzir uma expedição, com o HUD |
 | `apps/chatsim/` | O chat no terminal, com público simulado e roteiros |
@@ -238,6 +238,11 @@ mensagem ─► Session ─► understand() ─► Ballot ─► Expedition::sub
 | `Session` | Modos, prazos, permissões, perguntas, moderação e reinício |
 | `Expedition` | Uma partida e o registro dela: repetir, desfazer, recuperar |
 | `Ballot` | Contar votos |
+| `Scene` | O que o público sabe, montado só com o texto e os eventos visíveis |
+| `Map` | Lugares e caminhos observados, reconhecidos pelo texto |
+| `Chart` | O que os jogadores escreveram por cima do mapa, sem alterá-lo |
+| `Aids` | Os auxílios: a única classe daqui que mostra o que o público não sabe |
+| `History` | A cena de cada ação, para acompanhar `!desfazer` e a retomada |
 | `Intent` | O que uma mensagem quer. Mensagens com a mesma `key` têm o mesmo efeito no jogo |
 
 - **O núcleo não sabe que há um chat.** Só recebe linhas, as mesmas que o terminal
@@ -246,6 +251,10 @@ mensagem ─► Session ─► understand() ─► Ballot ─► Expedition::sub
   milissegundos, e chamar `tick()` mais ou menos vezes não muda o resultado.
 - **Nada vindo do chat é repetido.** Opções e comandos aparecem com as palavras do
   vocabulário. A exceção são os nomes, sem caracteres de controle e com até 25 letras.
+- **O mapa sai do registro.** Cada mudança é uma linha `mapa`, gravada antes de valer. Repetir o
+  registro refaz o mapa, com notas e autores.
+- **Notas são a exceção ao item acima:** aparecem como foram escritas, sem controles, marcas
+  invisíveis nem endereços, e só como texto.
 - **Só eventos públicos** saem em `Output`. `View` é o que se pode mostrar da votação.
 
 O host só é compilado com `ADVENT_BUILD_HOST=ON`, como nos presets `dev` e `sanitize`. O
@@ -290,20 +299,22 @@ Session ─► View ────────────────────
 
 | Classe | Cuida de |
 |---|---|
-| `Scene` | O que o público sabe, montado só com o texto e os eventos visíveis |
-| `Map` | Lugares e caminhos, reconhecidos pelo texto |
-| `History` | A cena de cada ação, para acompanhar `!desfazer` e a retomada |
+| `Media` | Escolhe imagens e sons pelos manifestos, e percebe arquivos trocados |
 | `Server` | Só `127.0.0.1`: arquivos, canais e o painel, com chave |
 | `Hud` | Junta a sessão, a cena e o servidor |
 
 - **O segredo se resolve aqui, e não na página.** O número do local, os anões que ninguém viu e
   os contadores nunca entram em `Scene`, então não há o que esconder no navegador.
 - **Cada canal chega inteiro.** Uma página que abre no meio, ou reconecta, recebe o estado de
-  agora e está em dia. Os canais públicos são `estado`, `mapa`, `aparencia` e `imagens`; o
-  `painel` só sai com a chave.
+  agora e está em dia. Os canais públicos são `estado`, `mapa`, `lembrancas`, `auxilios`, `cena`,
+  `som`, `midia` e `aparencia`; `painel` e `arquivos` só saem com a chave.
 - **O tempo da rodada corre na página.** O servidor manda quanto falta e há quanto tempo o
   aviso foi feito, e só avisa de novo se o prazo mudar.
-- **O nome das coisas é o do arquivo de imagem**, em `hud/src/names.cpp`. Ele não muda: as
+- **O manifesto não vai para a página.** O servidor aplica as regras e manda só as camadas de
+  agora: um manifesto com nomes de lugares ainda não vistos seria uma revelação.
+- **Arquivos trocados** são percebidos por nome, tamanho e data, uma vez por segundo. O número da
+  `midia` muda, e as páginas pedem tudo de novo.
+- **O nome das coisas é o do arquivo de imagem**, em `host/src/names.cpp`. Ele não muda: as
   imagens de cada um dependem dele.
 - **O painel não tem atalhos.** O que ele manda entra na mesma fila do teclado, e a linha de
   execução do jogo continua sendo uma só.
@@ -405,6 +416,7 @@ Os testes `sessao`:
 | `isolamento` | 60 chats aleatórios, com quedas: só muda a partida o que está no registro, que o núcleo sozinho repete |
 | `relogio` | O mesmo chat com `tick()` frequente ou raro |
 | `visao` | O que o HUD vai receber, e os limites por pessoa |
+| `mapa` | Os três modos, notas, palpites, lugares unidos, auxílios, moderação e retomada |
 | `configuracao`, `documentado` | Valores errados, e `SESSAO.md` em dia |
 | `vitoria` | A partida de 350 pontos, retomada do registro e terminada por votação |
 | `roteiro.*` | Transmissões curtas: modos, empates, moderação, fins de jogo |
@@ -434,9 +446,10 @@ Os testes `hud`:
 | `cena` | 40 partidas pela caverna toda: inventário, lâmpada e lugar iguais aos do jogo |
 | `historia` | Desfazer e retomar dão a mesma cena e o mesmo mapa |
 | `mapa`, `aparencia` | Regras do mapa, e o que a aparência recusa |
+| `midia` | Camadas, variantes e manifestos errados; imagem, som e tema trocados com o servidor no ar |
 | `servidor` | Chave, outros sites, caminhos para fora da pasta, excesso de conexões |
 | `programa` | Jogar, retomar e reproduzir sem alterar o registro |
-| `navegador` | As páginas no Chromium: três temas, dois formatos, fundo transparente, painel, teclado e nomes hostis. Pulado sem Node.js e Playwright |
+| `navegador` | As páginas no Chromium: seis temas, dois formatos, fundo transparente, painel, editor do mapa pelo teclado, arquivos trocados, sons, página só de texto e nomes hostis. Pulado sem Node.js e Playwright |
 
 As gravações incluem duas partidas completas: **350 pontos** no `corrigido` e **326**
 no `legado`.

@@ -1,0 +1,12 @@
+/* Pergaminho */
+:root {
+	--fundo: rgb(243 231 203 / .94);
+	--texto: #2b2016;
+	--apagado: #6a5740;
+	--destaque: #96380f;
+	--perigo: #a31515;
+	--linha: rgb(90 60 20 / .35);
+	--papel: #f3e7cb;
+	color-scheme: light;
+}
+:is(#lugar, #situacao li) { background: var(--fundo); border-radius: .3em; padding: .05em .4em; text-shadow: none; width: fit-content; max-width: 100%; }

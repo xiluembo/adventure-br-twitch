@@ -228,3 +228,28 @@ int adv_text_parse(struct adv_text *text, char *buf, struct adv_text_error *err)
 	}
 	return complete(text, err);
 }
+
+static size_t letters(const char *s, const char *end)
+{
+	size_t n = 0;
+
+	for (; s < end; ++s)
+		n += ((unsigned char)*s & 0xc0) != 0x80;
+	return n;
+}
+
+void adv_unwrap(char *text)
+{
+	char *line = text, *eol;
+
+	while ((eol = strchr(line, '\n')) != NULL) {
+		const char *next = eol + 1;
+		size_t word = strcspn(next, " \n");
+
+		/* a palavra seguinte cabia na linha: a quebra é de propósito */
+		if (eol > line && word &&
+		    letters(line, eol) + 1 + letters(next, next + word) > ADV_TEXT_WIDTH)
+			*eol = ' ';
+		line = eol + 1;
+	}
+}

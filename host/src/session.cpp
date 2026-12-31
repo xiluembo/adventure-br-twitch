@@ -13,25 +13,14 @@ namespace {
 
 const char *const state_file = "sessao.json";
 
-std::size_t letters(const std::string &s)
-{
-	return static_cast<std::size_t>(std::count_if(
-		s.begin(), s.end(), [](unsigned char c) { return (c & 0xc0) != 0x80; }));
-}
-
-// Um nome vem de fora: sem quebras de linha nem outros controles, e curto
+// Um nome vem de fora: em uma linha, sem nada invisível, e curto
 std::string clean_name(const std::string &s)
 {
-	std::string out;
-	int count = 0;
+	std::string out = clean_text(s);
 
-	for (unsigned char c : s) {
-		if (c < 32 || c == 127)
-			continue;
-		if ((c & 0xc0) != 0x80 && ++count > 25)
-			break;
-		out += static_cast<char>(c);
-	}
+	for (std::size_t i = 0, count = 0; i < out.size(); ++i)
+		if ((static_cast<unsigned char>(out[i]) & 0xc0) != 0x80 && ++count > 25)
+			out.resize(i);
 	return out.empty() ? "?" : out;
 }
 
@@ -40,7 +29,8 @@ std::string clean_name(const std::string &s)
 Session::Session(Settings settings, std::filesystem::path directory, Hooks hooks)
 	: settings_(std::move(settings)), directory_(std::move(directory)),
 	  hooks_(std::move(hooks)), configured_mode_(settings_.mode),
-	  configured_round_(settings_.round)
+	  configured_round_(settings_.round), configured_charting_(settings_.charting),
+	  configured_aids_(settings_.aids)
 {
 }
 
@@ -93,14 +83,21 @@ std::uint64_t Session::draw_number(std::uint64_t below)
 	return (z ^ (z >> 31)) % below;
 }
 
+// O nome vai uma vez para o registro; o resto dele só tem o identificador
+void Session::introduce(const std::string &user)
+{
+	std::string now = name(user);
+
+	if (noted_[user] == now)
+		return;
+	expedition_->note("pessoa", { { "id", user }, { "nome", now } });
+	noted_[user] = now;
+}
+
 // Se não gravar, o sorteio vale: ele não muda a partida
 void Session::note_draw(const json &among, const std::string &drawn)
 {
-	try {
-		expedition_->note("sorteio", { { "entre", among }, { "saiu", drawn } });
-	} catch (const FileError &e) {
-		say(Output::Kind::log, e.what());
-	}
+	note_safely("sorteio", { { "entre", among }, { "saiu", drawn } });
 }
 
 // ---- arquivos -----------------------------------------------------------------
@@ -122,7 +119,7 @@ Expedition::Options Session::options(int number)
 	o.checkpoint_every = settings_.checkpoint_every;
 	o.sync = hooks_.sync;
 	o.wall = hooks_.wall;
-	o.watch = hooks_.watch;
+	o.watch = [this](const Step &step) { history_.step(step); };
 	return o;
 }
 
@@ -135,6 +132,14 @@ void Session::save_state() const
 	j["rodada"] = settings_.round;
 	j["rodada_configurada"] = configured_round_;
 	j["pausada"] = paused_;
+	j["mapa"] = name_of(settings_.charting);
+	j["mapa_configurado"] = name_of(configured_charting_);
+	j["auxilios"] = json::array();
+	for (Aid aid : settings_.aids)
+		j["auxilios"].push_back(name_of(aid));
+	j["auxilios_configurados"] = json::array();
+	for (Aid aid : configured_aids_)
+		j["auxilios_configurados"].push_back(name_of(aid));
 	j["bloqueados"] = blocked_;
 	j["proibidas"] = json::array();
 	for (const auto &f : forbidden_)
@@ -160,6 +165,25 @@ void Session::load_state()
 			settings_.mode = mode;
 		if (j.at("rodada_configurada") == configured_round_)
 			settings_.round = std::max<Millis>(1000, j.at("rodada"));
+		if (j.contains("mapa")) { // versões anteriores não tinham
+			Charting now, before;
+			auto read = [](const json &list) {
+				std::set<Aid> all;
+				Aid aid;
+
+				for (const auto &item : list)
+					if (parse_aid(item, aid))
+						all.insert(aid);
+				return all;
+			};
+
+			if (parse_charting(j.at("mapa"), now) &&
+			    parse_charting(j.at("mapa_configurado"), before) &&
+			    before == configured_charting_)
+				settings_.charting = now;
+			if (read(j.at("auxilios_configurados")) == configured_aids_)
+				settings_.aids = read(j.at("auxilios"));
+		}
 		blocked_ = j.at("bloqueados").get<decltype(blocked_)>();
 		for (const auto &word : j.at("proibidas"))
 			if (auto f = Forbidden::word(word, settings_.fixes))
@@ -180,6 +204,8 @@ void Session::begin_expedition(int number)
 	o.seed = hooks_.seed();
 	expedition_ = Expedition::begin(path_of(number), o);
 	noted_.clear();
+	written_.clear();
+	settle_charting();
 	notice("Expedição nº " + std::to_string(number) + ".");
 	game_text(expedition_->last());
 	settle(false);
@@ -215,6 +241,7 @@ void Session::start(Millis now, bool fresh)
 			    "As regras mudaram desde a gravação (linha " +
 				    std::to_string(info.diverged) +
 				    "). Continuei de um instantâneo posterior.");
+		settle_charting();
 		notice("Expedição nº " + std::to_string(expedition_->number()) + " retomada, com " +
 		       plural(static_cast<std::size_t>(expedition_->entries()), "ação.", "ações."));
 		game_text(expedition_->last());
@@ -322,20 +349,22 @@ void Session::message_deleted(Millis now, const std::string &id)
 	tick(now);
 	if (ballot_.retract_message(id))
 		withdraw();
+	unwrite(id);
 }
 
 void Session::user_removed(Millis now, const std::string &user)
 {
 	tick(now);
 	drop_person(user);
+	erase_writings(user);
 }
 
 // Moderadores e streamer não têm limite
-bool Session::may_speak(const Message &m)
+bool Session::may_speak(const Message &m, int length)
 {
 	if (m.role >= Role::moderator)
 		return true;
-	if (letters(m.text) > static_cast<std::size_t>(settings_.max_length))
+	if (letters(m.text) > static_cast<std::size_t>(length ? length : settings_.max_length))
 		return false;
 	if (m.account_days && *m.account_days < settings_.min_account_days)
 		return false;
@@ -461,14 +490,8 @@ bool Session::execute(const Intent &intent, const std::string &origin,
 		}
 	}
 	try {
-		for (const auto &user : users) {
-			std::string now = name(user);
-
-			if (noted_[user] == now)
-				continue;
-			expedition_->note("pessoa", { { "id", user }, { "nome", now } });
-			noted_[user] = now;
-		}
+		for (const auto &user : users)
+			introduce(user);
 
 		Reply reply = expedition_->submit(intent.line, intent.said, extra);
 

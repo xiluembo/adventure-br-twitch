@@ -124,7 +124,6 @@ int run(int argc, char **argv)
 				.count());
 	};
 
-	hud.watch(hooks);
 	config.watch = [&hud](const Session &session, const std::vector<Output> &said, bool up) {
 		hud.update(session, said, up);
 	};

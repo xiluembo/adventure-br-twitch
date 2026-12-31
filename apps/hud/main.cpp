@@ -15,13 +15,17 @@ const char usage[] =
 	"advent-hud [opções]\n"
 	"\n"
 	"Jogue aqui ou no painel. Para sair: @sair\n"
+	"@situacao e @mapa contam em texto o que as páginas mostram.\n"
 	"\n"
 	"  --pasta <pasta>        onde ficam as expedições (padrão: expedicoes)\n"
 	"  --nova                 começa outra expedição em vez de retomar a última\n"
 	"  --reproduzir <arquivo> mostra uma expedição gravada, sem mexer nela. Enter avança\n"
 	"  --ritmo <segundos>     entre uma ação e outra, ao reproduzir (padrão: 5)\n"
 	"  --porta <n>            porta das páginas (padrão: 9134)\n"
-	"  --imagens <pasta>      suas imagens, em locais/ e objetos/\n"
+	"  --linear               no terminal, frases em uma linha só, para leitores de tela\n"
+	"  --imagens <pasta>      suas imagens, em locais/, objetos/ e camadas/\n"
+	"  --sons <pasta>         seus sons\n"
+	"  --temas <pasta>        seus temas, em .css\n"
 	"  --web <pasta>          outra cópia das páginas\n";
 
 long long now()
@@ -29,6 +33,78 @@ long long now()
 	using namespace std::chrono;
 
 	return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+bool linear = false;
+
+void print_game(const std::string &text)
+{
+	std::string shown = text;
+
+	if (linear)
+		adv_unwrap(shown.data());
+	std::printf("\n%s\n\n", shown.c_str());
+}
+
+std::string names(const nlohmann::json &things, const char *none)
+{
+	std::string list;
+
+	for (const auto &t : things)
+		list += (list.empty() ? "" : ", ") + t["nome"].get<std::string>();
+	return list.empty() ? none : list;
+}
+
+void print_state(const History &history)
+{
+	const auto s = history.now().state();
+	const std::string lamp = s["lampada"];
+
+	std::printf("Lugar: %s.\n", s["lugar"].is_null() ? "não se sabe"
+						    : s["lugar"]["nome"].get<std::string>().c_str());
+	std::printf("Aqui: %s.\n", names(s["objetos"], "nada de especial").c_str());
+	std::printf("Nas mãos: %s.\n", names(s["inventario"], "nada").c_str());
+	if (lamp != "ausente")
+		std::printf("Lâmpada: %s.\n", lamp.c_str());
+	if (s["anoes"] > 0)
+		std::printf("Anões por perto: %d.\n", s["anoes"].get<int>());
+	if (s["fechando"])
+		std::printf("A caverna está fechando.\n");
+}
+
+// O lugar de agora com tudo o que se sabe, e depois a lista dos outros
+void print_map(const History &history)
+{
+	const auto map = history.map();
+
+	auto name = [&](const nlohmann::json &id) {
+		for (const auto &l : map["lugares"])
+			if (l["n"] == id)
+				return "nº " + std::to_string(id.get<int>()) + ", " +
+				       (l["apelido"] == "" ? l["nome"] : l["apelido"]).get<std::string>();
+		return std::string("fora do mapa");
+	};
+
+	std::printf("Aqui: %s.\n", name(map["atual"]).c_str());
+	for (const auto &c : map["caminhos"]) {
+		std::string words;
+
+		if (c["de"] != map["atual"])
+			continue;
+		for (const auto &w : c["palavras"])
+			words += (words.empty() ? "" : ", ") + w.get<std::string>();
+		std::printf("  %s: %s.\n", words.c_str(), name(c["para"]).c_str());
+	}
+	for (const auto &l : map["lugares"])
+		if (l["n"] == map["atual"])
+			for (const auto &n : l["notas"])
+				std::printf("  Nota %d: %s\n", n["n"].get<int>(),
+					    n["texto"].get<std::string>().c_str());
+	std::printf("Lugares no mapa: %zu.\n", map["lugares"].size());
+	for (const auto &l : map["lugares"])
+		if (l["n"] != map["atual"])
+			std::printf("  %s%s.\n", name(l["n"]).c_str(),
+				    l["talvez"].get<bool>() ? ", talvez já visto" : "");
 }
 
 int play(const std::filesystem::path &directory, bool fresh, HudOptions &hud, Inbox &inbox)
@@ -49,15 +125,18 @@ int play(const std::filesystem::path &directory, bool fresh, HudOptions &hud, In
 				std::chrono::system_clock::now().time_since_epoch())
 				.count());
 	};
-	hud.watch(hooks);
 
 	Session session(settings, directory, hooks);
 	auto show = [&] {
 		auto said = session.take_output();
 
 		for (const auto &out : said)
-			std::printf(out.kind == Output::Kind::game ? "\n%s\n\n" : "** %s\n",
-				    out.text.c_str());
+			if (out.kind == Output::Kind::game)
+				print_game(out.text);
+			else
+				std::printf("%s%s\n", linear ? "Aviso: " : "** ",
+					    linear && out.text.starts_with("▸ ") ? out.text.c_str() + 4
+										 : out.text.c_str());
 		std::fflush(stdout);
 		hud.update(session, said);
 	};
@@ -78,6 +157,14 @@ int play(const std::filesystem::path &directory, bool fresh, HudOptions &hud, In
 
 		if (line == "@sair" || (!line && inbox.ended()))
 			break;
+		if (line == "@situacao" || line == "@situação" || line == "@mapa") {
+			if (line == "@mapa")
+				print_map(session.history());
+			else
+				print_state(session.history());
+			std::fflush(stdout);
+			continue;
+		}
 		if (line) {
 			m.id = std::to_string(i);
 			m.text = *line;
@@ -97,6 +184,7 @@ struct Saved {
 	Reply reply;
 	adv_game game;
 	std::size_t back;
+	nlohmann::json line;
 };
 
 int replay(const std::filesystem::path &file, long long pace, HudOptions &hud, Inbox &inbox)
@@ -107,13 +195,15 @@ int replay(const std::filesystem::path &file, long long pace, HudOptions &hud, I
 		    ("advent-hud-" + std::to_string(random()) + ".jsonl");
 	Expedition::Options options;
 	Expedition::Recovery info;
+	History history;
 	int number = 0;
 	bool over = false;
 
 	// Retomar pode cortar uma linha partida: que seja na cópia
 	replace_file(copy, read_file(file));
 	options.watch = [&](const Step &s) {
-		steps.push_back({ s.kind, s.label, s.reply, s.game, s.back });
+		steps.push_back({ s.kind, s.label, s.reply, s.game, s.back,
+				  s.line ? *s.line : nlohmann::json() });
 	};
 	try {
 		auto expedition = Expedition::recover(copy, options, info);
@@ -133,13 +223,15 @@ int replay(const std::filesystem::path &file, long long pace, HudOptions &hud, I
 	for (std::size_t i = 0; i < steps.size(); ++i) {
 		const Saved &s = steps[i];
 
-		hud.get()->step({ s.kind, s.label, s.reply, s.game, s.back });
-		hud.get()->show(number, over && i + 1 == steps.size());
+		history.step({ s.kind, s.label, s.reply, s.game, s.back, &s.line });
+		hud.get()->show(history, number, over && i + 1 == steps.size());
+		if (s.kind == Step::Kind::noted)
+			continue;
 		if (s.kind == Step::Kind::undone)
 			std::printf("** Voltou %zu.\n", s.back);
 		else if (!s.label.empty())
 			std::printf("> %s\n", s.label.c_str());
-		std::printf("\n%s\n", s.reply.text.c_str());
+		print_game(s.reply.text);
 		std::fflush(stdout);
 		if (inbox.next(pace) == "@sair")
 			return 0;
@@ -168,6 +260,10 @@ int run(int argc, char **argv)
 
 		if (hud.read(argc, argv, i))
 			continue;
+		if (arg == "--linear") {
+			linear = true;
+			continue;
+		}
 		if (arg == "--nova") {
 			fresh = true;
 			continue;

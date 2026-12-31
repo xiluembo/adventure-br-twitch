@@ -1,54 +1,59 @@
 /* Pontuação, morte e fim de jogo, como em legacy/turn.c. */
 #include "vm.h"
 
-void adv_score(struct vm *v)
+/* As parcelas da pontuação */
+struct score {
+	int treasures, survival, dwarves, closing, bonus, total;
+};
+
+static struct score count(const struct adv_game *g)
 {
-	struct adv_game *g = v->g;
-	int i, t = 0, s;
+	struct score s = { 0, 0, 0, 0, 0, 0 };
+	int i;
 
 	for (i = FIRST_TREASURE; i <= LAST_TREASURE; ++i) {
 		if (g->prop[i] >= 0)
-			t += 2;
+			s.treasures += 2;
 		if (g->place[i] == 3 && g->prop[i] == 0)
-			t += i == CHEST ? 12 : i > CHEST ? 14 : 10;
+			s.treasures += i == CHEST ? 12 : i > CHEST ? 14 : 10;
 	}
-	s = t;
-	adv_phrase(v, ADV_PHRASE_SCORE_TREASURES, t, NULL);
-
-	t = (ADV_MAXDIE - g->numdie) * 10;
-	if (t)
-		adv_phrase(v, ADV_PHRASE_SCORE_SURVIVAL, t, NULL);
-	s += t;
+	s.survival = (ADV_MAXDIE - g->numdie) * 10;
+	s.dwarves = g->dflag ? 25 : 0;
+	s.closing = g->closing ? 25 : 0;
+	if (g->closed) /* outro valor repete a parcela anterior, como no original */
+		s.bonus = g->bonus == 0     ? 10
+			  : g->bonus == 135 ? 25
+			  : g->bonus == 134 ? 30
+			  : g->bonus == 133 ? 45
+					    : s.closing;
+	s.total = s.treasures + s.survival + s.dwarves + s.closing + s.bonus + 2;
 	if (!g->gaveup)
-		s += 4;
-
-	t = g->dflag ? 25 : 0;
-	if (t)
-		adv_phrase(v, ADV_PHRASE_SCORE_DWARVES, t, NULL);
-	s += t;
-
-	t = g->closing ? 25 : 0;
-	if (t)
-		adv_phrase(v, ADV_PHRASE_SCORE_CLOSING, t, NULL);
-	s += t;
-
-	if (g->closed) {
-		if (g->bonus == 0)
-			t = 10;
-		else if (g->bonus == 135)
-			t = 25;
-		else if (g->bonus == 134)
-			t = 30;
-		else if (g->bonus == 133)
-			t = 45;
-		adv_phrase(v, ADV_PHRASE_SCORE_BONUS, t, NULL);
-		s += t;
-	}
+		s.total += 4;
 	if (g->place[MAGAZINE] == 108)
-		s += 1;
-	s += 2;
-	adv_emit(v, ADV_EV_SCORE_SHOWN, s, 350, 0);
-	adv_phrase(v, ADV_PHRASE_SCORE_TOTAL, s, NULL);
+		s.total += 1;
+	return s;
+}
+
+int adv_points(const struct adv_game *g)
+{
+	return count(g).total;
+}
+
+void adv_score(struct vm *v)
+{
+	struct score s = count(v->g);
+
+	adv_phrase(v, ADV_PHRASE_SCORE_TREASURES, s.treasures, NULL);
+	if (s.survival)
+		adv_phrase(v, ADV_PHRASE_SCORE_SURVIVAL, s.survival, NULL);
+	if (s.dwarves)
+		adv_phrase(v, ADV_PHRASE_SCORE_DWARVES, s.dwarves, NULL);
+	if (s.closing)
+		adv_phrase(v, ADV_PHRASE_SCORE_CLOSING, s.closing, NULL);
+	if (v->g->closed)
+		adv_phrase(v, ADV_PHRASE_SCORE_BONUS, s.bonus, NULL);
+	adv_emit(v, ADV_EV_SCORE_SHOWN, s.total, 350, 0);
+	adv_phrase(v, ADV_PHRASE_SCORE_TOTAL, s.total, NULL);
 }
 
 void adv_normend(struct vm *v, enum adv_end why)

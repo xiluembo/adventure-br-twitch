@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-namespace advent::hud {
+namespace advent {
 
 struct Name {
 	const char *id;    // do arquivo de imagem
@@ -20,4 +20,4 @@ const Name *carried_name(int object, int state);
 bool known_picture(const std::string &kind, const std::string &id); // "locais" ou "objetos"
 std::vector<std::pair<std::string, Name>> all_pictures();
 
-} // namespace advent::hud
+} // namespace advent

@@ -1,7 +1,7 @@
 # O HUD: o que o público pode ver, o mapa automático e o servidor das páginas de web/.
 
 add_library(advent_hud STATIC
-  src/hud.cpp src/look.cpp src/map.cpp src/names.cpp src/scene.cpp src/server.cpp src/web.cpp)
+  src/hud.cpp src/look.cpp src/media.cpp src/server.cpp src/web.cpp)
 target_include_directories(advent_hud PUBLIC include)
 target_link_libraries(advent_hud
   PUBLIC advent_host

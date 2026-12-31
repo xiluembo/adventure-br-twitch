@@ -1,11 +1,12 @@
-#include "advent/hud/scene.hpp"
+#include "advent/host/scene.hpp"
 
 #include <algorithm>
 
 #include "advent/world.h"
-#include "names.hpp"
+#include "advent/host/names.hpp"
+#include "advent/text_pt_BR.h"
 
-namespace advent::hud {
+namespace advent {
 
 using nlohmann::json;
 
@@ -15,6 +16,23 @@ void add(std::vector<int> &list, int object)
 {
 	if (std::find(list.begin(), list.end(), object) == list.end())
 		list.push_back(object);
+}
+
+std::string one_line(const std::string &text)
+{
+	std::string out;
+
+	for (char c : text) {
+		if (c == '\n' || c == ' ') {
+			if (!out.empty() && out.back() != ' ')
+				out += ' ';
+		} else {
+			out += c;
+		}
+	}
+	while (!out.empty() && out.back() == ' ')
+		out.pop_back();
+	return out;
 }
 
 json name_json(const Name *n) { return { { "id", n->id }, { "nome", n->title } }; }
@@ -28,13 +46,30 @@ int Scene::state_of(int object) const
 	return s == states_.end() ? 0 : s->second;
 }
 
+const std::vector<std::string> &Scene::all_sounds()
+{
+	static const std::vector<std::string> all = {
+		"passos", "pegar", "largar", "tesouro", "ferro", "lampada-acesa", "lampada-apagada",
+		"lampada-fraca", "anao", "faca", "golpe", "pirata", "roubo", "sino", "clarao",
+		"morte", "fumaca", "vitoria", "fim",
+	};
+
+	return all;
+}
+
 void Scene::play(const std::string &label, const std::string &text,
 		 const std::vector<adv_event> &events)
 {
 	int motion = 0;
 	std::optional<int> arriving; // só o último lugar descrito conta: os outros são passagem
 	bool described = false;
+	auto hear = [&](const char *sound) {
+		if (std::find(sounds_.begin(), sounds_.end(), sound) == sounds_.end())
+			sounds_.push_back(sound);
+	};
 
+	if (!label.empty()) // uma continuação soma os seus
+		sounds_.clear();
 	auto arrive = [&] {
 		if (!arriving)
 			return;
@@ -66,6 +101,10 @@ void Scene::play(const std::string &label, const std::string &text,
 			break;
 		case ADV_EV_LOCATION_DESCRIBED:
 			look_ = arriving = e.a;
+			if (e.b == ADV_LOOK_LONG)
+				read_.insert(e.a);
+			if (motion && motion != LOOK && !described)
+				hear("passos");
 			described = true;
 			things_.clear();
 			break;
@@ -74,13 +113,19 @@ void Scene::play(const std::string &label, const std::string &text,
 			states_[e.a] = e.b;
 			break;
 		case ADV_EV_OBJECT_STATE:
+			if (e.a == LAMP)
+				hear(e.b ? "lampada-acesa" : "lampada-apagada");
+			else if (e.a == GRATE || e.a == DOOR)
+				hear("ferro");
 			states_[e.a] = e.b;
 			break;
 		case ADV_EV_OBJECT_TAKEN:
+			hear("pegar");
 			std::erase(things_, e.a);
 			add(carried_, e.a);
 			break;
 		case ADV_EV_OBJECT_DROPPED:
+			hear("largar");
 			std::erase(carried_, e.a);
 			add(things_, e.a);
 			break;
@@ -94,30 +139,47 @@ void Scene::play(const std::string &label, const std::string &text,
 			std::erase(things_, e.a);
 			break;
 		case ADV_EV_TREASURE_FOUND:
+			hear("tesouro");
 			add(treasures_, e.a);
 			break;
 		case ADV_EV_LAMP_LOW:
+			hear("lampada-fraca");
 			lamp_weak_ = true;
 			break;
 		case ADV_EV_LAMP_OUT:
+			hear("lampada-apagada");
 			lamp_spent_ = true;
 			break;
 		case ADV_EV_LAMP_RECHARGED:
 			lamp_weak_ = lamp_spent_ = false;
 			break;
 		case ADV_EV_DWARF_FIRST:
+			hear("anao");
 			dwarves_ = 1;
 			break;
 		case ADV_EV_DWARF_NEAR:
+			hear("anao");
 			dwarves_ = e.a;
 			break;
+		case ADV_EV_DWARF_ATTACK:
+			hear("faca");
+			break;
+		case ADV_EV_PIRATE_NOISE:
+			hear("pirata");
+			break;
+		case ADV_EV_PIRATE_STOLE:
+			hear("roubo");
+			break;
 		case ADV_EV_DWARF_KILLED:
+			hear("golpe");
 			dwarves_ = std::max(0, dwarves_ - 1);
 			break;
 		case ADV_EV_CAVE_CLOSING:
+			hear("sino");
 			closing_ = true;
 			break;
 		case ADV_EV_DEATH: // o último lugar descrito, se houve, foi o da queda
+			hear("morte");
 			arriving.reset();
 			map_.lose();
 			things_.clear();
@@ -125,12 +187,17 @@ void Scene::play(const std::string &label, const std::string &text,
 			break;
 		case ADV_EV_RESURRECTED:
 		case ADV_EV_CAVE_CLOSED:
+			hear(e.kind == ADV_EV_RESURRECTED ? "fumaca" : "clarao");
 			arrive();
 			map_.lose();
 			things_.clear();
 			break;
 		case ADV_EV_SCORE_SHOWN:
 			score_ = { e.a, e.b };
+			break;
+		case ADV_EV_GAME_ENDED:
+			if (e.b != ADV_CLASS_NONE)
+				hear(e.b == ADV_CLASS_GOOD ? "vitoria" : "fim");
 			break;
 		default:
 			break;
@@ -188,31 +255,24 @@ json Scene::state() const
 	return j;
 }
 
-json Scene::map() const
+std::string Scene::description(int look) const
 {
-	json places = json::array(), ways = json::array();
+	const char *text = !look                ? nullptr
+			   : look <= ADV_MAXLOC && read_.count(look)
+				   ? adv_text_pt_BR.place_long[look]
+				   : nullptr;
 
-	for (const auto &p : map_.places()) {
-		json place = name_json(place_name(p.look));
-
-		place["n"] = p.id;
-		place["x"] = p.x;
-		place["y"] = p.y;
-		place["talvez"] = Map::ambiguous(p.look);
-		place["sem_saida"] = p.dead_ends;
-		places.push_back(std::move(place));
-	}
-	for (const auto &w : map_.ways())
-		ways.push_back({ { "de", w.from }, { "para", w.to }, { "palavras", w.words } });
-	return { { "lugares", places }, { "caminhos", ways }, { "atual", map_.current() } };
+	for (int loc = 1; look && !text && loc <= ADV_MAXLOC; ++loc)
+		if (adv_place_look(loc, ADV_LOOK_SHORT) == look)
+			text = adv_text_pt_BR.place_short[loc];
+	return one_line(text ? text : "");
 }
 
 void History::step(const Step &step)
 {
 	switch (step.kind) {
 	case Step::Kind::began:
-		past_.clear();
-		now_ = {};
+		*this = {};
 		now_.play("", step.reply.text, step.reply.events);
 		break;
 	case Step::Kind::played:
@@ -226,12 +286,55 @@ void History::step(const Step &step)
 			break;
 		now_ = past_[past_.size() - step.back];
 		past_.resize(past_.size() - step.back);
+		chart_.forget_after(now_.map());
+		aids_.forget_after(now_.map());
 		break;
-	case Step::Kind::restored:
+	case Step::Kind::restored: // o mapa recomeça, e as notas não têm mais onde ficar
 		past_.clear();
 		now_.resume(step.game, step.reply.text);
+		chart_ = {};
+		aids_ = {};
 		break;
+	case Step::Kind::noted:
+		if (!step.line)
+			return;
+		if (step.line->at("t") == "pessoa")
+			names_[step.line->at("id")] = step.line->at("nome");
+		else if (step.line->at("t") == "mapa" && chart_.apply(*step.line, now_.map()))
+			now_.same(chart_.groups(now_.map()));
+		return;
 	}
+	now_.same(chart_.groups(now_.map()));
+	aids_.arrived(now_.map(), step.game);
+	if (step.kind == Step::Kind::played && !now_.sounds().empty())
+		++heard_;
 }
 
-} // namespace advent::hud
+json History::descriptions() const
+{
+	json all = json::object();
+
+	for (const auto &p : now_.map().places())
+		if (std::string text = now_.description(p.look); !text.empty())
+			all[place_name(p.look)->id] = text;
+	return all;
+}
+
+std::string History::label(int place) const
+{
+	const Map &map = now_.map();
+	const auto groups = chart_.groups(map);
+	int id = map.resolve(place);
+
+	if (auto g = groups.find(id); g != groups.end())
+		id = g->second;
+	if (!id)
+		return "";
+
+	std::string title = chart_.title(id, map);
+
+	return "nº " + std::to_string(id) + ", " +
+	       (title.empty() ? place_name(map.find(id)->look)->title : title);
+}
+
+} // namespace advent

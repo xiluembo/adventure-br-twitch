@@ -1,10 +1,10 @@
 // Identificadores e nomes curtos do que o texto mostra. Os identificadores são os nomes dos
 // arquivos de imagem e não mudam. Lugares com o mesmo texto têm uma linha só, e uma imagem só.
-#include "names.hpp"
+#include "advent/host/names.hpp"
 
 #include "advent/text_pt_BR.h"
 
-namespace advent::hud {
+namespace advent {
 namespace {
 
 struct Row {
@@ -273,4 +273,4 @@ std::vector<std::pair<std::string, Name>> all_pictures()
 	return all;
 }
 
-} // namespace advent::hud
+} // namespace advent

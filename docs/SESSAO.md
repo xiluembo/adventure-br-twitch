@@ -99,9 +99,56 @@ A expedição abandonada continua gravada.
 | `!reiniciar`, `!votar` | streamer | Começa outra expedição, ou pergunta ao chat |
 | `!confirmar`, `!recusar` | streamer | Responde à desistência ou ao reinício automático |
 
+No mapa. **Nada disto chega ao jogo nem gasta turno:**
+
+| Comando | Quem | O que faz |
+|---|---|---|
+| `!nome <nome>` | todos | Dá um nome a este lugar, de até 28 letras |
+| `!nota <texto>` | todos | Escreve uma nota neste lugar |
+| `!marcar <marca>`, `!desmarcar <marca>` | todos | `perigo`, `tesouro`, `agua`, `saida`, `magica`, `voltar` ou `duvida` |
+| `!lembrar [lugar]` | todos | Repete o que o jogo já contou de um lugar, pelo nome ou número, e as notas |
+| `!apagar <número>`, `!apagar nome` | todos | Tira uma nota, ou o nome deste lugar. Só quem escreveu, ou um moderador |
+| `!desenhar` | todos | Põe este lugar no mapa, no modo manual |
+| `!ligar`, `!ligar <direção> <lugar>` | todos | Desenha o caminho por onde vocês vieram, ou um palpite |
+| `!unir <lugar>` | todos | Este lugar e aquele são o mesmo |
+| `!cortar <direção>` | moderador | Tira um caminho do mapa |
+| `!separar` | moderador | Desfaz `!unir` |
+| `!mover @<lugar> <coluna> <linha>` | moderador | Muda a posição no desenho |
+| `!mapa <modo>` | streamer | `automatico`, `assistido` ou `manual` |
+| `!auxilio <qual>` | streamer | Liga ou desliga `valores`, `salas` ou `saidas` |
+
+Para escrever em outro lugar, comece com o número dele: `!nota @5 o machado ficou aqui`.
+
 Acentos não fazem diferença. Quem tem um papel maior pode tudo o que os menores podem.
 Mensagem apagada, ou de alguém expulso, perde o voto. O modo, a duração, a pausa, os
-bloqueios e as proibições continuam valendo depois de fechar o programa.
+bloqueios, as proibições, o modo do mapa e os auxílios continuam valendo depois de fechar o
+programa.
+
+## O mapa
+
+| Modo | O que aparece sozinho |
+|---|---|
+| `automatico` | Os lugares visitados e os caminhos usados |
+| `assistido` | Os lugares. Os caminhos ficam pontilhados até alguém usar `!ligar` |
+| `manual` | Só o lugar de agora. O resto é com `!desenhar` e `!ligar` |
+
+- **Observado e palpite são diferentes.** Um caminho que ninguém percorreu aparece tracejado,
+  com "?". Um caminho vale só no sentido em que foi usado, pode voltar ao mesmo lugar, e a
+  mesma palavra pode levar a dois lugares.
+- **Lugares iguais** só se juntam com `!unir`, e só se o jogo os descreve do mesmo jeito. O
+  programa não diz se vocês acertaram.
+- **`!desfazer`** tira do mapa os lugares que deixaram de ter sido descobertos, com as notas.
+- **Moderação.** Apagar a mensagem no chat apaga o que ela escreveu, e bloquear ou expulsar
+  alguém apaga tudo o que a pessoa escreveu. Endereços da internet não entram, nem os textos de
+  `textos_vetados`.
+
+**Auxílios** contam o que o jogo não conta, e por isso começam desligados:
+
+| Auxílio | O que mostra |
+|---|---|
+| `valores` | Quantos turnos a lâmpada ainda tem, e os pontos de agora |
+| `salas` | Quais lugares iguais do mapa são de fato o mesmo |
+| `saidas` | As direções daqui com caminho que ninguém tentou. Palavras mágicas não entram |
 
 ## Configuração
 
@@ -134,6 +181,10 @@ Só é preciso escrever o que muda. Tempos em segundos. Nome ou valor errado é 
 | `tamanho_maximo` | 60 | Letras por mensagem |
 | `dias_de_conta` | 0 | Contas mais novas não participam |
 | `prefixo` | vazio | Se houver, só valem mensagens que começam com ele |
+| `mapa` | `automatico` | O modo do mapa |
+| `auxilios` | `[]` | Os auxílios ligados |
+| `tamanho_da_nota` | 120 | Letras por nota, até 300 |
+| `textos_vetados` | `[]` | Trechos que nenhum nome ou nota pode ter |
 | `lista_de_palavras` | `false` | Permite `ajuda ajuda` |
 | `instantaneo_a_cada` | 25 | Ações entre dois instantâneos |
 | `permissoes` | acima | Papel mínimo por comando: `todos`, `inscrito`, `vip`, `moderador` ou `streamer` |
@@ -154,6 +205,8 @@ mesma partida.
 | `instantaneo` | A partida inteira |
 | `pessoa` | O nome de um participante |
 | `sorteio` | Um sorteio da sessão, entre quem e quem saiu |
+| `mapa` | Uma mudança no mapa, e quem fez |
+| `auxilio` | Um auxílio ligado ou desligado |
 
 - **Queda:** ao abrir, o programa repete o registro e confere cada estado. Uma última
   linha pela metade é descartada: ela não chegou a ser mostrada. Só os votos da rodada

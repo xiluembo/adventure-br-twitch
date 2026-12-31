@@ -1,0 +1,10 @@
+/* Gelo */
+:root {
+	--fundo: rgb(8 28 44 / .86);
+	--texto: #eef8ff;
+	--apagado: #a9c8da;
+	--destaque: #7fdcff;
+	--perigo: #ffc27a;
+	--linha: rgb(190 230 255 / .22);
+	--papel: #0a2133;
+}

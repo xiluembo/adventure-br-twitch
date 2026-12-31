@@ -3,11 +3,15 @@
 
 #include <cstdint>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
+#include "advent/host/aids.hpp"
+#include "advent/host/chart.hpp"
 #include "advent/rules.h"
 
 namespace advent {
@@ -23,7 +27,10 @@ enum class Role { everyone, subscriber, vip, moderator, streamer };
 enum class Order {
 	help, votes, where, join, leave, queue,
 	pause, resume, veto, close, save, block, unblock, forbid, allow, mode, time,
-	choose, force, undo, restart, call_vote, confirm, refuse
+	choose, force, undo, restart, call_vote, confirm, refuse,
+	// o mapa
+	name_place, note, mark, unmark, remember, erase, sketch, link, cut, unite, separate, move,
+	charting, aid
 };
 
 struct Settings {
@@ -47,6 +54,11 @@ struct Settings {
 	int min_account_days = 0;
 	std::string prefix;             // se não for vazio, só vale mensagem que começa assim
 	bool word_list = false;         // "ajuda ajuda", que mostra as palavras mágicas
+
+	Charting charting = Charting::automatic;
+	std::set<Aid> aids;
+	int max_note = 120;             // letras de uma nota no mapa
+	std::vector<std::string> banned_text; // não entra em nomes e notas
 
 	int checkpoint_every = 25;
 	std::map<Order, Role> roles;    // só o que muda do padrão
