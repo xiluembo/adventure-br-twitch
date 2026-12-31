@@ -124,6 +124,24 @@ void Expedition::remember()
 		past_.pop_front();
 }
 
+void Expedition::tell(Step::Kind kind, const std::string &label, std::size_t back)
+{
+	if (options_.watch)
+		options_.watch({ kind, label, now_.reply, now_.game, back });
+}
+
+// O registro só guarda o que foi dito: o nome da ação sai dali, ao jogar e ao retomar
+std::string Expedition::label_of(const std::string &line, const std::string &said) const
+{
+	if (!options_.watch || line.empty())
+		return "";
+
+	auto intent = understand(said, static_cast<adv_pending>(now_.game.pending),
+				 now_.game.fixes);
+
+	return intent ? intent->label : said;
+}
+
 Expedition Expedition::begin(const std::filesystem::path &path, const Options &options)
 {
 	Expedition e;
@@ -138,12 +156,14 @@ Expedition Expedition::begin(const std::filesystem::path &path, const Options &o
 		  { "correcoes", e.now_.game.fixes },
 		  { "semente", options.seed },
 		  { "hash", hash_text(e.now_.game) } });
+	e.tell(Step::Kind::began);
 	return e;
 }
 
 Reply Expedition::submit(const std::string &line, const std::string &said, const json &extra)
 {
 	Moment next = now_;
+	std::string label = label_of(line, said);
 	json record = { { "t", "entrada" } };
 
 	next.reply = play(next.game, line, said);
@@ -157,6 +177,7 @@ Reply Expedition::submit(const std::string &line, const std::string &said, const
 
 	remember();
 	now_ = std::move(next);
+	tell(Step::Kind::played, label);
 	if (++since_checkpoint_ >= options_.checkpoint_every) {
 		try {
 			checkpoint();
@@ -183,6 +204,7 @@ std::size_t Expedition::undo(std::size_t count, const json &extra)
 	write(std::move(record));
 	now_ = back;
 	past_.resize(past_.size() - count);
+	tell(Step::Kind::undone, "", count);
 	return count;
 }
 
@@ -212,10 +234,13 @@ bool Expedition::replay(const json &line)
 	const std::string type = line.at("t");
 
 	if (type == "entrada") {
+		const std::string typed = line.at("linha"), said = line.at("dito");
+		const std::string label = label_of(typed, said);
+
 		remember();
-		now_.reply = play(now_.game, line.at("linha").get<std::string>(),
-				  line.at("dito").get<std::string>());
+		now_.reply = play(now_.game, typed, said);
 		now_.entries = line.at("n");
+		tell(Step::Kind::played, label);
 		return line.at("hash") == hash_text(now_.game);
 	}
 	if (type == "desfazer") {
@@ -225,6 +250,7 @@ bool Expedition::replay(const json &line)
 			return false;
 		now_ = past_[past_.size() - count];
 		past_.resize(past_.size() - count);
+		tell(Step::Kind::undone, "", count);
 		return line.at("hash") == hash_text(now_.game);
 	}
 	return true;
@@ -272,6 +298,7 @@ std::optional<Expedition> Expedition::recover(const std::filesystem::path &path,
 		e.number_ = first.at("expedicao");
 		e.now_.reply = start(e.now_.game, first.at("correcoes"), first.at("semente"));
 		same = first.at("hash") == hash_text(e.now_.game);
+		e.tell(Step::Kind::began);
 
 		for (i = 1; same && i < lines.size(); ++i)
 			same = e.replay(lines[i]);
@@ -295,6 +322,7 @@ std::optional<Expedition> Expedition::recover(const std::filesystem::path &path,
 			e.now_.reply.text = lines[i].at("texto");
 			e.now_.entries = lines[i].at("n");
 			e.past_.clear();
+			e.tell(Step::Kind::restored);
 			same = true;
 			for (++i; same && i < lines.size(); ++i)
 				same = e.replay(lines[i]);

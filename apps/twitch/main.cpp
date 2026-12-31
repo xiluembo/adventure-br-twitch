@@ -9,6 +9,8 @@
 #include "advent/host/file.hpp"
 #include "advent/twitch/bot.hpp"
 
+#include "../common/hud_options.hpp"
+
 extern "C" {
 #include "console.h"
 }
@@ -29,7 +31,8 @@ const char usage[] =
 	"  --esquecer-login       revoga e apaga o login gravado, e sai\n"
 	"  --credenciais <arquivo> onde guardar o login\n"
 	"  --cliente <id>         outro aplicativo da Twitch, do tipo Público\n"
-	"  --servidor <endereço>  um servidor de testes neste computador\n";
+	"  --servidor <endereço>  um servidor de testes neste computador\n"
+	"\n" ADVENT_HUD_USAGE;
 
 volatile std::sig_atomic_t interrupted;
 
@@ -53,10 +56,14 @@ int run(int argc, char **argv)
 	twitch::Config config;
 	Settings settings;
 	bool fresh = false, forget = false;
+	HudOptions hud;
 
 	for (int i = 1; i < argc; ++i) {
 		std::string arg = argv[i];
 		const char *value = i + 1 < argc ? argv[i + 1] : nullptr;
+
+		if (hud.read(argc, argv, i))
+			continue;
 
 		if (arg == "--nova" || arg == "--esquecer-login") {
 			(arg == "--nova" ? fresh : forget) = true;
@@ -117,11 +124,18 @@ int run(int argc, char **argv)
 				.count());
 	};
 
+	hud.watch(hooks);
+	config.watch = [&hud](const Session &session, const std::vector<Output> &said, bool up) {
+		hud.update(session, said, up);
+	};
+
 	auto bot = std::make_shared<twitch::Bot>(config, settings, directory, hooks,
 						 [](const std::string &line) {
 							 std::printf("%s\n", line.c_str());
 							 std::fflush(stdout);
 						 });
+
+	hud.open(directory, [bot](std::string line) { bot->type(std::move(line)); });
 
 	// Presa à leitura do teclado, não tem como ser acordada: termina com o programa
 	std::thread([bot] {

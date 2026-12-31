@@ -25,6 +25,10 @@ extern "C" {
 	X(OBJECT_DROPPED, 1, "object_dropped", "object", "", "")              \
 	/* saiu das mãos para outro lugar: roubo, morte, pagamento... */      \
 	X(OBJECT_LOST, 1, "object_lost", "object", "", "")                    \
+	/* sumiu da vista, ou surgiu nela, sem passar pelas mãos: a cobra que foge, \
+	 * o machado que um anão atira. Só saem quando o jogador vê */          \
+	X(OBJECT_VANISHED, 1, "object_vanished", "object", "", "")            \
+	X(OBJECT_APPEARED, 1, "object_appeared", "object", "", "")            \
 	/* visível só com o objeto à vista */                                 \
 	X(OBJECT_STATE, 1, "object_state", "object", "state", "before")       \
 	/* toda mudança de lugar, inclusive as três de cima */                \

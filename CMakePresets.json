@@ -7,7 +7,7 @@
       "displayName": "Desenvolvimento",
       "binaryDir": "${sourceDir}/build/dev",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "ADVENT_BUILD_HOST": "ON",
-                          "ADVENT_BUILD_TWITCH": "ON" }
+                          "ADVENT_BUILD_TWITCH": "ON", "ADVENT_BUILD_HUD": "ON" }
     },
     {
       "name": "sanitize",

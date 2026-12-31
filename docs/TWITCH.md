@@ -27,6 +27,7 @@ streamer no chat. Para fechar, `@sair` ou Ctrl+C.
 | `--pasta <pasta>` | Onde ficam as expedições. Padrão: `expedicoes` |
 | `--config <arquivo>` | Configuração em JSON, a mesma do simulador |
 | `--nova` | Começa outra expedição, em vez de retomar a última |
+| `--hud` | Mostra o jogo no OBS e abre o painel: ver [HUD.md](HUD.md) |
 | `--esquecer-login` | Revoga a autorização, apaga o login gravado e sai |
 | `--credenciais <arquivo>` | Onde guardar o login |
 | `--cliente <id>` | Usa outro aplicativo da Twitch, que precisa ser do tipo Público |

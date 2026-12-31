@@ -95,6 +95,7 @@ Options, given as `-D<option>=<value>` to the first command:
 | `ADVENT_SAVEDIR`        | empty   | `--with-savedir`          |
 | `ADVENT_BUILD_HOST`     | `OFF`   | —, builds the chat tools  |
 | `ADVENT_BUILD_TWITCH`   | `OFF`   | —, builds `advent-twitch` |
+| `ADVENT_BUILD_HUD`      | `OFF`   | —, builds the HUD for OBS |
 | `ADVENT_PROGRAM_SUFFIX` | empty   | `--program-suffix`        |
 
 To run the tests:
@@ -110,7 +111,8 @@ Adventure BR
 This fork is being turned into a Brazilian Portuguese version of the game that a
 Twitch chat can play. The game is translated, and tested command by command against
 the frozen original in `legacy/`. Voting, moderation and recovery work with a chat
-simulator or on Twitch. The on-screen display is still to come.
+simulator or on Twitch. Web pages show the game on OBS, with a map, and give the
+streamer a control panel.
 
 By default, the defects found in the original are corrected, and luck changes from
 game to game. For the game exactly as it was:
@@ -126,6 +128,7 @@ advent --rules legado
  - [Arquitetura e testes](docs/ARQUITETURA.md)
  - [Sessão: o chat jogando](docs/SESSAO.md), com o simulador de chat
  - [O jogo no chat da Twitch](docs/TWITCH.md)
+ - [HUD para o OBS, mapa e painel](docs/HUD.md)
  - [Vocabulário](docs/VOCABULARIO.md) e [glossário da tradução](data/lang/pt_BR/glossario.md),
    com revelações sobre o jogo
 

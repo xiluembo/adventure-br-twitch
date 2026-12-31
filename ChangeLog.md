@@ -30,6 +30,9 @@ All relevant changes to the project are documented in this file.
    Twitch.  Needs C++20, and `-DADVENT_BUILD_HOST=ON`
  - Add `advent-twitch`, which lets a Twitch chat play.  Needs OpenSSL, and
    `-DADVENT_BUILD_TWITCH=ON`
+ - Add web pages for OBS with the scene, inventory, automatic map and votes, a
+   control panel, and `advent-hud` to play or replay without a chat.  They only
+   show what the game has already told.  Needs `-DADVENT_BUILD_HUD=ON`
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 

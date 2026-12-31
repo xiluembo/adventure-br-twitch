@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Adventure BR</title>
+<link rel="stylesheet" href="/css/comum.css">
+<link rel="stylesheet" href="/css/hud.css">
+<script type="module" src="/js/hud.js"></script>
+</head>
+<body>
+<main>
+	<section class="quadro" id="q-cena" aria-label="O que há aqui">
+		<div id="fotos"></div>
+		<ul id="objetos" class="coisas"></ul>
+	</section>
+	<section class="quadro" id="q-lugar" aria-label="Lugar"><h1 id="lugar" hidden></h1></section>
+	<section class="quadro" id="q-situacao" aria-label="Situação"><div id="situacao"></div></section>
+	<section class="quadro cartao" id="q-avisos" aria-label="Avisos"><ul id="avisos-lista"></ul></section>
+	<section class="quadro cartao" id="q-texto" aria-label="Texto do jogo"><div id="texto" aria-live="polite"></div></section>
+	<section class="quadro cartao" id="q-mapa" aria-label="Mapa"><div id="mapa"></div></section>
+	<section class="quadro cartao" id="q-votos" aria-labelledby="votos-titulo">
+		<div id="votos">
+			<header><h2 id="votos-titulo"></h2><span id="tempo" role="timer"></span></header>
+			<div id="trilho"><div id="barra"></div></div>
+			<ol id="opcoes"></ol>
+			<p id="recado"></p>
+		</div>
+	</section>
+	<section class="quadro cartao" id="q-inventario" aria-labelledby="inventario-titulo">
+		<h2 id="inventario-titulo">Nas mãos</h2>
+		<ul id="itens" class="coisas"></ul>
+	</section>
+</main>
+</body>
+</html>

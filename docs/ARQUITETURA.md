@@ -6,11 +6,12 @@ O que existe hoje. O desenho completo, com as etapas seguintes, está em
 ```
 apps/cli ─► léxico ─► advent_core (regras) ─┬► falas ─► textos e léxico ─► tela
    ▲       (português)     struct adv_game  │          data/lang/<idioma>/
-   │                                        └► eventos ─► mapa, HUD, conquistas (etapas 6 a 8)
+   │                                        └► eventos ─► mapa, HUD, conquistas (etapa 8)
    └── arquivos, teclado e gravações
 
 chat ─► host (sessão, votação, registro) ─► advent_core ─► host ─► chat
-(Twitch ou simulado)
+(Twitch ou simulado)                │
+                                    └─► hud ─► páginas no OBS, mapa e painel
 ```
 
 | Pasta | Conteúdo |
@@ -19,10 +20,13 @@ chat ─► host (sessão, votação, registro) ─► advent_core ─► host �
 | `data/lang/<idioma>/` | Os textos, por chave; em português, também o vocabulário e o glossário |
 | `apps/cli/` | O terminal: teclado, tela, partidas salvas e gravações |
 | `host/` | O chat jogando, em C++20: votação, modos, moderação e registro. Sem rede e sem relógio |
-| `twitch/` | A ligação com a Twitch, em C++20: login, eventos e envio. Só aqui há rede |
+| `twitch/` | A ligação com a Twitch, em C++20: login, eventos e envio. Só aqui se usa a internet |
 | `apps/twitch/` | O programa que joga no chat |
+| `hud/` | O que o público vê, em C++20: cena, mapa automático e o servidor das páginas |
+| `web/` | As páginas: HTML, CSS e JavaScript, sem etapa de build, e as imagens |
+| `apps/hud/` | Jogar sem chat, ou reproduzir uma expedição, com o HUD |
 | `apps/chatsim/` | O chat no terminal, com público simulado e roteiros |
-| `tools/` | `advtextc`, que confere os textos e o vocabulário e os embute no executável |
+| `tools/` | `advtextc`, que confere os textos e o vocabulário e os embute no executável; `placeholders.py`, que desenha as imagens provisórias |
 | `legacy/` | O original, sem alteração, só como referência dos testes |
 | `tests/` | Ver [Testes](#testes) |
 
@@ -274,6 +278,38 @@ O uso está em [TWITCH.md](TWITCH.md). `Bot` liga as partes, e só ele conhece t
 `ADVENT_BUILD_TWITCH=ON` baixa a cpp-httplib (MIT), com versão e soma fixas, e usa o OpenSSL
 do sistema.
 
+## HUD
+
+O uso está em [HUD.md](HUD.md).
+
+```
+Expedition ─► Step ─► History ─► Scene ─► estado, mapa ─┐
+Session ─► View ────────────────────────► votos, tempo ─┴► Hud ─► Server ─► SSE ─► páginas
+                     painel ◄─ comandos, como se digitados ◄──────────────────────┘
+```
+
+| Classe | Cuida de |
+|---|---|
+| `Scene` | O que o público sabe, montado só com o texto e os eventos visíveis |
+| `Map` | Lugares e caminhos, reconhecidos pelo texto |
+| `History` | A cena de cada ação, para acompanhar `!desfazer` e a retomada |
+| `Server` | Só `127.0.0.1`: arquivos, canais e o painel, com chave |
+| `Hud` | Junta a sessão, a cena e o servidor |
+
+- **O segredo se resolve aqui, e não na página.** O número do local, os anões que ninguém viu e
+  os contadores nunca entram em `Scene`, então não há o que esconder no navegador.
+- **Cada canal chega inteiro.** Uma página que abre no meio, ou reconecta, recebe o estado de
+  agora e está em dia. Os canais públicos são `estado`, `mapa`, `aparencia` e `imagens`; o
+  `painel` só sai com a chave.
+- **O tempo da rodada corre na página.** O servidor manda quanto falta e há quanto tempo o
+  aviso foi feito, e só avisa de novo se o prazo mudar.
+- **O nome das coisas é o do arquivo de imagem**, em `hud/src/names.cpp`. Ele não muda: as
+  imagens de cada um dependem dele.
+- **O painel não tem atalhos.** O que ele manda entra na mesma fila do teclado, e a linha de
+  execução do jogo continua sendo uma só.
+
+`ADVENT_BUILD_HUD=ON` usa a cpp-httplib, a mesma da Twitch, sem precisar do OpenSSL.
+
 ## Diferenças intencionais do original
 
 Além das correções acima, só mudou o que era estrutura, nos dois perfis:
@@ -306,6 +342,7 @@ ctest --preset dev
 | `idioma` | O português equivale ao inglês |
 | `sessao` | A sessão e o registro, e os roteiros de chat |
 | `twitch` | O chat da Twitch, contra um servidor simulado |
+| `hud` | O que as páginas recebem, o servidor e as páginas em um navegador |
 | `terminal` | O executável novo e o original dão a mesma saída, o mesmo código e o mesmo arquivo salvo (só Linux com glibc) |
 
 Os testes `diferencial.*` jogam as duas versões juntas. **A cada pedido de entrada**
@@ -383,9 +420,23 @@ a partir da documentação oficial, que recusa e acusa pedidos fora das regras:
 | `login`, `renovacao`, `revogacao` | Código vencido, chave vencida no meio do jogo, autorização retirada |
 | `queda`, `reconexao`, `mudo` | Queda na votação, troca de servidor, conexão que para sem avisar |
 | `partida`, `moderacao`, `idade`, `recusas`, `outro` | Transmissões curtas |
-| `programa` | O executável, do login ao fim |
+| `programa`, `programa-hud` | O executável, do login ao fim, sem e com o HUD |
 
 Em todos, nenhuma chave pode aparecer no terminal nem no registro.
+
+Os testes `hud`:
+
+| Teste | Casos |
+|---|---|
+| `segredo-*` | 60 situações com 40 partidas cada, de estado oculto sorteado, que recebem as mesmas ordens. Enquanto a tela é a mesma, o que o HUD publica precisa ser idêntico |
+| `trafego` | Uma transmissão agitada, lida como o navegador lê: nada fora do formato previsto |
+| `nomes` | Mesmo texto, mesmo nome e mesma imagem; textos diferentes, imagens diferentes |
+| `cena` | 40 partidas pela caverna toda: inventário, lâmpada e lugar iguais aos do jogo |
+| `historia` | Desfazer e retomar dão a mesma cena e o mesmo mapa |
+| `mapa`, `aparencia` | Regras do mapa, e o que a aparência recusa |
+| `servidor` | Chave, outros sites, caminhos para fora da pasta, excesso de conexões |
+| `programa` | Jogar, retomar e reproduzir sem alterar o registro |
+| `navegador` | As páginas no Chromium: três temas, dois formatos, fundo transparente, painel, teclado e nomes hostis. Pulado sem Node.js e Playwright |
 
 As gravações incluem duas partidas completas: **350 pontos** no `corrigido` e **326**
 no `legado`.

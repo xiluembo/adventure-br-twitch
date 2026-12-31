@@ -1131,13 +1131,13 @@ std::string output_of(const std::string &command)
 }
 
 // O executável de verdade
-void run_program(const std::string &program)
+void run_program(const std::string &program, const std::string &extra)
 {
 	FakeTwitch fake;
-	fs::path dir = clean_directory("programa");
+	fs::path dir = clean_directory(extra.empty() ? "programa" : "programa-hud");
 	std::string start = "\"" + program + "\" --servidor " + fake.url() +
 			    " --cliente cliente-de-teste --credenciais \"" +
-			    to_utf8(dir / "login.json") + "\" --pasta \"" + to_utf8(dir / "jogo") + "\"";
+			    to_utf8(dir / "login.json") + "\" --pasta \"" + to_utf8(dir / "jogo") + "\"" + extra;
 	{
 		std::ofstream(dir / "config.json") << "{ \"modo\": \"direto\" }";
 	}
@@ -1213,7 +1213,7 @@ int main(int argc, char **argv)
 	else if (test == "eco" && argc > 2)
 		run_echo(argv[2]);
 	else if (test == "programa" && argc > 2)
-		run_program(argv[2]);
+		run_program(argv[2], argc > 3 ? std::string(" ") + argv[3] : "");
 	else
 		return 2;
 	return failures != 0;
