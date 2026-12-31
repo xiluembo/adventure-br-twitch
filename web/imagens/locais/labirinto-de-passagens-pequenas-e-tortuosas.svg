@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs></defs>
+<rect x="0" y="0" width="1600" height="900" fill="#2a1822"/>
+<path d="M1673 722L1620 766L1544 789L1456 770L1450 722L1476 668L1544 665L1623 673Z" fill="#3c2330"/>
+<path d="M1120 744L1099 796L980 838L859 801L861 744L873 675L980 653L1074 692Z" fill="#39212d"/>
+<path d="M226 561L204 614L124 619L39 605L23 561L49 508L124 495L187 512Z" fill="#341e2a"/>
+<path d="M883 462L842 511L762 524L688 511L665 462L682 402L762 392L853 411Z" fill="#452838"/>
+<path d="M369 229L366 264L298 289L230 261L199 229L228 192L298 181L366 189Z" fill="#422635"/>
+<path d="M1321 668L1295 741L1147 782L989 765L935 668L1024 574L1147 569L1274 592Z" fill="#3c2230"/>
+<path d="M331 123L281 165L230 167L173 162L149 123L176 89L230 68L295 92Z" fill="#442736"/>
+<path d="M455 149L380 222L283 234L170 209L109 149L179 90L283 68L401 86Z" fill="#3c2330"/>
+<ellipse cx="415" cy="645" rx="151" ry="128" fill="#27161f"/>
+<ellipse cx="423" cy="655" rx="127" ry="110" fill="#0a0608"/>
+<ellipse cx="1011" cy="284" rx="146" ry="140" fill="#27161f"/>
+<ellipse cx="1019" cy="294" rx="123" ry="120" fill="#0a0608"/>
+<ellipse cx="583" cy="425" rx="148" ry="92" fill="#27161f"/>
+<ellipse cx="591" cy="435" rx="124" ry="79" fill="#0a0608"/>
+<ellipse cx="581" cy="214" rx="166" ry="141" fill="#27161f"/>
+<ellipse cx="589" cy="224" rx="139" ry="122" fill="#0a0608"/>
+<ellipse cx="1316" cy="622" rx="122" ry="121" fill="#27161f"/>
+<ellipse cx="1324" cy="632" rx="103" ry="104" fill="#0a0608"/>
+<ellipse cx="546" cy="712" rx="149" ry="117" fill="#27161f"/>
+<ellipse cx="554" cy="722" rx="125" ry="100" fill="#0a0608"/>
+<ellipse cx="1316" cy="593" rx="167" ry="149" fill="#27161f"/>
+<ellipse cx="1324" cy="603" rx="140" ry="128" fill="#0a0608"/>
+<ellipse cx="620" cy="436" rx="82" ry="104" fill="#27161f"/>
+<ellipse cx="628" cy="446" rx="69" ry="90" fill="#0a0608"/>
+<path d="M0 386S1104 292 87 492S1269 133 825 155S726 384 388 242" fill="none" stroke="#8e5264" stroke-width="26" stroke-linecap="round" opacity=".45"/>
+</svg>

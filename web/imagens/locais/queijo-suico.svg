@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs><radialGradient id="g0"><stop offset="0" stop-color="#e8d773" stop-opacity="0.75"/><stop offset="1" stop-color="#e8d773" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="0" width="1600" height="900" fill="#a97f2d"/>
+<ellipse cx="800" cy="470" rx="765" ry="765" fill="url(#g0)"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM1379 470L1446 542L1283 585L1253 652L1138 693L1040 757L875 752L730 731L604 705L422 719L331 659L235 605L148 543L247 470L222 405L260 341L291 265L482 260L575 201L718 162L882 164L1041 182L1184 217L1269 281L1338 342L1388 404Z" fill="#694f1c"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM1655 470L1668 567L1615 665L1463 737L1340 826L1073 797L915 899L688 891L469 867L319 787L218 704L123 632L-124 574L-14 470L40 385L-62 264L73 177L348 173L484 92L687 47L900 96L1136 67L1302 139L1423 219L1516 299L1650 375Z" fill="#564117"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM1861 470L1989 603L1687 682L1544 770L1396 863L1170 913L939 991L668 964L358 1000L87 940L-92 829L-99 685L-369 601L-222 470L-365 339L-175 237L11 152L196 72L366 -50L661 -52L927 -6L1202 -12L1479 23L1677 117L1832 224L1921 344Z" fill="#443312"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM2268 470L2111 617L1963 748L1747 851L1601 998L1285 1051L971 1109L652 1023L288 1084L75 948L-245 891L-540 790L-660 634L-440 470L-450 330L-509 158L-154 86L-54 -93L323 -102L637 -140L952 -99L1237 -54L1628 -75L1946 9L2028 177L2136 320Z" fill="#31250d"/>
+<path d="M0 661L91 668L193 661L278 677L389 667L467 664L565 673L666 676L766 665L860 666L946 680L1049 681L1117 657L1224 660L1318 667L1421 674L1507 667L1600 674L1600 900L0 900Z" fill="#34270e"/>
+<path d="M995 729L969 748L940 757L908 747L887 729L901 709L940 699L968 706Z" fill="#3a2b0f"/>
+<path d="M1477 778L1469 797L1441 804L1414 795L1405 778L1417 759L1441 756L1474 757Z" fill="#493613"/>
+<path d="M153 807L150 826L114 833L85 825L79 807L89 787L114 779L150 789Z" fill="#453412"/>
+<ellipse cx="1480" cy="738" rx="58" ry="75" fill="#443312"/>
+<ellipse cx="1488" cy="748" rx="49" ry="64" fill="#201809"/>
+<ellipse cx="1152" cy="420" rx="88" ry="34" fill="#443312"/>
+<ellipse cx="1160" cy="430" rx="74" ry="29" fill="#201809"/>
+<ellipse cx="506" cy="550" rx="43" ry="54" fill="#443312"/>
+<ellipse cx="514" cy="560" rx="36" ry="46" fill="#201809"/>
+<ellipse cx="174" cy="596" rx="74" ry="57" fill="#443312"/>
+<ellipse cx="182" cy="606" rx="62" ry="49" fill="#201809"/>
+<ellipse cx="1033" cy="115" rx="63" ry="81" fill="#443312"/>
+<ellipse cx="1041" cy="125" rx="53" ry="70" fill="#201809"/>
+<ellipse cx="110" cy="444" rx="57" ry="83" fill="#443312"/>
+<ellipse cx="118" cy="454" rx="48" ry="72" fill="#201809"/>
+<ellipse cx="527" cy="797" rx="42" ry="58" fill="#443312"/>
+<ellipse cx="535" cy="807" rx="35" ry="50" fill="#201809"/>
+<ellipse cx="580" cy="693" rx="62" ry="53" fill="#443312"/>
+<ellipse cx="588" cy="703" rx="52" ry="46" fill="#201809"/>
+<ellipse cx="1270" cy="682" rx="87" ry="52" fill="#443312"/>
+<ellipse cx="1278" cy="692" rx="73" ry="45" fill="#201809"/>
+<ellipse cx="439" cy="767" rx="34" ry="43" fill="#443312"/>
+<ellipse cx="447" cy="777" rx="29" ry="37" fill="#201809"/>
+<ellipse cx="174" cy="130" rx="50" ry="31" fill="#443312"/>
+<ellipse cx="182" cy="140" rx="42" ry="27" fill="#201809"/>
+<ellipse cx="645" cy="420" rx="50" ry="37" fill="#443312"/>
+<ellipse cx="653" cy="430" rx="42" ry="32" fill="#201809"/>
+<ellipse cx="1271" cy="308" rx="64" ry="26" fill="#443312"/>
+<ellipse cx="1279" cy="318" rx="53" ry="22" fill="#201809"/>
+<ellipse cx="1275" cy="620" rx="29" ry="35" fill="#443312"/>
+<ellipse cx="1283" cy="630" rx="25" ry="30" fill="#201809"/>
+<ellipse cx="996" cy="659" rx="79" ry="75" fill="#443312"/>
+<ellipse cx="1004" cy="669" rx="66" ry="64" fill="#201809"/>
+<ellipse cx="1371" cy="172" rx="65" ry="41" fill="#443312"/>
+<ellipse cx="1379" cy="182" rx="55" ry="35" fill="#201809"/>
+<ellipse cx="1077" cy="123" rx="60" ry="70" fill="#443312"/>
+<ellipse cx="1085" cy="133" rx="51" ry="60" fill="#201809"/>
+<ellipse cx="1244" cy="764" rx="57" ry="31" fill="#443312"/>
+<ellipse cx="1252" cy="774" rx="48" ry="27" fill="#201809"/>
+<ellipse cx="197" cy="687" rx="44" ry="70" fill="#443312"/>
+<ellipse cx="205" cy="697" rx="37" ry="60" fill="#201809"/>
+<ellipse cx="126" cy="461" rx="62" ry="65" fill="#443312"/>
+<ellipse cx="134" cy="471" rx="52" ry="56" fill="#201809"/>
+</svg>

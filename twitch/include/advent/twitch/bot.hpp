@@ -24,6 +24,9 @@ struct Config {
 	std::string client = default_client;
 	std::string channel; // vazio: o da própria conta
 	std::filesystem::path credentials;
+
+	// Para o HUD: a sessão e o que ela disse. O último diz se o relógio dela está andando.
+	std::function<void(const Session &, const std::vector<Output> &, bool)> watch;
 };
 
 class Bot {

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Painel — Adventure BR</title>
+<link rel="stylesheet" href="/css/comum.css">
+<link rel="stylesheet" href="/css/pagina.css">
+<script type="module" src="/js/painel.js"></script>
+</head>
+<body class="pagina-painel">
+<p id="problema" role="alert" hidden></p>
+<main id="painel" hidden>
+	<section class="jogo" aria-label="Jogo">
+		<header>
+			<h1 id="lugar">…</h1>
+			<p id="fase"></p>
+		</header>
+		<div id="texto" aria-live="polite" tabindex="0"></div>
+		<form id="jogar">
+			<label for="acao">Escrever como streamer</label>
+			<div class="linha">
+				<input id="acao" maxlength="200" autocomplete="off" placeholder="norte, pegar lâmpada, !desfazer 2">
+				<button>Enviar</button>
+				<button type="button" id="forcar" title="Faz agora, sem votação">Forçar</button>
+			</div>
+		</form>
+	</section>
+
+	<section aria-labelledby="t-votos">
+		<h2 id="t-votos">Votação <span id="tempo"></span></h2>
+		<div id="decisao" class="botoes" hidden></div>
+		<ol id="votos"></ol>
+		<div class="botoes">
+			<button data-manda="!apurar">Apurar agora</button>
+			<button data-manda="!vetar">Cancelar rodada</button>
+		</div>
+	</section>
+
+	<section aria-labelledby="t-partida">
+		<h2 id="t-partida">Partida</h2>
+		<div class="botoes">
+			<button id="pausa">Pausar</button>
+			<button id="desfazer" data-manda="!desfazer 1">Desfazer 1 ação</button>
+			<button data-manda="!votar">Perguntar ao chat se recomeça</button>
+			<button id="reiniciar" class="cuidado">Começar outra expedição</button>
+		</div>
+		<div class="campos">
+			<label>Modo
+				<select id="modo">
+					<option value="democracia">Democracia</option>
+					<option value="direto">Direto</option>
+					<option value="rodizio">Rodízio</option>
+					<option value="sorteio">Sorteio</option>
+					<option value="streamer">Streamer escolhe</option>
+				</select>
+			</label>
+			<form id="rodada"><label>Rodada, em segundos
+				<input type="number" min="1" max="3600" required></label><button>Mudar</button></form>
+		</div>
+	</section>
+
+	<section aria-labelledby="t-moderacao">
+		<h2 id="t-moderacao">Moderação</h2>
+		<form class="linha" data-ordem="!bloquear"><label>Bloquear pessoa <input maxlength="60" required></label><button>Bloquear</button></form>
+		<ul id="bloqueados" class="fichas"></ul>
+		<form class="linha" data-ordem="!proibir"><label>Proibir palavra <input maxlength="60" required></label><button>Proibir</button></form>
+		<ul id="proibidas" class="fichas"></ul>
+	</section>
+
+	<section aria-labelledby="t-avisos">
+		<h2 id="t-avisos">Avisos</h2>
+		<ul id="avisos" aria-live="polite"></ul>
+		<details><summary>Problemas do programa (<span id="problemas">0</span>)</summary><ul id="registro"></ul></details>
+	</section>
+
+	<section class="aparencia" aria-labelledby="t-aparencia">
+		<details id="aparencia">
+			<summary><h2 id="t-aparencia">Aparência do HUD</h2></summary>
+			<div class="campos">
+				<label>Tema
+					<select id="tema">
+						<option value="noite">Noite</option>
+						<option value="pergaminho">Pergaminho</option>
+						<option value="contraste">Alto contraste</option>
+					</select>
+				</label>
+				<label>Tamanho das letras <input id="letra" type="range" min="60" max="200" step="5"> <output id="letra-valor"></output></label>
+				<label><input id="movimento" type="checkbox"> Animações</label>
+				<label><input id="nomes" type="checkbox"> Nomes de quem votou</label>
+				<label>Formato
+					<select id="formato">
+						<option value="horizontal">Horizontal, 16:9</option>
+						<option value="vertical">Vertical, 9:16</option>
+					</select>
+				</label>
+				<button id="recarregar">Recarregar imagens</button>
+			</div>
+			<p class="nota">Arraste os quadros, ou escolha um e use as setas. Com Shift, as setas mudam o
+				tamanho. Sem o quadro "Cena", o fundo do HUD fica transparente.</p>
+			<div id="quadros" class="fichas"></div>
+			<div id="previa"><iframe title="Prévia do HUD" tabindex="-1"></iframe><div id="moldes"></div></div>
+			<p id="erro-aparencia" role="alert"></p>
+		</details>
+	</section>
+</main>
+</body>
+</html>

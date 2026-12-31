@@ -1,0 +1,74 @@
+/* Tudo em proporção da tela: o mesmo desenho em 1280 ou em 3840 de largura.
+   O fundo é transparente, para o OBS mostrar o que estiver atrás. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { container-type: size; color: var(--texto); font-family: var(--lisa); opacity: 0; }
+body[data-pronto] { opacity: 1; }
+main { position: absolute; inset: 0; font-size: calc(var(--letra, 1) * 1.18cqw); }
+[data-formato="vertical"] main { font-size: calc(var(--letra, 1) * 2.35cqw); }
+
+.quadro { position: absolute; overflow: hidden; }
+.cartao {
+	background: var(--fundo); border: var(--fio) solid var(--linha); border-radius: .7em;
+	padding: .8em 1em;
+}
+h2 { font-size: .95em; font-weight: 600; color: var(--destaque); }
+
+#fotos, #fotos img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fotos img { object-fit: cover; animation: surgir .6s; }
+@keyframes surgir { from { opacity: 0; } }
+[data-movimento="nao"] * { animation: none !important; transition: none !important; }
+
+#lugar {
+	font: 700 2.3em/1.15 var(--serifa); text-shadow: var(--sombra); text-wrap: balance;
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+[data-formato="vertical"] #lugar { font-size: 1.8em; }
+:is([data-tema="pergaminho"], [data-cena="nao"]) :is(#lugar, #situacao li) { background: var(--fundo); border-radius: .3em; padding: .05em .4em; text-shadow: none; width: fit-content; }
+[data-tema="contraste"] :is(#lugar, #situacao li) { background: #000; padding: .05em .3em; text-shadow: none; width: fit-content; max-width: 100%; }
+
+#situacao ul { display: flex; flex-wrap: wrap; gap: .3em 1.3em; align-items: center; text-shadow: var(--sombra); }
+#situacao li { display: flex; align-items: center; gap: .35em; }
+#situacao img { width: 1.6em; height: 1.6em; }
+.lampada.fraca, .lampada.gasta, .perigo { color: var(--perigo); font-weight: 700; }
+.discreto { color: var(--apagado); }
+
+.coisas { display: flex; flex-wrap: wrap; gap: .35em 1em; }
+.coisas li { display: flex; align-items: center; gap: .4em; }
+/* O contorno claro separa o desenho escuro do fundo escuro */
+:is(.coisas, #situacao) img { filter: drop-shadow(0 0 .06em rgb(255 255 255 / .8)); }
+.coisas img { width: 2em; height: 2em; flex: none; }
+#objetos { position: absolute; left: 2cqw; top: 19cqh; width: 60cqw; }
+#objetos li { background: var(--fundo); border: var(--fio) solid var(--linha); border-radius: 2em; padding: .2em .9em .2em .4em; }
+[data-formato="vertical"] #objetos { left: 3cqw; top: 10cqh; width: 94cqw; }
+#itens { margin-top: .5em; }
+
+#texto {
+	--ajuste: 1; height: 100%; overflow: hidden;
+	font: calc(1.32em * var(--ajuste))/1.42 var(--serifa); white-space: pre-line;
+}
+#texto p + p { margin-top: .55em; }
+.acao { color: var(--destaque); font-family: var(--lisa); font-weight: 600; font-size: .85em; }
+.acao::before { content: "› "; }
+
+#q-avisos { display: flex; flex-direction: column; padding-block: .5em; }
+#avisos-lista { margin-top: auto; }
+#avisos-lista li { line-height: 1.35; color: var(--apagado); overflow-wrap: anywhere; }
+#avisos-lista li:last-child { color: var(--texto); }
+
+#q-mapa { padding: 0; }
+#mapa { width: 100%; height: 100%; }
+
+#votos header { display: flex; justify-content: space-between; }
+#tempo { font-variant-numeric: tabular-nums; font-weight: 700; }
+#trilho { height: .3em; margin: .35em 0 .5em; border-radius: 1em; overflow: hidden; background: var(--linha); }
+#barra { height: 100%; background: var(--destaque); transform-origin: left; transform: scaleX(0); transition: transform .25s linear; }
+#opcoes li {
+	position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 1em; isolation: isolate;
+	padding: .25em .6em; margin-bottom: .3em; border-radius: .4em; overflow: hidden; border: var(--fio) solid var(--linha);
+}
+#opcoes i { position: absolute; inset: 0 auto 0 0; z-index: -1; background: var(--destaque); opacity: .26; transition: width .3s; }
+[data-tema="contraste"] #opcoes i { opacity: .4; }
+#opcoes b { font-weight: 600; }
+#opcoes .primeiro b { font-weight: 800; }
+#opcoes span { font-variant-numeric: tabular-nums; font-weight: 700; }
+#opcoes small { grid-column: 1 / -1; color: var(--apagado); font-size: .78em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

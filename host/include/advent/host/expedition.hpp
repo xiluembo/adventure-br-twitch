@@ -31,6 +31,22 @@ struct Reply {
 	bool needs_action = false;     // "O que você quer fazer com a lâmpada?"
 };
 
+// O que mudou na partida, para quem a acompanha: o HUD e, depois, o diário. Retomar uma
+// expedição conta todos os passos dela de novo, na mesma ordem.
+struct Step {
+	enum class Kind {
+		began,    // reply é o começo do jogo
+		played,
+		undone,   // reply é a resposta de antes das ações desfeitas
+		restored  // continuou de um instantâneo: não se sabe o que veio antes
+	};
+	Kind kind;
+	std::string label;    // a ação, nas formas principais; "" se foi automática
+	const Reply &reply;
+	const adv_game &game; // tem o que o público não pode saber
+	std::size_t back = 0; // ações desfeitas
+};
+
 class Expedition {
 public:
 	// Quantas entradas dá para desfazer. Mudar o número invalida registros antigos.
@@ -43,6 +59,7 @@ public:
 		int checkpoint_every = 25; // entradas entre dois instantâneos
 		bool sync = true;          // esperar o disco a cada entrada
 		std::function<std::int64_t()> wall; // segundos desde 1970
+		std::function<void(const Step &)> watch;
 	};
 
 	struct Recovery {
@@ -92,6 +109,8 @@ private:
 
 	void write(nlohmann::json line);
 	void remember();
+	void tell(Step::Kind kind, const std::string &label = "", std::size_t back = 0);
+	std::string label_of(const std::string &line, const std::string &said) const;
 	bool replay(const nlohmann::json &line);
 };
 

@@ -472,11 +472,15 @@ void Bot::send()
 
 void Bot::show()
 {
-	for (const auto &out : session_.take_output()) {
+	auto said = session_.take_output();
+
+	for (const auto &out : said) {
 		print_(out.kind == Output::Kind::game ? "\n" + out.text + "\n" : "** " + out.text);
 		if (out.kind != Output::Kind::log && !outbox_.push(out.text))
 			print_("Fila cheia: uma mensagem antiga não foi para o chat.");
 	}
+	if (started_ && config_.watch)
+		config_.watch(session_, said, link_.up());
 }
 
 // ---- Tempo ----

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mapa — Adventure BR</title>
+<link rel="stylesheet" href="/css/comum.css">
+<link rel="stylesheet" href="/css/pagina.css">
+<script type="module" src="/js/pagina-mapa.js"></script>
+</head>
+<body class="pagina-mapa">
+<header>
+	<h1>Mapa da expedição</h1>
+	<div class="botoes">
+		<button id="mais" aria-label="Aproximar">+</button>
+		<button id="menos" aria-label="Afastar">−</button>
+		<button id="tudo">Ver tudo</button>
+		<button id="aqui">Onde estamos</button>
+	</div>
+</header>
+<main>
+	<div id="mapa"></div>
+	<aside>
+		<h2 id="nome">Escolha um lugar</h2>
+		<ul id="saidas" aria-live="polite"><li>As saídas que já foram usadas aparecem aqui.</li></ul>
+		<details><summary>Lista de lugares</summary><ul id="lista"></ul></details>
+		<p class="nota">O mapa se desenha sozinho, com o que o jogo já mostrou. A posição de cada
+			lugar é aproximada: na caverna, ir e voltar nem sempre são direções opostas.</p>
+	</aside>
+</main>
+</body>
+</html>

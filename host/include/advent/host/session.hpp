@@ -44,6 +44,7 @@ struct View {
 	struct Line {
 		std::string label;
 		std::size_t votes;
+		std::vector<std::string> voters; // nomes, em ordem de voto
 	};
 	Phase phase = Phase::playing;
 	Mode mode = Mode::democracy;
@@ -60,6 +61,7 @@ public:
 		std::function<std::uint32_t()> seed;  // uma nova a cada chamada
 		std::function<std::int64_t()> wall;   // segundos desde 1970; pode faltar
 		bool sync = true;                     // esperar o disco
+		std::function<void(const Step &)> watch; // cada passo da partida; pode faltar
 	};
 
 	// directory guarda uma expedição por arquivo, e o estado da sessão
@@ -83,6 +85,9 @@ public:
 	void close(); // encerramento normal: grava um instantâneo
 
 	const Expedition &expedition() const { return *expedition_; }
+	const Settings &settings() const { return settings_; }
+	std::vector<std::string> blocked() const;   // nomes
+	std::vector<std::string> forbidden() const; // palavras
 
 private:
 	struct Person {

@@ -1,0 +1,66 @@
+/* O painel e a página do mapa */
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--papel); color: var(--texto); font: 15px/1.45 var(--lisa); }
+h1 { font: 700 1.5rem/1.2 var(--serifa); }
+h2 { font-size: 1rem; }
+button, input, select {
+	font: inherit; color: inherit; background: transparent; border: 1px solid var(--apagado); border-radius: 6px;
+	padding: .35em .7em; min-width: 0;
+}
+option { color: #111; background: #fff; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--destaque); color: var(--destaque); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+input::placeholder { color: var(--apagado); opacity: 1; }
+summary { cursor: pointer; }
+.nota { color: var(--apagado); font-size: .92em; }
+.botoes, .campos, .fichas, .linha { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+.campos { gap: .7em 1.4em; }
+.cuidado { border-color: var(--perigo); color: var(--perigo); }
+#problema { position: sticky; top: 0; z-index: 9; padding: .7em 1.2em; background: var(--papel); color: var(--perigo); border-bottom: 2px solid var(--perigo); font-weight: 600; }
+
+.pagina-painel main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.6rem 2.2rem; padding: 1.2rem; max-width: 90rem; margin: auto; }
+.pagina-painel section { display: grid; gap: .7rem; align-content: start; min-width: 0; }
+.pagina-painel .jogo, .pagina-painel .aparencia { grid-column: 1 / -1; }
+#texto { max-height: 15rem; overflow: auto; font: 1.08rem/1.5 var(--serifa); white-space: pre-line; max-width: 46rem; }
+#texto p + p { margin-top: .6em; }
+#fase { color: var(--apagado); }
+#jogar { display: grid; gap: .3rem; max-width: 46rem; }
+#jogar input { flex: 1 1 12rem; }
+#tempo { color: var(--destaque); font-variant-numeric: tabular-nums; }
+#votos li:not(.nota) { display: flex; gap: .6em; align-items: center; padding: .3em 0; border-bottom: 1px solid var(--linha); }
+#votos b { flex: 1; overflow-wrap: anywhere; }
+#votos span { font-variant-numeric: tabular-nums; }
+form.linha label { flex: 1 1 11rem; display: grid; }
+form.linha { align-items: end; }
+#rodada { display: flex; gap: .5em; align-items: center; }
+#rodada input { width: 5em; }
+.fichas li { border: 1px solid var(--linha); border-radius: 2em; padding: .1em .2em .1em .8em; }
+.fichas li button { border: 0; padding: .1em .5em; }
+#avisos li, #registro li { padding: .25em 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+#aparencia summary h2 { display: inline; }
+#aparencia[open] { display: grid; gap: .8rem; }
+#aparencia > * + * { margin-top: .8rem; }
+#previa { position: relative; width: 100%; max-width: 70rem; aspect-ratio: 16 / 9; border: 1px solid var(--linha);
+	background: repeating-conic-gradient(#777 0 25%, #999 0 50%) 0 0 / 24px 24px; }
+#previa[data-formato="vertical"] { aspect-ratio: 9 / 16; max-width: 30rem; }
+#previa iframe { width: 100%; height: 100%; border: 0; display: block; color-scheme: normal; }
+#moldes { position: absolute; inset: 0; }
+.molde { position: absolute; border: 2px dashed #ffb84d; cursor: move; touch-action: none; }
+.molde span { position: absolute; right: 0; top: 0; background: #ffb84d; color: #17120a; font-size: 12px; padding: 0 .4em; }
+.molde i { position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; background: #ffb84d; cursor: nwse-resize; }
+
+.pagina-mapa { height: 100vh; display: flex; flex-direction: column; }
+.pagina-mapa header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem; padding: .8rem 1.2rem; }
+.pagina-mapa main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 19rem; }
+#mapa { min-width: 0; min-height: 0; border-top: 1px solid var(--linha); }
+#mapa .mapa { cursor: grab; touch-action: none; }
+.pagina-mapa .lugar { cursor: pointer; }
+.pagina-mapa aside { overflow: auto; padding: 1rem 1.2rem; border-top: 1px solid var(--linha); border-left: 1px solid var(--linha); display: grid; gap: .8rem; align-content: start; }
+#lista button { border: 0; padding: .2em 0; text-align: left; }
+#lista [aria-current] { color: var(--destaque); font-weight: 700; }
+@media (max-width: 44rem) {
+	.pagina-mapa main { grid-template-columns: 1fr; grid-template-rows: 3fr 2fr; }
+	.pagina-mapa aside { border-left: 0; }
+}

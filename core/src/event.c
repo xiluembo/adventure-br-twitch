@@ -29,6 +29,8 @@ int adv_place_look(int loc, enum adv_look_mode mode)
 		return mode == ADV_LOOK_SHORT ? 141 : loc; /* floresta */
 	case 35: case 110:
 		return mode == ADV_LOOK_SHORT ? 142 : loc; /* janelas */
+	case 40: case 59:
+		return 40; /* os dois sentidos da passagem ao norte das Névoas */
 	}
 	return loc;
 }
@@ -63,6 +65,12 @@ static void send(struct vm *v, enum adv_event_kind kind, int visible, int a,
 	v->out->event(v->out->ctx, &e);
 }
 
+static int lit(const struct adv_game *g, int loc)
+{
+	return (adv_cond_at(loc) & LIGHT) ||
+	       (g->prop[LAMP] == 1 && (g->place[LAMP] == loc || adv_toting(g, LAMP)));
+}
+
 /* O jogador vê o objeto agora? Durante "look", loc é 0 por um instante. */
 static int in_view(const struct adv_game *g, int obj)
 {
@@ -70,10 +78,7 @@ static int in_view(const struct adv_game *g, int obj)
 
 	if (adv_toting(g, obj))
 		return 1;
-	if (g->place[obj] != loc && g->fixed[obj] != loc)
-		return 0;
-	return (adv_cond_at(loc) & LIGHT) ||
-	       (g->prop[LAMP] == 1 && (g->place[LAMP] == loc || adv_toting(g, LAMP)));
+	return (g->place[obj] == loc || g->fixed[obj] == loc) && lit(g, loc);
 }
 
 /*
@@ -91,6 +96,8 @@ void adv_sync(struct vm *v)
 	for (i = 1; i < ADV_MAXOBJ; ++i) {
 		int from = was->place[i], to = g->place[i];
 		int here = g->loc ? g->loc : g->newloc;
+		int before = from == here || was->fixed[i] == here;
+		int after = to == here || g->fixed[i] == here;
 
 		if (from != to) {
 			send(v, ADV_EV_OBJECT_MOVED, 0, i, to, from);
@@ -102,6 +109,9 @@ void adv_sync(struct vm *v)
 		}
 		if (was->fixed[i] != g->fixed[i])
 			send(v, ADV_EV_OBJECT_FIXED, 0, i, g->fixed[i], was->fixed[i]);
+		if (before != after && from != -1 && to != -1 && !v->quiet && lit(g, here))
+			send(v, after ? ADV_EV_OBJECT_APPEARED : ADV_EV_OBJECT_VANISHED,
+			     1, i, 0, 0);
 		if (was->prop[i] != g->prop[i]) {
 			int seen = g->prop[i] >= 0 && !v->quiet && in_view(g, i);
 

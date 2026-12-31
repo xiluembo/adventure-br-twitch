@@ -340,6 +340,7 @@ static void run_robust(int sessions, int first)
 struct replica {
 	int32_t place[ADV_MAXOBJ], fixed[ADV_MAXOBJ], prop[ADV_MAXOBJ];
 	int     held[ADV_MAXOBJ]; /* só pelos eventos visíveis */
+	int     view[ADV_MAXOBJ]; /* no local; só pelos eventos visíveis */
 	int     loc;
 	int32_t dloc[ADV_DWARVES];
 };
@@ -353,6 +354,7 @@ static void replica_start(struct replica *r, const struct adv_game *g)
 	memcpy(r->prop, g->prop, sizeof(r->prop));
 	for (i = 0; i < ADV_MAXOBJ; ++i)
 		r->held[i] = g->place[i] == -1;
+	memset(r->view, 0, sizeof(r->view));
 	r->loc = g->loc;
 	memcpy(r->dloc, g->dloc, sizeof(r->dloc));
 }
@@ -375,11 +377,26 @@ static void replica_event(struct replica *r, const struct adv_event *e)
 	case ADV_EV_OBJECT_TAKEN:
 		CHECK(e->visible && !r->held[e->a]);
 		r->held[e->a] = 1;
+		r->view[e->a] = 0;
 		break;
 	case ADV_EV_OBJECT_DROPPED:
 	case ADV_EV_OBJECT_LOST:
 		CHECK(e->visible && r->held[e->a]);
 		r->held[e->a] = 0;
+		r->view[e->a] = e->kind == ADV_EV_OBJECT_DROPPED;
+		break;
+	case ADV_EV_DEATH:
+	case ADV_EV_LOCATION_DESCRIBED:
+		memset(r->view, 0, sizeof(r->view));
+			break;
+	case ADV_EV_OBJECT_VANISHED:
+		CHECK(e->visible);
+		r->view[e->a] = 0;
+		break;
+	case ADV_EV_OBJECT_APPEARED:
+	case ADV_EV_OBJECT_SEEN:
+		CHECK(e->visible);
+		r->view[e->a] = 1;
 		break;
 	case ADV_EV_DWARF_MOVED:
 		CHECK(!e->visible && r->dloc[e->a] == e->c);
@@ -424,6 +441,10 @@ static void run_events(int sessions, int first)
 				CHECK(!p.ev[i].visible || info->may_be_visible);
 				replica_event(&r, &p.ev[i]);
 			}
+			/* com a caverna fechando, coisas somem sem o texto contar */
+			for (i = 1; i < ADV_MAXOBJ && !p.g.closing; ++i)
+				CHECK(!r.view[i] || !p.g.loc ||
+				      p.g.place[i] == p.g.loc || p.g.fixed[i] == p.g.loc);
 			for (i = 1; i < ADV_MAXOBJ; ++i)
 				CHECK(r.place[i] == p.g.place[i] &&
 				      r.fixed[i] == p.g.fixed[i] &&
@@ -539,9 +560,16 @@ static void run_silent(void)
 
 /* ---- identidade dos lugares ---------------------------------------------- */
 
-/* Iguais, a não ser pelo ponto final */
+/* Iguais, a não ser pelo ponto final, ou pelo erro de digitação no local 59 */
 static int same_text(const char *a, const char *b)
 {
+	const char *slip = strstr(b, "paralled");
+
+	if (slip && strncmp(a, b, (size_t)(slip - b)) == 0 &&
+	    strcmp(a + (slip - b) + 8, slip + 8) == 0)
+		return 1;
+	if (strstr(a, "paralled") && !slip)
+		return same_text(b, a);
 	size_t n = strcspn(a, ".\n"), m = strcspn(b, ".\n");
 
 	if (strcmp(a, b) == 0)

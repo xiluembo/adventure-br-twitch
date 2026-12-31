@@ -23,6 +23,7 @@ O que você escreve vale como o streamer. Para falar por outra pessoa, use
 | `--nova` | Começa outra expedição, em vez de retomar a última |
 | `--semente <n>` | Repete a sorte |
 | `--roteiro <arquivo>` | Executa um roteiro, sem esperar o tempo passar |
+| `--hud` | Mostra o jogo em páginas, com um painel: ver [HUD.md](HUD.md) |
 | `--config-padrao` | Mostra a configuração padrão |
 
 ## O que conta como comando

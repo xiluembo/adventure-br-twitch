@@ -1,19 +1,13 @@
 // Um chat de mentira no terminal: serve para jogar, testar configurações e ensaiar uma
 // transmissão sem a Twitch.
 #include <chrono>
-#include <condition_variable>
 #include <cstdio>
-#include <cstring>
 #include <iterator>
-#include <mutex>
-#include <queue>
 #include <thread>
 
+#include "../common/hud_options.hpp"
+#include "../common/inbox.hpp"
 #include "chat.hpp"
-
-extern "C" {
-#include "console.h"
-}
 
 namespace {
 
@@ -31,35 +25,8 @@ const char usage[] =
 	"  --nova               começa outra expedição em vez de retomar a última\n"
 	"  --semente <n>        repete a sorte\n"
 	"  --roteiro <arquivo>  executa um roteiro, sem esperar o tempo passar\n"
-	"  --config-padrao      mostra a configuração padrão\n";
-
-// O teclado em outra linha de execução, para os prazos correrem enquanto ninguém escreve
-struct Keyboard {
-	std::mutex mutex;
-	std::condition_variable ready;
-	std::queue<std::string> lines;
-	bool ended = false;
-
-	void listen()
-	{
-		char line[1024];
-
-		while (console_gets(line, sizeof(line))) {
-			std::lock_guard lock(mutex);
-
-			line[std::strcspn(line, "\r\n")] = '\0';
-			lines.emplace(line);
-			ready.notify_one();
-			if (lines.back() == "@sair")
-				return;
-		}
-
-		std::lock_guard lock(mutex);
-
-		ended = true;
-		ready.notify_one();
-	}
-};
+	"  --config-padrao      mostra a configuração padrão\n"
+	"\n" ADVENT_HUD_USAGE;
 
 Millis now()
 {
@@ -68,16 +35,18 @@ Millis now()
 	return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
-void show(Session &session)
+void show(Session &session, HudOptions &hud)
 {
-	for (const auto &out : session.take_output())
+	auto said = session.take_output();
+
+	for (const auto &out : said)
 		chatsim::print(out);
 	std::fflush(stdout);
+	hud.update(session, said);
 }
 
-int live(Session &session, int people, bool fresh)
+int live(Session &session, int people, bool fresh, Inbox &inbox, HudOptions &hud)
 {
-	Keyboard keyboard;
 	chatsim::Chat chat;
 	std::optional<chatsim::Crowd> crowd;
 	Millis begin = now();
@@ -85,44 +54,27 @@ int live(Session &session, int people, bool fresh)
 	if (people > 0)
 		crowd.emplace(people, static_cast<std::uint32_t>(begin));
 	session.start(0, fresh);
-	show(session);
+	show(session, hud);
 
-	std::thread reader([&] { keyboard.listen(); });
+	std::thread reader([&] { inbox.listen(); });
 
 	for (;;) {
 		std::optional<Millis> until = session.deadline();
-		std::string line;
-		bool typed = false;
 
 		if (crowd && (!until || crowd->next() < *until))
 			until = crowd->next();
-		{
-			std::unique_lock lock(keyboard.mutex);
-			auto awake = [&] { return !keyboard.lines.empty() || keyboard.ended; };
+		if (until)
+			*until = std::max<Millis>(0, *until - (now() - begin));
 
-			if (until)
-				keyboard.ready.wait_for(
-					lock, std::chrono::milliseconds(*until - (now() - begin)),
-					awake);
-			else
-				keyboard.ready.wait(lock, awake);
-			if (!keyboard.lines.empty()) {
-				line = std::move(keyboard.lines.front());
-				keyboard.lines.pop();
-				typed = true;
-			} else if (keyboard.ended) {
-				break;
-			}
-		}
-
+		auto line = inbox.next(until);
 		Millis at = now() - begin;
 
-		if (typed && line == "@sair")
+		if (line == "@sair" || (!line && inbox.ended()))
 			break;
-		if (typed) {
-			auto m = chat.read(line);
+		if (line) {
+			auto m = chat.read(*line);
 
-			session.message(at, m ? *m : chat.from("streamer", line));
+			session.message(at, m ? *m : chat.from("streamer", *line));
 		} else {
 			session.tick(at);
 		}
@@ -132,7 +84,7 @@ int live(Session &session, int people, bool fresh)
 			std::printf("%s: %s\n", m.name.c_str(), m.text.c_str());
 			session.message(at, m);
 		}
-		show(session);
+		show(session, hud);
 	}
 	reader.join();
 	session.close();
@@ -154,9 +106,15 @@ int run(int argc, char **argv)
 	std::optional<unsigned long> seed;
 	int people = 0;
 	bool fresh = false;
+	HudOptions hud;
+	Inbox inbox;
 
 	for (int i = 1; i < argc; ++i) {
 		std::string arg = argv[i];
+
+		if (hud.read(argc, argv, i))
+			continue;
+
 		const char *value = i + 1 < argc ? argv[i + 1] : nullptr;
 
 		if (arg == "--config-padrao") {
@@ -205,9 +163,12 @@ int run(int argc, char **argv)
 				std::chrono::system_clock::now().time_since_epoch())
 				.count());
 	};
+	hud.watch(hooks);
+
 	Session session(settings, directory, hooks);
 
-	return live(session, people, fresh);
+	hud.open(directory, [&inbox](std::string line) { inbox.push(std::move(line)); });
+	return live(session, people, fresh, inbox, hud);
 }
 
 } // namespace

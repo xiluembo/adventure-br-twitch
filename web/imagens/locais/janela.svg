@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs><radialGradient id="g0"><stop offset="0" stop-color="#f0cf75" stop-opacity="0.9"/><stop offset="1" stop-color="#f0cf75" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="0" width="1600" height="900" fill="#13171b"/>
+<ellipse cx="800" cy="430" rx="640" ry="330" fill="#242c33"/>
+<ellipse cx="800" cy="440" rx="580" ry="290" fill="#0a0d0f"/>
+<ellipse cx="800" cy="300" rx="190" ry="190" fill="url(#g0)"/>
+<ellipse cx="800" cy="300" rx="120" ry="60" fill="#d6b65c"/>
+<path d="M778 350L786 296L800 270L814 296L822 350Z" fill="#1a140c"/>
+<ellipse cx="740" cy="597" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+<ellipse cx="829" cy="648" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+<ellipse cx="677" cy="664" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+<ellipse cx="847" cy="612" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+<ellipse cx="799" cy="605" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+<ellipse cx="731" cy="663" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+<ellipse cx="956" cy="599" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+<ellipse cx="640" cy="597" rx="230" ry="34" fill="#ffffff" opacity=".12"/>
+</svg>

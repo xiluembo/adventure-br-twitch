@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs><radialGradient id="g0"><stop offset="0" stop-color="#59c56f" stop-opacity="0.75"/><stop offset="1" stop-color="#59c56f" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="0" width="1600" height="900" fill="#326733"/>
+<ellipse cx="800" cy="330" rx="525" ry="525" fill="url(#g0)"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM1135 330L1133 426L1098 513L1102 642L1002 671L921 702L838 699L756 751L685 683L619 635L556 582L476 528L422 439L457 330L456 231L467 126L505 25L585 -33L677 -48L757 -80L841 -69L923 -48L1006 -17L1070 51L1145 119L1169 224Z" fill="#1f401f"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM1317 330L1325 481L1238 598L1142 683L1090 821L985 898L865 954L734 965L635 837L499 838L456 686L318 625L279 480L283 330L299 186L377 71L434 -48L505 -169L638 -168L739 -256L863 -273L963 -172L1074 -133L1215 -99L1258 50L1308 184Z" fill="#183018"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM1384 330L1469 522L1416 707L1276 822L1160 938L1035 1051L875 1054L712 1172L581 1002L380 1041L320 826L255 664L90 534L197 330L111 132L165 -59L356 -128L414 -322L544 -458L728 -365L890 -531L1048 -433L1157 -274L1322 -210L1457 -72L1380 163Z" fill="#102010"/>
+<path fill-rule="evenodd" d="M0 0H1600V900H0ZM1620 330L1652 575L1483 748L1382 931L1252 1093L1069 1158L888 1171L703 1263L514 1210L298 1178L189 962L102 757L64 542L-64 330L76 122L104 -96L156 -335L387 -369L483 -644L692 -711L911 -733L1054 -453L1254 -437L1475 -368L1604 -162L1529 120Z" fill="#081008"/>
+<path d="M780 900C700 640 880 480 790 120" fill="none" stroke="#297a30" stroke-width="64"/>
+<ellipse cx="900" cy="100" rx="90" ry="30" fill="#307e30" transform="rotate(24 900 100)"/>
+<ellipse cx="680" cy="190" rx="90" ry="30" fill="#307e30" transform="rotate(-24 680 190)"/>
+<ellipse cx="900" cy="280" rx="90" ry="30" fill="#307e30" transform="rotate(24 900 280)"/>
+<ellipse cx="680" cy="370" rx="90" ry="30" fill="#307e30" transform="rotate(-24 680 370)"/>
+<ellipse cx="900" cy="460" rx="90" ry="30" fill="#307e30" transform="rotate(24 900 460)"/>
+<ellipse cx="680" cy="550" rx="90" ry="30" fill="#307e30" transform="rotate(-24 680 550)"/>
+<ellipse cx="900" cy="640" rx="90" ry="30" fill="#307e30" transform="rotate(24 900 640)"/>
+<ellipse cx="680" cy="730" rx="90" ry="30" fill="#307e30" transform="rotate(-24 680 730)"/>
+<ellipse cx="900" cy="820" rx="90" ry="30" fill="#307e30" transform="rotate(24 900 820)"/>
+</svg>

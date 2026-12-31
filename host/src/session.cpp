@@ -122,6 +122,7 @@ Expedition::Options Session::options(int number)
 	o.checkpoint_every = settings_.checkpoint_every;
 	o.sync = hooks_.sync;
 	o.wall = hooks_.wall;
+	o.watch = hooks_.watch;
 	return o;
 }
 
@@ -592,6 +593,24 @@ void Session::answer_confirm(bool yes, const std::string &user)
 
 // ---- estado para mostrar ------------------------------------------------------
 
+std::vector<std::string> Session::blocked() const
+{
+	std::vector<std::string> names;
+
+	for (const auto &[user, name] : blocked_)
+		names.push_back(name);
+	return names;
+}
+
+std::vector<std::string> Session::forbidden() const
+{
+	std::vector<std::string> words;
+
+	for (const auto &f : forbidden_)
+		words.push_back(f.label());
+	return words;
+}
+
 View Session::view() const
 {
 	View v;
@@ -599,8 +618,13 @@ View Session::view() const
 
 	v.mode = settings_.mode;
 	v.expedition = expedition_->number();
-	for (const auto &o : tie_.empty() ? ballot_.ranking() : tie_)
-		v.options.push_back({ o.intent.label, o.voters.size() });
+	for (const auto &o : tie_.empty() ? ballot_.ranking() : tie_) {
+		View::Line line{ o.intent.label, o.voters.size(), {} };
+
+		for (const auto &user : o.voters)
+			line.voters.push_back(name(user));
+		v.options.push_back(std::move(line));
+	}
 	if (settings_.mode == Mode::rotation) {
 		for (const auto &user : queue_)
 			v.queue.push_back(name(user));
