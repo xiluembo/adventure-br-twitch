@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "advent/game.h"
+#include "advent/lexicon.h"
 #include "advent/world.h"
 #include "record.h"
 #include "console.h"

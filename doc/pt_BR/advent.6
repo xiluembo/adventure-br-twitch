@@ -1,0 +1,103 @@
+.\"                                                              -*- nroff -*-
+.Dd Dec 31, 2026
+.Dt ADVENT 6
+.Sh NOME
+.Nm advent
+.Nd Aventura da Caverna Colossal
+.Sh SINOPSE
+.Nm advent
+.Op Fl r
+.Op Fl -lang Ar idioma
+.Op Fl -rules Ar regras
+.Op Fl -seed Ar número
+.Op Fl -record Ar arquivo
+.Nm advent
+.Fl -replay Ar arquivo
+.Op Fl -lang Ar idioma
+.Sh DESCRIÇÃO
+Esta é a Colossal Cave Adventure completa, escrita por Will Crowther e
+Don Woods nos anos 1970.  Foi a primeira ficção interativa: o computador
+descreve uma situação, e você digita o que quer fazer em seguida, em
+português simples.
+.Ss Exemplo
+.Pp
+.Bd -literal
+Você está no fim de uma estrada, diante de uma casinha de tijolos.
+Ao seu redor há uma floresta. Um pequeno riacho sai da casa e
+desce por uma ravina.
+
+> █
+.Ed
+.Sh OPÇÕES
+.Bl -tag -width Ds
+.It Fl r
+Continua a partida salva, com as regras em que ela foi salva.
+.It Fl -lang Ar idioma
+.Cm pt_BR ,
+português do Brasil, que é o padrão, ou
+.Cm en ,
+inglês.
+.It Fl -rules Ar regras
+.Cm corrigido ,
+o padrão, sem os defeitos do jogo original, ou
+.Cm legado ,
+o jogo como sempre foi.  Cada correção pode ser ligada ou desligada, por
+exemplo com
+.Cm corrigido,-B08 .
+.It Fl -seed Ar número
+Repete a sorte de outra partida.  Sem esta opção ela muda a cada vez,
+menos com
+.Cm legado .
+.It Fl -record Ar arquivo
+Grava tudo que for digitado e uma soma de conferência depois de cada linha.
+.It Fl -replay Ar arquivo
+Reproduz uma gravação.  Para com código de saída 1 na primeira diferença.
+.El
+.Sh COMANDOS
+Use uma ou duas palavras, como
+.Dq norte ,
+.Dq pegar lâmpada
+ou
+.Dq pegue a lâmpada .
+Acentos e maiúsculas não fazem diferença, e artigos e preposições podem
+ficar de fora.
+.Bl -column "inventário, i" "o que você está carregando"
+.It Cm n , s , l , o Ta norte, sul, leste, oeste
+.It Cm ne , no , se , so Ta nordeste, noroeste, sudeste, sudoeste
+.It Cm c , b Ta para cima, para baixo
+.It Cm olhar Ta descrição completa do lugar
+.It Cm inventário , i Ta o que você está carregando
+.It Cm pontos Ta sua pontuação
+.It Cm ajuda Ta dicas gerais
+.It Cm salvar Ta salva a partida e sai
+.It Cm desistir Ta termina a partida
+.El
+.Pp
+.Dq Sair
+sempre quer dizer sair de um lugar.  Para encerrar o jogo, use
+.Dq desistir .
+.Sh DICAS
+.Bl -enum
+.It
+Faça um mapa.  Anote os lugares e as direções que já experimentou, sem
+esquecer de para cima e para baixo.  Voltar pela direção contrária nem
+sempre leva ao lugar de onde você veio.
+.It
+Salve a partida a cada meia hora, mais ou menos, e continue depois com
+.Nm advent
+.Fl r .
+.It
+Vá com calma.  Há quem tenha passado meses nesta caverna.
+.El
+.Pp
+Experimente de tudo!
+.Sh ARQUIVOS
+.Bl -tag -width ~/.adventure -compact
+.It Pa ~/.adventure
+Partida salva.
+.El
+.Sh AUTORES
+William Crowther escreveu o original, e Don Woods acrescentou os principais
+recursos.  Jay R. Jaeger fez a conversão para BDS C, Jerry D. Pohl a levou
+para o UNIX e James Lummel para o QNX 4.  A versão em português do Brasil é
+do projeto Adventure BR.

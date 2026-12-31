@@ -206,6 +206,25 @@ static void run_prefixes(void)
 	CHECK(completed > 200);
 }
 
+static void run_fold(void)
+{
+	static const char *const cases[][2] = {
+		{ "ÀÅàå", "aaaa" }, { "Ý\xc3\xbf", "y\xc3\xbf" }, { "çÇñÑ", "ccnn" },
+		{ "Æ×Øß", "Æ×oß" }, { "a\xcc\x80" "b\xcd\xaf" "c\xcd\xb0", "abc\xcd\xb0" },
+		{ "AZ[az{@", "az[az{@" }, { "\xc0" "\xff.", "a\xc3\xbf." }
+	};
+	char out[64];
+	size_t i;
+
+	for (i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+		adv_fold(out, sizeof(out), cases[i][0]);
+		if (strcmp(out, cases[i][1]) != 0) {
+			printf("%s: %s\n", cases[i][0], out);
+			++failures;
+		}
+	}
+}
+
 static void run_cases(void)
 {
 	static const char *const cases[][2] = {
@@ -217,6 +236,9 @@ static void run_cases(void)
 		{ "a", "-" }, { "de", "-" }, { "ir a", "walk" }, { "n", "north" },
 		{ "s", "south" }, { "c", "up" }, { "b", "down" },
 		/* palavras com dois sentidos */
+		{ "colcha de retalhos", "bedquilt" }, { "colcha retalhos", "bedquilt" },
+		{ "ovos ouro", "eggs" }, { "ovos do ouro", "eggs" }, { "ovos de", "eggs" },
+		{ "subir planta", "climb" }, { "subir de", "up" },
 		{ "subir", "up" }, { "subir na planta", "climb" },
 		{ "suba pela planta", "climb" }, { "escalar planta", "climb plant" },
 		{ "sair", "out" }, { "nada", "nothing" }, { "nadar", "swim" },
@@ -282,6 +304,8 @@ static void run_refused(void)
 		{ "lamp = luz\nkeys = Lúz", "0: forma repetida" },
 		{ "lamp = luz, lâmpada de mão", "0: falta traduzir" },
 		{ "lamp = lâmpada de mão", "1: a forma principal tem duas palavras" },
+		{ "pour blorb = luz", "1: palavra que o original não tem: pour blorb" },
+		{ "blorb water = luz", "1: palavra que o original não tem: blorb water" },
 		{ "lampp = luz", "1: palavra que o original não tem: lampp" },
 		{ "lamp = luz:x", "1: sinal desconhecido: x" },
 		{ "lamp = luz:fq", "1: sinal desconhecido" },
@@ -332,6 +356,60 @@ static void run_file(void)
 	for (i = 0; l.ignored[i] || lex->ignored[i]; ++i)
 		CHECK(l.ignored[i] && lex->ignored[i] &&
 		      !strcmp(l.ignored[i], lex->ignored[i]));
+}
+
+/* O arquivo verdadeiro, com uma linha trocada */
+static void run_changed(void)
+{
+	static const struct { const char *line, *other, *error; } cases[] = {
+		{ "@sim", "# sim", "falta @sim, @nao ou @ignorar" },
+		{ "@nao", "# nao", "falta @sim, @nao ou @ignorar" },
+		{ "@ignorar", "# ignorar", "falta @sim, @nao ou @ignorar" },
+		{ "@sim", "@sim = ", "lista inválida: @sim" },
+		{ "@sim", "@sim = a,b,c,d,e,f,g", NULL },
+		{ "@sim", "@sim = a,b,c,d,e,f,g,h", "lista inválida: @sim" },
+		{ "drink ", "# drink", "falta traduzir: drink" },
+		{ "drink ", " \tdrink=beber \t\r", NULL },
+		{ "drink ", "drink = beber, pegar", "forma repetida: pegar" },
+	};
+	static struct adv_lexicon l;
+	static char file[1 << 18], buf[1 << 18], keys[1 << 18];
+	FILE *fp = fopen(LEXICON_FILE, "rb");
+	size_t i;
+
+	if (!fp)
+		return;
+	file[0] = '\n'; /* para achar também a primeira linha */
+	file[1 + fread(file + 1, 1, sizeof(file) - 2, fp)] = '\0';
+	fclose(fp);
+	for (i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+		struct adv_text_error err = { 0, "" };
+		char start[32];
+		const char *at;
+		int ok;
+
+		snprintf(start, sizeof(start), "\n%s", cases[i].line);
+		at = strstr(file, start);
+		CHECK(at != NULL);
+		if (!at)
+			continue;
+		snprintf(buf, sizeof(buf), "%.*s\n%s%s", (int)(at - file), file,
+			 cases[i].other, strchr(at + 1, '\n'));
+		ok = adv_lexicon_parse(&l, buf, keys, sizeof(keys), &err);
+		if (ok != !cases[i].error || (!ok && strcmp(err.what, cases[i].error))) {
+			printf("\"%s\": %s\n", cases[i].other, err.what);
+			++failures;
+		}
+	}
+	/* a memória para as chaves acaba no meio */
+	for (i = 0; i < 12000; i += 997) {
+		struct adv_text_error err;
+
+		snprintf(buf, sizeof(buf), "%s", file);
+		if (adv_lexicon_parse(&l, buf, keys, i, &err))
+			break;
+	}
+	CHECK(i > 1000);
 }
 
 /* ---- textos --------------------------------------------------------------- */
@@ -564,6 +642,10 @@ static void says(enum adv_phrase id, const char *line, const char *word,
 	s.word = word;
 	if (line)
 		adv_hear(lex, ADV_WAIT_COMMAND, line, &h);
+	if (line && id == ADV_PHRASE_SAID) { /* o motor devolve o que recebeu */
+		CHECK(strcmp(h.word[1].english, word) == 0);
+		CHECK(strcmp(h.word[1].show, strchr(expected, '\n') + 1) < 0);
+	}
 	adv_language_render(&portuguese, line ? &h : NULL, &s, put, &b);
 	if (strcmp(b.s, expected) != 0) {
 		printf("%s: %s", line ? line : "(nada)", b.s);
@@ -577,7 +659,7 @@ static void run_phrases(void)
 	says(ADV_PHRASE_NOT_HERE, "pegar bau", "chest", "Não vejo nenhum baú aqui.\n");
 	says(ADV_PHRASE_NOT_HERE, "chaves", "keys", "Não vejo chaves aqui.\n");
 	says(ADV_PHRASE_NOT_HERE, "corrente de ouro", "chain",
-	     "Não vejo nenhuma corrente ouro aqui.\n");
+	     "Não vejo nenhuma corrente de ouro aqui.\n");
 	says(ADV_PHRASE_NOT_HERE, NULL, "rod", "Não vejo nenhuma vara aqui.\n");
 	says(ADV_PHRASE_NOT_HERE, "pegar", "", "Não vejo isso aqui.\n");
 	says(ADV_PHRASE_DO_WHAT, "ovos", "eggs", "O que você quer fazer com os ovos?\n");
@@ -585,8 +667,18 @@ static void run_phrases(void)
 	says(ADV_PHRASE_DO_WHAT, "urso", "bear", "O que você quer fazer com o urso?\n");
 	says(ADV_PHRASE_WHAT, "pegue", "take", "pegue o quê?\n");
 	says(ADV_PHRASE_SAID, "diga Olá", "ol\xc3\xa1", "Certo.\nOlá\n");
+	/* duas, três e quatro letras por caractere, e bytes soltos */
+	says(ADV_PHRASE_SAID, "dizer \xc2\xa9\xe0\xa0\x80\xe2\x82\xac", "\xc2\xa9\xe0\xa0\x80\xe2\x82\xac",
+	     "Certo.\n\xc2\xa9\xe0\xa0\x80\xe2\x82\xac\n");
+	says(ADV_PHRASE_SAID, "dizer \xf0\x90\x80\x80\xf0\x9f\x98\x80", "\xf0\x90\x80\x80\xf0\x9f\x98\x80",
+	     "Certo.\n\xf0\x90\x80\x80\xf0\x9f\x98\x80\n");
+	says(ADV_PHRASE_SAID, "dizer \xf5" "a\xe9", "\xc3\xb5" "a\xc3\xa9", "Certo.\nõaé\n");
 	says(ADV_PHRASE_SAID, "dizer FEE", "-fee", "Certo.\nFEE\n");
 	says(ADV_PHRASE_SAID, NULL, "-fee", "Certo.\nfee\n");
+	/* sinônimos do inglês, em partidas gravadas */
+	says(ADV_PHRASE_WHAT, NULL, "get", "pegar o quê?\n");
+	says(ADV_PHRASE_NOT_HERE, NULL, "lantern", "Não vejo nenhuma lâmpada aqui.\n");
+	says(ADV_PHRASE_NOT_HERE, NULL, "blorb", "Não vejo blorb aqui.\n");
 	says(ADV_PHRASE_DWARVES, NULL, NULL,
 	     "Há 7 anõezinhos ameaçadores na sala com você!\n");
 	says(ADV_PHRASE_SAVED, "pegar lamp", "lamp", "Partida salva em lamp -- até mais!\n");
@@ -914,6 +1006,7 @@ int main(int argc, char *argv[])
 	int first = argc > 3 ? atoi(argv[3]) : 1;
 
 	if (strcmp(test, "vocabulario") == 0) {
+		run_fold();
 		run_forms();
 		run_cases();
 	} else if (strcmp(test, "incompletas") == 0)
@@ -921,6 +1014,7 @@ int main(int argc, char *argv[])
 	else if (strcmp(test, "lexico") == 0) {
 		run_refused();
 		run_file();
+		run_changed();
 	} else if (strcmp(test, "classes") == 0)
 		run_classes();
 	else if (strcmp(test, "textos") == 0)

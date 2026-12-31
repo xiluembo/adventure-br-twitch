@@ -383,21 +383,22 @@ static int match(const struct adv_lexicon *lex, const char *form,
 	int start = i;
 
 	for (;;) {
+		char word[64];
 		size_t n = strcspn(form, " ");
 
-		while (i < t->count && (strlen(t->key[i]) != n ||
-					strncmp(t->key[i], form, n) != 0)) {
-			/* no meio de uma expressão pode haver "de", "na"... */
-			if (i == start || !listed(lex->ignored, t->key[i]))
-				return 0;
+		snprintf(word, sizeof(word), "%.*s", (int)n, form);
+		if (i < t->count && strcmp(t->key[i], word) == 0) {
 			++i;
-		}
-		if (i == t->count)
+			if (!form[n])
+				return i - start;
+			form += n + 1;
+		} else if (i > start && i < t->count && listed(lex->ignored, t->key[i])) {
+			++i; /* no meio, "de", "na"... podem sobrar ou faltar */
+		} else if (i > start && form[n] && listed(lex->ignored, word)) {
+			form += n + 1;
+		} else {
 			return 0;
-		++i;
-		if (!form[n])
-			return i - start;
-		form += n + 1;
+		}
 	}
 }
 
@@ -696,7 +697,7 @@ static int in_list(const struct adv_form *f)
 static void put_vocab(const struct adv_lexicon *lex, const struct adv_speech *say,
 		      adv_put_fn put, void *ctx)
 {
-	int total = 0, before = 0, forms = 0, i, from, to, at = 0;
+	int total = 0, before = 0, forms = 0, rows, i, from, to, at = 0;
 
 	for (i = 0; i < adv_vocab_size; ++i) {
 		int type = adv_vocab[i].code / 1000;
@@ -708,8 +709,9 @@ static void put_vocab(const struct adv_lexicon *lex, const struct adv_speech *sa
 	}
 	for (i = 0; i < lex->count; ++i)
 		forms += in_list(&lex->form[i]);
-	from = before * forms / total;
-	to = (before + 1) * forms / total;
+	rows = (forms + 4) / 5; /* sempre linhas inteiras, por causa das pausas */
+	from = before * rows / total * 5;
+	to = (before + 1) * rows / total * 5;
 
 	for (i = 0; i < lex->count; ++i) {
 		const char *s = lex->form[i].show;

@@ -29,3 +29,13 @@ add_test(NAME idioma.documentado
     -DWORK=${CMAKE_CURRENT_BINARY_DIR}
     -P "${CMAKE_CURRENT_SOURCE_DIR}/documentado.cmake")
 set_tests_properties(idioma.documentado PROPERTIES LABELS idioma)
+
+if(ADVENT_BUILTIN)
+  add_test(NAME idioma.terminal
+    COMMAND "${CMAKE_COMMAND}"
+      -DADVENT=$<TARGET_FILE:advent>
+      -DDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DWORK=${CMAKE_CURRENT_BINARY_DIR}
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/terminal.cmake")
+  set_tests_properties(idioma.terminal PROPERTIES LABELS idioma)
+endif()

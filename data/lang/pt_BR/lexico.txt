@@ -3,7 +3,7 @@
 #   palavra do original = forma/variação/variação, outra forma, ...
 #
 # A primeira forma é a que os textos e a ajuda usam, e tem uma palavra só. Acentos,
-# maiúsculas e as palavras de @ignorar não contam: "subir planta" também é "subir na
+# maiúsculas e as palavras de @ignorar não contam: "subir na planta" também é "subir
 # planta". Uma forma não pode aparecer duas vezes. O build confere tudo isso.
 # docs/VOCABULARIO.md é gerado daqui.
 
@@ -34,12 +34,12 @@ outdoors = exterior, ar livre
 forward = avançar/avança/avance, frente, adiante
 back = voltar/volta/volte, recuar/recua/recue, retornar/retorna/retorne
 look = olhar/olha/olhe, examinar/examina/examine, observar/observa/observe, descrever/descreve/descreva, ver/vê/veja, tocar/toca/toque
-climb = escalar/escala/escale, trepar/trepa/trepe, subir planta/sobe planta/suba planta
+climb = escalar/escala/escale, trepar/trepa/trepe, subir na planta/sobe na planta/suba na planta
 jump = pular/pula/pule, saltar/salta/salte, pular sobre/pula sobre/pule sobre, saltar sobre/salta sobre/salte sobre
 crawl = rastejar/rasteja/rasteje, engatinhar/engatinha/engatinhe
 cross = cruzar/cruza/cruze
 across = atravessar/atravessa/atravesse
-over = sobre, passar/passa/passe, por cima, transpor, passar sobre/passa sobre/passe sobre, passar cima/passa cima/passe cima
+over = sobre, passar/passa/passe, por cima, transpor, passar sobre/passa sobre/passe sobre, passar por cima/passa por cima/passe por cima
 downstream = correnteza, rio abaixo, riacho abaixo, jusante
 upstream = nascente, rio acima, riacho acima, montante
 hill = estrada, colina, morro
@@ -76,7 +76,7 @@ rock = rocha/rochas, pedra/pedras
 slab = laje
 giant = gigante
 secret = secreto/secreta, segredo
-bedquilt = colcha, retalhos
+bedquilt = colcha, retalhos, colcha de retalhos
 oriental = oriental
 shell = concha/conchas
 reservoir = reservatório
@@ -99,7 +99,7 @@ rod = vara:f, bastão:m, varinha:f
 steps = degraus:mp, degrau:m
 bird = passarinho:m, pássaro:m, ave:f
 door = porta:f
-pillow = almofada:f, travesseiro:m, veludo:m, almofada veludo:f
+pillow = almofada:f, travesseiro:m, veludo:m, almofada de veludo:f
 snake = cobra:f, serpente:f
 fissure = fissura:f
 tablet = lápide:f
@@ -114,7 +114,7 @@ water = água:f
 oil = óleo:m
 mirror = espelho:m
 plant = planta:f
-beans = feijão:m, feijoeiro:m, pé feijão:m
+beans = feijão:m, feijoeiro:m, pé de feijão:m
 stalactite = estalactite:f
 shadow = vulto:m, figura:f, sombra:f
 axe = machado:m, machadinha:f, machadinho:m
@@ -126,24 +126,24 @@ troll = troll:m
 bear = urso:m
 message = mensagem:f, recado:m
 volcano = vulcão:m, gêiser:m
-machine = máquina:f, vendas:fp, máquina vendas:f
+machine = máquina:f, vendas:fp, máquina de vendas:f
 batteries = pilhas:fp, pilha:f, baterias:fp, bateria:f
 carpet = carpete:m, musgo:m
-nugget = pepita:f, ouro:m, pepita ouro:f
+nugget = pepita:f, ouro:m, pepita de ouro:f
 diamonds = diamantes:mp, diamante:m
-silver = prata:f, barras:fp, barras prata:fp
+silver = prata:f, barras:fp, barras de prata:fp
 jewelry = joias:fp, joia:f
 coins = moedas:fp, moeda:f
-chest = baú:m, arca:f, caixa:f, tesouro:m, baú tesouro:m
-eggs = ovos:mp, ovo:m, ninho:m, ovos ouro:mp, ovo ouro:m
+chest = baú:m, arca:f, caixa:f, tesouro:m, baú do tesouro:m
+eggs = ovos:mp, ovo:m, ninho:m, ovos de ouro:mp, ovo de ouro:m
 trident = tridente:m
 vase = vaso:m, ming:m, cerâmica:f, cacos:mp, vaso ming:m
 emerald = esmeralda:f
-pyramid = pirâmide:f, platina:f, pirâmide platina:f
+pyramid = pirâmide:f, platina:f, pirâmide de platina:f
 pearl = pérola:f
 rug = tapete:m, persa:m, tapete persa:m
 spices = especiarias:fp, especiaria:f, temperos:mp
-chain = corrente:f, corrente ouro:f
+chain = corrente:f, corrente de ouro:f
 
 # Ações
 take = pegar/pega/pegue, apanhar/apanha/apanhe, levar/leva/leve, carregar/carrega/carregue, capturar/captura/capture, recolher/recolhe/recolha, roubar/rouba/roube
@@ -199,5 +199,5 @@ abracadabra = abracadabra, shazam, sésamo, pirlimpimpim, xyzzy, plugh, plover
 damn = droga, merda, porra, caralho, bosta, cacete, puta, foder/foda, desgraça, inferno
 
 # O original não tem uma palavra só para isto
-pour water = regar planta/rega planta/regue planta
+pour water = regar a planta/rega a planta/regue a planta
 pour oil = passar óleo/passa óleo/passe óleo, lubrificar/lubrifica/lubrifique

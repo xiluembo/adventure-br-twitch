@@ -200,12 +200,16 @@ UTF-8 válido → minúsculas e remoção de acentos → separação em palavras
 | `carregar` | pegar × carregar jogo | Pegar; jogo usa "restaurar" ou "retomar" |
 | `sair` | mover para fora × encerrar | Sempre mover; encerrar é "desistir" |
 | `nada` | "nothing" × nadar | Sozinho = "nothing"; nadar exige "nadar" ou "nade" |
-| `corrente` | corrente de ouro × correnteza | Corrente = objeto; água = "riacho" |
+| `corrente` | corrente de ouro × correnteza | Corrente = objeto; água = "correnteza" ou "riacho" |
 | `tapete` | tapete persa × carpete/musgo | Tapete = tesouro; "carpete" e "musgo" à parte |
 | `concha` | sala das conchas × molusco/ostra | Concha = lugar |
 | rachadura, fissura, fresta, abismo | `crack`, `fissure`, `slit`, `chasm` | Um termo fixo para cada |
 
 Mensagens que repetem a palavra digitada ("I see no X here") usam a forma do jogador e concordância vinda do léxico.
+
+**Na Etapa 3, o conceito virou a própria palavra em inglês:** o núcleo continua
+recebendo as linhas do original, e o léxico só as troca. Isso dispensou uma segunda
+gramática. A situação atual está em [ARQUITETURA.md](ARQUITETURA.md#português).
 
 ### 5.2 Palavras mágicas (aprovadas)
 

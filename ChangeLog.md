@@ -22,6 +22,9 @@ All relevant changes to the project are documented in this file.
  - New saved game format, which keeps the rules and the state of the random
    numbers.  Old saved games can still be loaded
  - Add `--record` and `--replay`
+ - Brazilian Portuguese, now the default: texts, vocabulary and manual.  Use
+   `--lang en` for English
+ - Correct `downstream`, which went upstream.  Not with `--rules legado`
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 

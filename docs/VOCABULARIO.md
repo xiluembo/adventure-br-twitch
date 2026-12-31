@@ -15,13 +15,13 @@ incompletas, com 4 letras ou mais, valem se só puderem ser uma coisa.
 | back | **voltar**, recuar, retornar, recua, recue, retorna, retorne, volta, volte |
 | barren | **árida**, árido |
 | bed | **leito** |
-| bedquilt | **colcha**, retalhos |
+| bedquilt | **colcha**, colcha de retalhos, retalhos |
 | broken | **quebrada**, quebrado |
 | building | **casa**, casinha, construção, prédio |
 | canyon | **cânion**, desfiladeiro |
 | cave | **caverna** |
 | cavern | **gruta** |
-| climb | **escalar**, subir planta, trepar, escala, escale, sobe planta, suba planta, trepa, trepe |
+| climb | **escalar**, subir na planta, trepar, escala, escale, sobe na planta, suba na planta, trepa, trepe |
 | cobblestone | **seixos**, cascalho, seixo |
 | crack | **rachadura** |
 | crawl | **rastejar**, engatinhar, engatinha, engatinhe, rasteja, rasteje |
@@ -57,7 +57,7 @@ incompletas, com 4 letras ou mais, valem se só puderem ser uma coisa.
 | oriental | **oriental** |
 | out | **sair**, fora, saída, sai, saia |
 | outdoors | **exterior**, ar livre |
-| over | **sobre**, passar, passar cima, passar sobre, por cima, transpor, passa, passa cima, passa sobre, passe, passe cima, passe sobre |
+| over | **sobre**, passar, passar por cima, passar sobre, por cima, transpor, passa, passa por cima, passa sobre, passe, passe por cima, passe sobre |
 | passage | **passagem**, túnel, passagens |
 | pit | **poço**, poços |
 | plover | **tarambola** |
@@ -91,15 +91,15 @@ incompletas, com 4 letras ou mais, valem se só puderem ser uma coisa.
 |---|---|
 | axe | **machado**, machadinha, machadinho |
 | batteries | **pilhas**, bateria, baterias, pilha |
-| beans | **feijão**, feijoeiro, pé feijão |
+| beans | **feijão**, feijoeiro, pé de feijão |
 | bear | **urso** |
 | bird | **passarinho**, ave, pássaro |
 | bottle | **garrafa**, frasco, jarra |
 | cage | **gaiola** |
 | carpet | **carpete**, musgo |
-| chain | **corrente**, corrente ouro |
+| chain | **corrente**, corrente de ouro |
 | chasm | **abismo** |
-| chest | **baú**, arca, baú tesouro, caixa, tesouro |
+| chest | **baú**, arca, baú do tesouro, caixa, tesouro |
 | clam | **mexilhão**, marisco, molusco |
 | coins | **moedas**, moeda |
 | diamonds | **diamantes**, diamante |
@@ -107,7 +107,7 @@ incompletas, com 4 letras ou mais, valem se só puderem ser uma coisa.
 | dragon | **dragão** |
 | drawing | **desenho**, desenhos |
 | dwarf | **anão**, anões |
-| eggs | **ovos**, ninho, ovo, ovo ouro, ovos ouro |
+| eggs | **ovos**, ninho, ovo, ovo de ouro, ovos de ouro |
 | emerald | **esmeralda** |
 | fissure | **fissura** |
 | food | **comida**, alimento, ração |
@@ -116,22 +116,22 @@ incompletas, com 4 letras ou mais, valem se só puderem ser uma coisa.
 | keys | **chaves**, chave |
 | knife | **faca**, facas |
 | lamp | **lâmpada**, lampião, lanterna, luz |
-| machine | **máquina**, máquina vendas, vendas |
+| machine | **máquina**, máquina de vendas, vendas |
 | magazine | **revista**, espeleologia, espeleologia hoje, revistas |
 | message | **mensagem**, recado |
 | mirror | **espelho** |
-| nugget | **pepita**, ouro, pepita ouro |
+| nugget | **pepita**, ouro, pepita de ouro |
 | oil | **óleo** |
 | oyster | **ostra** |
 | pearl | **pérola** |
-| pillow | **almofada**, almofada veludo, travesseiro, veludo |
+| pillow | **almofada**, almofada de veludo, travesseiro, veludo |
 | pirate | **pirata** |
 | plant | **planta** |
-| pyramid | **pirâmide**, pirâmide platina, platina |
+| pyramid | **pirâmide**, pirâmide de platina, platina |
 | rod | **vara**, bastão, varinha |
 | rug | **tapete**, persa, tapete persa |
 | shadow | **vulto**, figura, sombra |
-| silver | **prata**, barras, barras prata |
+| silver | **prata**, barras, barras de prata |
 | snake | **cobra**, serpente |
 | spices | **especiarias**, especiaria, temperos |
 | stalactite | **estalactite** |
@@ -205,7 +205,7 @@ incompletas, com 4 letras ou mais, valem se só puderem ser uma coisa.
 | Original | Português |
 |---|---|
 | pour oil | lubrificar, passar óleo, lubrifica, lubrifique, passa óleo, passe óleo |
-| pour water | regar planta, rega planta, regue planta |
+| pour water | regar a planta, rega a planta, regue a planta |
 
 ## Ignoradas
 

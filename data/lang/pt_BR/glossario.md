@@ -353,7 +353,7 @@ Palavrões recebem a mesma bronca do original ("Olha a boca!").
 | `baixo`, `baixa` | descer, ou passagem baixa | "Baixo" desce; "baixa" é a passagem |
 | `subir` | ir para cima ou escalar | "Subir na planta" escala; o resto vai para cima |
 | `mata` | floresta ou matar | Sempre matar |
-| `para` | preposição ou parar | Sempre preposição; use "parar" ou "pare" |
+| `para` | preposição ou parar | Sozinho é parar; antes de palavra, é ignorado |
 | `nada` | nada ou nadar | Sozinho é "nada"; nadar é "nadar" ou "nade" |
 | `entre` | entrar ou preposição | Sempre entrar |
 | `sair` | andar para fora ou encerrar | Sempre andar; encerrar é "desistir" |
@@ -361,7 +361,10 @@ Palavrões recebem a mesma bronca do original ("Olha a boca!").
 | `tomar` | pegar ou beber | Sempre beber |
 | `deixar` | largar ou ir embora | Sempre largar |
 | `ouro` | pepita, corrente ou ovos | Sozinho é a pepita; "corrente de ouro" e "ovos de ouro" são os outros |
-| `corrente` | a de ouro ou a do rio | Sempre a de ouro; a água é "riacho" |
+| `corrente` | a de ouro ou a do rio | Sempre a de ouro; a do rio é "correnteza" |
+| `nascente` | rio acima ou o lado onde nasce o sol | Sempre rio acima |
+| `cave` | cavar ou "caverna" incompleta | Sempre cavar |
+| `sobre` | *over* ou preposição | Sozinho ou como primeira palavra é *over*; "pular sobre" é pular |
 | `tapete` | tesouro ou carpete da Sala Macia | Sempre o tesouro |
 | `concha` | a sala ou o mexilhão | Sempre a sala |
 | `caverna`, `gruta` | cave e cavern | A caverna inteira; cada gruta dentro dela |

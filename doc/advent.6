@@ -7,17 +7,19 @@
 .Sh SYNOPSIS
 .Nm
 .Op Fl r
+.Op Fl -lang Ar language
 .Op Fl -rules Ar rules
 .Op Fl -seed Ar number
 .Op Fl -record Ar file
 .Nm
 .Fl -replay Ar file
+.Op Fl -lang Ar language
 .Sh DESCRIPTION
 This is the real, full-blown Colossal Cave Adventure game, written by
 Will Crowther and Don Woods at Stanford AI Lab in the early '70s.  It is
 the first interactive fiction game where the computer simulates and
 describes a situation, and the user types in what to do next, in simple
-English.
+Portuguese or English.
 .Ss Example
 .Pp
 .Bd -literal
@@ -33,6 +35,12 @@ This program follows the usual UNIX command line syntax:
 .It Fl r
 Restore previously saved game.
 It continues with the rules it was saved with.
+.It Fl -lang Ar language
+Either
+.Cm pt_BR ,
+Brazilian Portuguese, the default, or
+.Cm en ,
+English.  The commands below are the English ones.
 .It Fl -rules Ar rules
 Either
 .Cm corrigido ,

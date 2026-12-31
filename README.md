@@ -5,13 +5,15 @@ Colossal Cave Adventure
 This is the real, full-blown Colossal Cave Adventure game, written by
 Will Crowther and Don Woods at Stanford AI Lab in the early '70s.  It is
 the first interactive fiction game where the computer simulates and
-describes a situation, and the user types in what to do next, in simple
-English.
+describes a situation, and the user types in what to do next.
+
+**This fork, Adventure BR, plays in Brazilian Portuguese.** For the game in English,
+run `advent --lang en`.
 
 ```
-You are standing at the end of a road before a small brick building.
-Around you is a forest.  A small stream flows out of the building and
-down a gully.
+Você está no fim de uma estrada, diante de uma casinha de tijolos.
+Ao seu redor há uma floresta. Um pequeno riacho sai da casa e
+desce por uma ravina.
 
 > █
 ```
@@ -20,7 +22,8 @@ down a gully.
 Quick start
 -----------
 
-A tiny Docker container image is available from GitHub:
+A tiny Docker container image of the original English version is available
+from GitHub:
 
     docker pull ghcr.io/troglobit/adventure:latest
 
@@ -49,9 +52,9 @@ Before you begin, a few suggestions:
    so on.  (Remember up and down).  Then you can tell at a glance which
    directions you have tried and haven't tried.
 
-2. Save the game every half hour or so, using the `suspend` command,
-   unless you have spent a lot of moves getting nowhere, of course.
-   Start with `advent -r` next time to resume from where you were.
+2. Save the game every half hour or so, using the `salvar` command
+   (`suspend` in English), unless you have spent a lot of moves getting
+   nowhere, of course.  Start with `advent -r` next time to resume from where you were.
 
 3. Take your time.  Gamers have been known to spend months on this one.
    They were spending 2 or 3 hours a day and they weren't beginners!
@@ -103,8 +106,8 @@ Adventure BR
 ------------
 
 This fork is being turned into a Brazilian Portuguese version of the game that a
-Twitch chat can play. So far the rules have been separated from input and output,
-and tested against the frozen original in `legacy/`. The game is still in English.
+Twitch chat can play. The game is translated, and tested command by command against
+the frozen original in `legacy/`. Twitch and the on-screen display are still to come.
 
 By default, the defects found in the original are corrected, and luck changes from
 game to game. For the game exactly as it was:
@@ -118,6 +121,8 @@ advent --rules legado
  - [Plano](docs/PLANO.md)
  - [Auditoria do jogo original](docs/AUDITORIA.md)
  - [Arquitetura e testes](docs/ARQUITETURA.md)
+ - [Vocabulário](docs/VOCABULARIO.md) e [glossário da tradução](data/lang/pt_BR/glossario.md),
+   com revelações sobre o jogo
 
 
 Origin & References
