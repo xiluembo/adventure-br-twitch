@@ -151,7 +151,7 @@ Cada evento traz **visibilidade**: `publico` (o texto já revelou) ou `interno` 
 
 Referências: [migração do IRC](https://dev.twitch.tv/docs/chat/irc-migration/), [autenticação do chat](https://dev.twitch.tv/docs/chat/authenticating/), [tokens OAuth](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/), [OBS Browser Source](https://obsproject.com/kb/browser-source).
 
-**Dependências** (só dos auxiliares, versões fixadas, baixadas ou do sistema): nlohmann/json, cpp-httplib, IXWebSocket e OpenSSL (só Twitch), doctest (testes). Manutenção e licenças serão conferidas na etapa em que cada uma entrar.
+**Dependências** (só dos auxiliares, versões fixadas, baixadas ou do sistema): nlohmann/json, cpp-httplib e OpenSSL (só Twitch). A cpp-httplib passou a ter WebSocket, o que dispensou a IXWebSocket, e os testes não precisaram do doctest. Manutenção e licenças serão conferidas na etapa em que cada uma entrar.
 
 ## 4. Organização do repositório
 

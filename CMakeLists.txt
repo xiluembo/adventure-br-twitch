@@ -23,6 +23,7 @@ set(ADVENT_SAVEDIR "" CACHE STRING
 set(ADVENT_PROGRAM_SUFFIX "" CACHE STRING
   "Sufixo do executável e do manual instalados (o pacote Debian usa 4)")
 option(ADVENT_BUILD_HOST "Compila o simulador de chat (C++20)" OFF)
+option(ADVENT_BUILD_TWITCH "Compila o jogo pelo chat da Twitch (C++20 e OpenSSL)" OFF)
 option(ADVENT_SANITIZE "Compila com AddressSanitizer e UBSan" OFF)
 
 if(ADVENT_SANITIZE)
@@ -32,7 +33,7 @@ endif()
 
 add_subdirectory(core)
 add_subdirectory(apps/cli)
-if(ADVENT_BUILD_HOST)
+if(ADVENT_BUILD_HOST OR ADVENT_BUILD_TWITCH)
   enable_language(CXX)
   set(CMAKE_CXX_STANDARD 20)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,6 +41,11 @@ if(ADVENT_BUILD_HOST)
   include(cmake/json.cmake)
   add_subdirectory(host)
   add_subdirectory(apps/chatsim)
+endif()
+if(ADVENT_BUILD_TWITCH)
+  include(cmake/httplib.cmake)
+  add_subdirectory(twitch)
+  add_subdirectory(apps/twitch)
 endif()
 if(BUILD_TESTING)
   add_subdirectory(legacy) # só como referência dos testes

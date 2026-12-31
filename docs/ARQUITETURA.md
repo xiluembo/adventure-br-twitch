@@ -10,6 +10,7 @@ apps/cli ─► léxico ─► advent_core (regras) ─┬► falas ─► texto
    └── arquivos, teclado e gravações
 
 chat ─► host (sessão, votação, registro) ─► advent_core ─► host ─► chat
+(Twitch ou simulado)
 ```
 
 | Pasta | Conteúdo |
@@ -18,6 +19,8 @@ chat ─► host (sessão, votação, registro) ─► advent_core ─► host �
 | `data/lang/<idioma>/` | Os textos, por chave; em português, também o vocabulário e o glossário |
 | `apps/cli/` | O terminal: teclado, tela, partidas salvas e gravações |
 | `host/` | O chat jogando, em C++20: votação, modos, moderação e registro. Sem rede e sem relógio |
+| `twitch/` | A ligação com a Twitch, em C++20: login, eventos e envio. Só aqui há rede |
+| `apps/twitch/` | O programa que joga no chat |
 | `apps/chatsim/` | O chat no terminal, com público simulado e roteiros |
 | `tools/` | `advtextc`, que confere os textos e o vocabulário e os embute no executável |
 | `legacy/` | O original, sem alteração, só como referência dos testes |
@@ -245,6 +248,32 @@ O host só é compilado com `ADVENT_BUILD_HOST=ON`, como nos presets `dev` e `sa
 jogo no terminal continua precisando só de um compilador C. A única dependência é a
 nlohmann/json (MIT): a do sistema, ou a oficial, baixada com versão e soma fixas.
 
+## Twitch
+
+O uso está em [TWITCH.md](TWITCH.md). `Bot` liga as partes, e só ele conhece todas:
+
+| Classe | Cuida de |
+|---|---|
+| `Link` | Quando conectar, trocar de servidor, esperar ou desistir. Sem rede nem relógio |
+| `Outbox` | Tamanho, ritmo e repetição do que o jogo diz, e o reconhecimento do próprio eco |
+| `read_message()` | Um evento da Twitch vira a mesma `Message` do simulador |
+| `Auth`, `Api` | O login e os pedidos. Uma chave vencida é renovada e o pedido, repetido |
+| `Socket`, `http()` | A rede, com a cpp-httplib |
+
+- **Uma linha de execução cuida do jogo.** A do WebSocket e a dos pedidos só deixam recados,
+  então nenhuma classe acima precisa de trava, e um pedido lento não atrasa a votação.
+- **O relógio da sessão só anda com a conexão no ar.** Uma queda não gasta a vez de ninguém.
+- **O eco.** O jogo pode falar pela conta do streamer. Uma mensagem dessa conta é do jogo se
+  tem a marca 🕯️, se tem o número que a Twitch devolveu no envio, ou se repete um envio que
+  ficou sem resposta. Durante um envio, as outras esperam, porque o eco pode chegar antes.
+- **A chave de renovação só serve uma vez**, então a nova vai para o disco antes do uso.
+- **Trocas de servidor** só são aceitas para endereços `wss://` de `twitch.tv`.
+- `flatten()` junta as linhas do jogo em uma. O teste `textos` confere que nenhum texto perde
+  letras e que textos diferentes continuam diferentes.
+
+`ADVENT_BUILD_TWITCH=ON` baixa a cpp-httplib (MIT), com versão e soma fixas, e usa o OpenSSL
+do sistema.
+
 ## Diferenças intencionais do original
 
 Além das correções acima, só mudou o que era estrutura, nos dois perfis:
@@ -276,6 +305,7 @@ ctest --preset dev
 | `partidas` | As gravações dão o mesmo estado, linha a linha, em qualquer sistema |
 | `idioma` | O português equivale ao inglês |
 | `sessao` | A sessão e o registro, e os roteiros de chat |
+| `twitch` | O chat da Twitch, contra um servidor simulado |
 | `terminal` | O executável novo e o original dão a mesma saída, o mesmo código e o mesmo arquivo salvo (só Linux com glibc) |
 
 Os testes `diferencial.*` jogam as duas versões juntas. **A cada pedido de entrada**
@@ -341,6 +371,21 @@ Os testes `sessao`:
 | `configuracao`, `documentado` | Valores errados, e `SESSAO.md` em dia |
 | `vitoria` | A partida de 350 pontos, retomada do registro e terminada por votação |
 | `roteiro.*` | Transmissões curtas: modos, empates, moderação, fins de jogo |
+
+Os testes `twitch` não usam a internet. `tests/twitch/fake.cpp` é uma Twitch simulada, escrita
+a partir da documentação oficial, que recusa e acusa pedidos fora das regras:
+
+| Teste | Casos |
+|---|---|
+| `eventos`, `textos`, `caixa`, `horas` | Leitura dos eventos, uma linha por texto, ritmo de envio |
+| `conexao`, `quedas-*` | 60 conexões com falhas sorteadas: volta sempre, sem repetir eventos |
+| `eco-*` | O eco antes, depois, nunca ou sem resposta: nada do que o jogo diz vira comando |
+| `login`, `renovacao`, `revogacao` | Código vencido, chave vencida no meio do jogo, autorização retirada |
+| `queda`, `reconexao`, `mudo` | Queda na votação, troca de servidor, conexão que para sem avisar |
+| `partida`, `moderacao`, `idade`, `recusas`, `outro` | Transmissões curtas |
+| `programa` | O executável, do login ao fim |
+
+Em todos, nenhuma chave pode aparecer no terminal nem no registro.
 
 As gravações incluem duas partidas completas: **350 pontos** no `corrigido` e **326**
 no `legado`.

@@ -9,17 +9,18 @@
 
 static UINT old_page;
 
-static void restore(void)
+void console_close(void)
 {
 	fflush(stdout);
-	SetConsoleOutputCP(old_page);
+	if (old_page)
+		SetConsoleOutputCP(old_page);
 }
 
 void console_open(void)
 {
 	old_page = GetConsoleOutputCP();
 	if (old_page && SetConsoleOutputCP(CP_UTF8))
-		atexit(restore);
+		atexit(console_close);
 }
 
 /*
@@ -59,6 +60,11 @@ char *console_gets(char *line, int size)
 
 void console_open(void)
 {
+}
+
+void console_close(void)
+{
+	fflush(stdout);
 }
 
 char *console_gets(char *line, int size)
