@@ -93,6 +93,7 @@ Options, given as `-D<option>=<value>` to the first command:
 | `CMAKE_INSTALL_PREFIX`  | system  | `configure --prefix`      |
 | `ADVENT_BUILTIN`        | `ON`    | `--disable-builtin`       |
 | `ADVENT_SAVEDIR`        | empty   | `--with-savedir`          |
+| `ADVENT_BUILD_HOST`     | `OFF`   | —, builds the chat tools  |
 | `ADVENT_PROGRAM_SUFFIX` | empty   | `--program-suffix`        |
 
 To run the tests:
@@ -107,7 +108,8 @@ Adventure BR
 
 This fork is being turned into a Brazilian Portuguese version of the game that a
 Twitch chat can play. The game is translated, and tested command by command against
-the frozen original in `legacy/`. Twitch and the on-screen display are still to come.
+the frozen original in `legacy/`. Voting, moderation and recovery work with a chat
+simulator. Twitch and the on-screen display are still to come.
 
 By default, the defects found in the original are corrected, and luck changes from
 game to game. For the game exactly as it was:
@@ -121,6 +123,7 @@ advent --rules legado
  - [Plano](docs/PLANO.md)
  - [Auditoria do jogo original](docs/AUDITORIA.md)
  - [Arquitetura e testes](docs/ARQUITETURA.md)
+ - [Sessão: o chat jogando](docs/SESSAO.md), com o simulador de chat
  - [Vocabulário](docs/VOCABULARIO.md) e [glossário da tradução](data/lang/pt_BR/glossario.md),
    com revelações sobre o jogo
 

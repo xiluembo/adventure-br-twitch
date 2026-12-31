@@ -1,0 +1,46 @@
+# Desempate por nova votação
+@config {"rodada": 10, "empate": "nova", "votos_minimos": 2}
+ana: não
++10
+? Faltam votos: são precisos 2.
+bia: não
++10
+? ▸ não (2 de 2 votos)
+ana: norte
+bia: sul
+caio: norte
+dora: sul
+eva: leste
++10
+? Nova votação só entre: 1. norte, 2. sul.
+ana: leste
++1
+ana: sul
+bia: sul
++9
+? ▸ sul (2 de 2 votos)
++1
+ana: norte
+bia: sul
++10
+? Nova votação
++10
+? Ninguém votou no desempate.
+? ▸ norte (desempate)
++1
+ana: norte
+bia: sul
++10
+? Nova votação
++1
+bia: sul
+ana: norte
++9
+? ▸ sul (1 de 2 votos)
+
+# a restrição acaba com o desempate
++1
+ana: leste
+bia: leste
++10
+? ▸ leste (2 de 2 votos)

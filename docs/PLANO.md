@@ -131,6 +131,9 @@ Cada evento traz **visibilidade**: `publico` (o texto já revelou) ou `interno` 
 
 - **Fonte da verdade: registro sequencial** (JSONL) por expedição, com semente, perfil, versão e cada entrada aceita, gravado antes de responder. Diário, reprodução, recuperação, recapitulação e conquistas derivam dele.
 - Instantâneo periódico com gravação atômica. Recuperar = último instantâneo + reexecução do restante, conferindo o hash do estado.
+- Na Etapa 4, o instantâneo passou a ser uma linha do próprio registro: um arquivo só, sem
+  dois lados para ficarem diferentes. A recuperação repete o registro inteiro, que leva
+  milissegundos, e só usa um instantâneo se as regras mudaram. Veja [SESSAO.md](SESSAO.md).
 - Relógio injetável: testes de votação rodam sem esperar tempo real.
 - Comandos `!` do bot, votos e períodos ociosos nunca chegam ao núcleo. Palavra desconhecida é barrada antes, o que evita consumir o gerador.
 

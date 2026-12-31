@@ -1,0 +1,95 @@
+# Os outros modos
+@config {"rodada": 10, "modo": "direto"}
+ana: não
+? ▸ não (ana)
+bia: norte
+?! ▸
++3
+bia: norte
+? ▸ norte (bia)
+
+@banir bia
+?! sortear
+
+# rodízio: a fila anda a cada ação, e quem some sai dela
++1
+streamer: !modo rodízio
+? Modo rodízio
+ana: !entrar
+? Vez de ana (30 s).
+bia: !entrar
+? bia entrou na fila, no lugar 2.
++1
+caio: norte
+?! ▸
+streamer: !fila
+? Fila: ana, bia, caio
+bia: norte
+?! ▸
+ana: norte
+? ▸ norte (ana)
+? Vez de bia
++30
+? Vez de caio
++1
+caio: !deixar
+? Vez de ana
+# uma ação forçada não passa a vez, e recomeça o tempo dela
++20
+streamer: !forçar olhar
++20
+?! Vez de
+ana: sul
+? ▸ sul (ana)
+? Vez de bia
++30
+? bia saiu da fila por não responder.
+? Vez de ana
++1
+ana: !deixar
+streamer: !fila
+? A fila está vazia.
+# a pergunta fica com quem a abriu
+dora: desistir
+? ▸ desistir (dora)
+? O streamer confirma
++20
+streamer: !recusar
+? ▸ não (streamer)
+@queda
+? Expedição nº 1 retomada
+streamer: !fila
+? A fila está vazia.
+
+# sorteio: só quem participa concorre
+streamer: !modo sorteio
+? Ninguém para sortear.
+eva: olhar
+? Sorteio entre 1 pessoa: eva controla por 2 min.
++1
+ana: norte
+?! ▸
+eva: olhar
+? ▸ olhar (eva)
++30
+? ana controla
++1
+ana: !deixar
+
+# streamer: o chat sugere
+streamer: !modo streamer
+bia: norte
+caio: sul
+dora: sul
++100
+?! ▸
+streamer: !votos
+? 1. sul (2), 2. norte (1).
+streamer: !escolher 5
+? Escolha um número
+streamer: !escolher 2
+? ▸ norte (1 de 3 votos, escolha do streamer)
+streamer: olhar
+? ▸ olhar (streamer)
+streamer: !modo qualquer
+? Modos:

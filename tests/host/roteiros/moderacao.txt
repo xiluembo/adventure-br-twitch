@@ -1,0 +1,125 @@
+# Permissões, pausa, veto, bloqueio e volta
+@config {"rodada": 10, "permissoes": {"votos": "inscrito", "vetar": "vip"}}
+streamer: !forçar não
+? ▸ não (streamer)
+? fim de uma estrada
+
+# quem não pode, não é atendido
+ana: !pausar
+ana: !forçar norte
+ana: !votos
+ana: !desconhecido
+?! Partida em pausa
+?! ▸
+?! voto
++2
+ana(inscrito): !votos
+? Nenhum voto ainda.
+
+# a pausa para o relógio
++2
+ana: norte
++4
+bia(moderador): !pausar
+? Partida em pausa
+caio: sul
++100
+?! ▸
+@queda
+? A partida está em pausa
+bia: !continuar
+ana: norte
++4
+bia: !pausar
++100
+bia: !continuar
++5
+?! ▸
++1
+? ▸ norte (1 de 1 voto)
+
+# veto por número e por texto
++1
+ana: norte
+caio: sul
+dora(vip): !vetar 1
+? Vetado: norte.
+eva: norte
++1
+dora: !vetar ir para o sul
+? Vetado: sul.
++20
+?! ▸
+ana: leste
++1
+dora: !vetar oeste
+? Essa opção não está na votação.
++1
+dora: !vetar
+? Votação cancelada.
++20
+?! ▸
+
+# bloqueio, que sobrevive à queda
+bia: !bloquear @CAIO
+? caio não participa mais.
+streamer: oi
+bia: !bloquear streamer
+? Você não pode bloquear streamer.
+bia: !bloquear ninguem
+? Não encontrei essa pessoa.
+@queda
+caio: norte
++20
+?! ▸
+bia: !desbloquear caio
+? caio pode participar de novo.
+caio: sul
++10
+? ▸ sul
+
+# palavra proibida vale para todas as formas
+bia: !proibir cantar
+? "dizer" está proibido.
+ana: fale lâmpada
++20
+?! ▸
+bia: !proibir blablabla
+? Use uma palavra do jogo.
+bia: !permitir dizer
+ana: fale lâmpada
++10
+? ▸ dizer lâmpada
+
+# desfazer
+streamer: !onde
+streamer: !desfazer 2
+? O streamer voltou 2 ações.
+? floresta
+streamer: !desfazer 50
+? O streamer voltou 2 ações.
+? Você quer instruções?
+streamer: !desfazer
+? Não há o que desfazer.
+@queda
+? Você quer instruções?
+
+# limites de cada pessoa
+streamer: !forçar não
+ana: não sei
++1
+ana: norte
++0.5
+ana: sul
+streamer: !votos
+? 1. norte (1).
+ana: sul e depois a gente vai para um lugar bem longe daqui, combinado?
+streamer: !apurar
+? ▸ norte (1 de 1 voto)
+streamer: !tempo 5
+@queda
+ana: norte
++5
+? ▸ norte
+@fechar
+? Expedição nº 1 retomada

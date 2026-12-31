@@ -6,8 +6,10 @@ O que existe hoje. O desenho completo, com as etapas seguintes, está em
 ```
 apps/cli ─► léxico ─► advent_core (regras) ─┬► falas ─► textos e léxico ─► tela
    ▲       (português)     struct adv_game  │          data/lang/<idioma>/
-   │                                        └► eventos ─► diário, mapa, HUD (etapas 4 a 8)
+   │                                        └► eventos ─► mapa, HUD, conquistas (etapas 6 a 8)
    └── arquivos, teclado e gravações
+
+chat ─► host (sessão, votação, registro) ─► advent_core ─► host ─► chat
 ```
 
 | Pasta | Conteúdo |
@@ -15,6 +17,8 @@ apps/cli ─► léxico ─► advent_core (regras) ─┬► falas ─► texto
 | `core/` | As regras, em C11, sem entrada, saída, relógio nem variáveis globais |
 | `data/lang/<idioma>/` | Os textos, por chave; em português, também o vocabulário e o glossário |
 | `apps/cli/` | O terminal: teclado, tela, partidas salvas e gravações |
+| `host/` | O chat jogando, em C++20: votação, modos, moderação e registro. Sem rede e sem relógio |
+| `apps/chatsim/` | O chat no terminal, com público simulado e roteiros |
 | `tools/` | `advtextc`, que confere os textos e o vocabulário e os embute no executável |
 | `legacy/` | O original, sem alteração, só como referência dos testes |
 | `tests/` | Ver [Testes](#testes) |
@@ -212,6 +216,35 @@ cmake --build build/dev --target vocabulario
 As escolhas de tradução, os nomes e as palavras com dois sentidos estão no
 [glossário](../data/lang/pt_BR/glossario.md).
 
+## Sessão
+
+`host/` transforma um chat em uma pessoa jogando. O uso está em [SESSAO.md](SESSAO.md).
+
+```
+mensagem ─► Session ─► understand() ─► Ballot ─► Expedition::submit() ─► núcleo
+             (quem,       (intenção)    (votos)     (grava e só então mostra)
+              papel, hora)
+```
+
+| Classe | Cuida de |
+|---|---|
+| `Session` | Modos, prazos, permissões, perguntas, moderação e reinício |
+| `Expedition` | Uma partida e o registro dela: repetir, desfazer, recuperar |
+| `Ballot` | Contar votos |
+| `Intent` | O que uma mensagem quer. Mensagens com a mesma `key` têm o mesmo efeito no jogo |
+
+- **O núcleo não sabe que há um chat.** Só recebe linhas, as mesmas que o terminal
+  mandaria. Voto, conversa, `!` e tempo não chegam a ele.
+- **A hora vem de fora.** `tick(agora)` e `deadline()` bastam: os testes correm horas em
+  milissegundos, e chamar `tick()` mais ou menos vezes não muda o resultado.
+- **Nada vindo do chat é repetido.** Opções e comandos aparecem com as palavras do
+  vocabulário. A exceção são os nomes, sem caracteres de controle e com até 25 letras.
+- **Só eventos públicos** saem em `Output`. `View` é o que se pode mostrar da votação.
+
+O host só é compilado com `ADVENT_BUILD_HOST=ON`, como nos presets `dev` e `sanitize`. O
+jogo no terminal continua precisando só de um compilador C. A única dependência é a
+nlohmann/json (MIT): a do sistema, ou a oficial, baixada com versão e soma fixas.
+
 ## Diferenças intencionais do original
 
 Além das correções acima, só mudou o que era estrutura, nos dois perfis:
@@ -242,6 +275,7 @@ ctest --preset dev
 | `regras` | Correções, eventos, instantâneos e nomes das regras |
 | `partidas` | As gravações dão o mesmo estado, linha a linha, em qualquer sistema |
 | `idioma` | O português equivale ao inglês |
+| `sessao` | A sessão e o registro, e os roteiros de chat |
 | `terminal` | O executável novo e o original dão a mesma saída, o mesmo código e o mesmo arquivo salvo (só Linux com glibc) |
 
 Os testes `diferencial.*` jogam as duas versões juntas. **A cada pedido de entrada**
@@ -289,6 +323,23 @@ Os testes `idioma.*`:
 
 Duas diferenças do inglês são descuidos, e não distinguem lugares: o ponto final que
 falta em "Dead end" e a palavra "paralled". Em português, esses textos são iguais.
+
+Os testes `sessao`:
+
+| Teste | Casos |
+|---|---|
+| `intencoes` | O que é comando e o que é conversa |
+| `efeito` | 1.200 grupos de comandos que somam votos, em 25 partidas: o mesmo estado, dito de qualquer jeito |
+| `urna` | 75 mil passos sorteados, contra uma contagem ingênua |
+| `queda` | O registro cortado em centenas de pontos, inclusive em volta de cada fim de linha |
+| `morte` | O processo morto 40 vezes com `SIGKILL`: o que o chat viu está gravado (Linux) |
+| `registro` | Regras mudadas, arquivos estragados e em uso |
+| `disco` | Disco cheio: para, avisa e retoma (Linux) |
+| `isolamento` | 60 chats aleatórios, com quedas: só muda a partida o que está no registro, que o núcleo sozinho repete |
+| `relogio` | O mesmo chat com `tick()` frequente ou raro |
+| `visao` | O que o HUD vai receber, e os limites por pessoa |
+| `configuracao`, `documentado` | Valores errados, e `SESSAO.md` em dia |
+| `roteiro.*` | Transmissões curtas: modos, empates, moderação, fins de jogo |
 
 As gravações incluem duas partidas completas: **350 pontos** no `corrigido` e **326**
 no `legado`.

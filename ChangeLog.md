@@ -25,6 +25,9 @@ All relevant changes to the project are documented in this file.
  - Brazilian Portuguese, now the default: texts, vocabulary and manual.  Use
    `--lang en` for English
  - Correct `downstream`, which went upstream.  Not with `--rules legado`
+ - Add chat sessions, in `host/`, with voting, other modes, moderation and a
+   journal that survives crashes, and `advent-chatsim` to try them without
+   Twitch.  Needs C++20, and `-DADVENT_BUILD_HOST=ON`
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 

@@ -22,6 +22,7 @@ set(ADVENT_SAVEDIR "" CACHE STRING
   "Diretório global de partidas salvas; vazio usa $HOME/.adventure")
 set(ADVENT_PROGRAM_SUFFIX "" CACHE STRING
   "Sufixo do executável e do manual instalados (o pacote Debian usa 4)")
+option(ADVENT_BUILD_HOST "Compila o simulador de chat (C++20)" OFF)
 option(ADVENT_SANITIZE "Compila com AddressSanitizer e UBSan" OFF)
 
 if(ADVENT_SANITIZE)
@@ -31,6 +32,15 @@ endif()
 
 add_subdirectory(core)
 add_subdirectory(apps/cli)
+if(ADVENT_BUILD_HOST)
+  enable_language(CXX)
+  set(CMAKE_CXX_STANDARD 20)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+  set(CMAKE_CXX_EXTENSIONS OFF)
+  include(cmake/json.cmake)
+  add_subdirectory(host)
+  add_subdirectory(apps/chatsim)
+endif()
 if(BUILD_TESTING)
   add_subdirectory(legacy) # só como referência dos testes
   add_subdirectory(tests)
