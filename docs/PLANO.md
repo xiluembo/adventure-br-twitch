@@ -56,6 +56,7 @@ Método: leitura integral dos `.c` e `.h`, mais modelagem em memória do mapa, d
 | B12 | ">$<" aparece na tela no local 31; mensagem 136 (anões acordados) nunca é exibida | C |
 | B13 | Escuro + acender a lâmpada descreve o local, mas não lista os objetos | P |
 | B14 | Esmeralda é largada em silêncio ao tentar levá-la por `plover`, e o jogador não se move | P (com evento) |
+| B15 | `downstream` anda rio acima (achado na Etapa 3, ao traduzir) | C |
 
 ### 2.3 Peculiaridades não documentadas
 

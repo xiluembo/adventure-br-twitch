@@ -1148,11 +1148,24 @@ static void fix_d02(void)
 	CHECK(said(&x, adv_text_en.message[13]) && x.g.pending == ADV_WAIT_COMMAND);
 }
 
+static void fix_b15(void)
+{
+	only(ADV_FIX_B15, 4);
+	type(&x, "downstream");
+	CHECK(applied(&x, ADV_FIX_B15) && x.g.loc == 7);
+	type(&x, "upstream");
+	CHECK(!applied(&x, ADV_FIX_B15) && x.g.loc == 4);
+	only(ADV_FIX_B12, 4); /* sem a correção */
+	type(&x, "downstream");
+	CHECK(x.g.loc == 1);
+}
+
 static void run_fixes(void)
 {
 	static void (*const each[])(void) = {
 		fix_a01, fix_a03, fix_a04, fix_a05, fix_b01, fix_b02, fix_b03, fix_b04,
-		fix_b05, fix_b06, fix_b07, fix_b08, fix_b10, fix_b12, fix_p02, fix_d02
+		fix_b05, fix_b06, fix_b07, fix_b08, fix_b10, fix_b12, fix_p02, fix_d02,
+		fix_b15
 	};
 	int i;
 

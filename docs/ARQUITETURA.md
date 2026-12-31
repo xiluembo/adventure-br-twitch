@@ -104,6 +104,7 @@ semente em qualquer perfil (é a correção do B11).
 | B08 | O pirata não entra nos becos 54, 56 e 58, e entra nos vizinhos |
 | B10 | `-r` sem partida salva começa uma partida normal |
 | B12 | `>$<` não aparece, e o aviso dos anões acordados aparece |
+| B15 | `downstream` anda rio abaixo |
 | P02 | Só `y`, `yes`, `n` e `no` respondem; o resto repete a pergunta |
 | D02 | `read` sozinho lê o que houver, `brief` e `hours` respondem, `load <objeto>` não é "carregar" |
 
