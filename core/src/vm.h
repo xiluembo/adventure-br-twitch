@@ -34,6 +34,9 @@ struct vm {
 	struct adv_game      *g;
 	const struct adv_out *out;
 	jmp_buf               unwind;
+	struct adv_game       seen;  /* até onde os eventos já contaram    */
+	int                   quiet; /* mudança que o texto não revela     */
+	int                   looking; /* este turno é "look": não sai do lugar */
 };
 
 /* game.c */
@@ -41,6 +44,11 @@ ADV_NORETURN void adv_wait_for(struct vm *v, enum adv_pending what);
 ADV_NORETURN void adv_ask(struct vm *v, enum adv_question q, enum adv_resume then);
 ADV_NORETURN void adv_finish(struct vm *v, enum adv_end why);
 ADV_NORETURN void adv_bug(struct vm *v, int n);
+
+/* event.c */
+void adv_sync(struct vm *v);
+void adv_emit(struct vm *v, enum adv_event_kind kind, int a, int b, int c);
+int  adv_fix(struct vm *v, enum adv_fix_id id);
 
 /* say.c */
 void adv_rspeak(struct vm *v, int msg);
@@ -61,6 +69,7 @@ int  adv_here(const struct adv_game *g, int obj);
 int  adv_toting(const struct adv_game *g, int obj);
 int  adv_at(const struct adv_game *g, int obj);
 int  adv_forced(int loc);
+int  adv_nopirat(struct vm *v, int loc);
 int  adv_pct(struct adv_game *g, int x);
 void adv_move(struct adv_game *g, int obj, int where);
 void adv_carry(struct adv_game *g, int obj);
@@ -78,7 +87,8 @@ void adv_dwarves(struct vm *v);
 
 /* end.c */
 void adv_score(struct vm *v);
-ADV_NORETURN void adv_death(struct vm *v, enum adv_resume then);
+ADV_NORETURN void adv_death(struct vm *v, enum adv_resume then,
+			    enum adv_death_cause cause);
 void adv_reincarnate(struct vm *v, int yes);
 ADV_NORETURN void adv_dwarfend(struct vm *v);
 ADV_NORETURN void adv_normend(struct vm *v, enum adv_end why);
@@ -89,6 +99,8 @@ void adv_vtake(struct vm *v);
 void adv_vopen(struct vm *v);
 void adv_vkill(struct vm *v);
 void adv_vkill_dragon(struct vm *v);
+void adv_vread(struct vm *v);
+void adv_vsay(struct vm *v);
 void adv_veat(struct vm *v);
 void adv_vdrink(struct vm *v);
 void adv_vfill(struct vm *v);

@@ -33,6 +33,7 @@ static void fresh(struct adv_game *g, int loc)
 	struct adv_game n;
 
 	adv_init(&n);
+	adv_setup(&n, g->fixes, g->seed);
 	n.pending = g->pending;
 	n.limit = 330;
 	n.loc = n.newloc = n.oldloc = n.oldloc2 = loc;

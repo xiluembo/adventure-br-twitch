@@ -41,9 +41,12 @@ add_test(NAME oraculo.sessoes_aleatorias COMMAND test_sessoes 2000
 set_tests_properties(oraculo.sessoes_aleatorias PROPERTIES
   TIMEOUT 60 RUN_SERIAL ON)
 
-# O terminal novo, pelo mesmo roteiro. Também roda no Windows.
-add_test(NAME terminal.roteiro
-  COMMAND "${CMAKE_COMMAND}"
-    -DADVENT=$<TARGET_FILE:advent>
-    -DDIR=${CMAKE_CURRENT_SOURCE_DIR}
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/roteiro.cmake")
+# O terminal novo, pelo mesmo roteiro, nos dois perfis. Também roda no Windows.
+foreach(rules legado corrigido)
+  add_test(NAME terminal.roteiro.${rules}
+    COMMAND "${CMAKE_COMMAND}"
+      -DADVENT=$<TARGET_FILE:advent>
+      "-DARGS=--rules;${rules};--seed;511"
+      -DDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/roteiro.cmake")
+endforeach()

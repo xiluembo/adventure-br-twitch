@@ -15,6 +15,13 @@ All relevant changes to the project are documented in this file.
  - Separate the rules from input and output, in `core/`, with the whole game in
    one struct and texts in `data/lang/en/textos.txt`.  `advent` is now the new
    terminal; the original is built as `advent-legado`, for the tests only
+ - Correct the defects found in the audit, e.g. `back`, `fee fie foe foo` and
+   the spices, which makes the full 350 points possible.  This is the new
+   default.  Use `--rules legado` for the original behavior
+ - Different luck in every game, or as given by `--seed`
+ - New saved game format, which keeps the rules and the state of the random
+   numbers.  Old saved games can still be loaded
+ - Add `--record` and `--replay`
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 

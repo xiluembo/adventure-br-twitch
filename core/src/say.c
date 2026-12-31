@@ -6,6 +6,7 @@ static void say(struct vm *v, enum adv_speech_kind kind, int id, int number,
 {
 	struct adv_speech s;
 
+	adv_sync(v);
 	s.kind = kind;
 	s.id = id;
 	s.number = number;
@@ -68,6 +69,18 @@ const char *adv_probj(const struct adv_game *g)
 	return type == WORD_OBJECT ? g->word1 : g->word2;
 }
 
+static void say_place(struct vm *v, enum adv_look_mode mode)
+{
+	int loc = v->g->loc;
+
+	adv_emit(v, ADV_EV_LOCATION_DESCRIBED, adv_place_look(loc, mode), mode, 0);
+	if (mode == ADV_LOOK_DARK)
+		adv_rspeak(v, 16);
+	else
+		say(v, mode == ADV_LOOK_SHORT ? ADV_SAY_PLACE_SHORT
+					      : ADV_SAY_PLACE_LONG, loc, 0, NULL);
+}
+
 void adv_describe(struct vm *v)
 {
 	struct adv_game *g = v->g;
@@ -75,10 +88,9 @@ void adv_describe(struct vm *v)
 	if (adv_toting(g, BEAR))
 		adv_rspeak(v, 141);
 	if (adv_dark(g))
-		adv_rspeak(v, 16);
-	else
-		say(v, g->visited[g->loc] ? ADV_SAY_PLACE_SHORT : ADV_SAY_PLACE_LONG,
-		    g->loc, 0, NULL);
+		say_place(v, ADV_LOOK_DARK);
+	else if (g->loc != 31 || !adv_fix(v, ADV_FIX_B12)) /* só o marcador ">$<" */
+		say_place(v, g->visited[g->loc] ? ADV_LOOK_SHORT : ADV_LOOK_LONG);
 	if (g->loc == 33 && adv_pct(g, 25) && !g->closing)
 		adv_rspeak(v, 8);
 }
@@ -105,6 +117,7 @@ void adv_descitem(struct vm *v)
 			state = 1;
 		else
 			state = g->prop[i];
+		adv_emit(v, ADV_EV_OBJECT_SEEN, i, state, 0);
 		adv_pspeak(v, i, state);
 	}
 	/* os tesouros que faltam se perderam: apressa o fim da lâmpada */

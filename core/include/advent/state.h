@@ -9,6 +9,7 @@
 #include <stdint.h>
 
 #include "advent/rng.h"
+#include "advent/rules.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -118,6 +119,10 @@ struct adv_game {
 	int32_t listed;   /* próxima palavra da lista em ADV_WAIT_MORE */
 	int32_t end;      /* enum adv_end      */
 	int32_t error;
+
+	/* Regras da partida, que não mudam depois do começo */
+	uint32_t fixes; /* 1 << enum adv_fix_id */
+	uint32_t seed;
 };
 
 #ifdef __cplusplus

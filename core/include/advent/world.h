@@ -60,6 +60,9 @@ extern const int adv_object_states[ADV_NAMED + 1];
 /* Procura uma palavra como o original: ver core/src/parse.c */
 int adv_vocab_code(const char *word, int min);
 
+/* O mesmo, com as correções B01 e B03 */
+int adv_vocab_fixed(const char *word, int min, uint32_t fixes);
+
 #ifdef __cplusplus
 }
 #endif

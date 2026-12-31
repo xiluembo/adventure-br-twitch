@@ -63,7 +63,8 @@ static void compare(struct duo *d, const char *output)
 /* Faz pelo núcleo o que o terminal faria com "load" */
 static void loads(struct duo *d, const struct adv_out *out)
 {
-	int ok = d->save && adv_import(&d->g, d->save, ADV_SAVE_SIZE);
+	int ok = d->save && adv_import(&d->g, d->save, ADV_LEGACY_SAVE_SIZE) ==
+				ADV_RESTORE_OK;
 
 	tell(d, ok ? ADV_PHRASE_LOADED : ADV_PHRASE_NO_SAVE, SAVE_FILE);
 	adv_load_done(&d->g, out, ok);
@@ -75,11 +76,9 @@ static const char *next_line(void *ctx, enum oracle_prompt prompt, const char *o
 		ADV_WAIT_COMMAND, ADV_WAIT_YESNO, ADV_WAIT_MORE
 	};
 	struct duo *d = ctx;
-	struct adv_out out;
+	struct adv_out out = { say, NULL, d };
 	const char *line;
 
-	out.say = say;
-	out.ctx = d;
 	if (d->g.pending == ADV_NOT_STARTED)
 		adv_start(&d->g, &out, d->arg != NULL);
 	if (d->g.pending == ADV_WAIT_LOAD) /* "-r" */

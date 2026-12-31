@@ -1,0 +1,737 @@
+adventure-gravacao 1
+regras corrigido
+semente 3
+inicio nova
+= 9340bbb20913cf7d
+> yes
+= 821c827e0cf5037d
+> building
+= e7541430a49e0087
+> get lamp
+= 4bcd9c6b4c72de5d
+> get keys
+= 113a1b89620b89a1
+> enter
+= 32d9f577f7ebb4f7
+> depression
+= f5182608493cf397
+> unlock grate
+= a5fda020fdd8faba
+> on
+= f039455a9ab05578
+> d
+= b29c7033c56a233b
+> cobblestone
+= 74743710097497ad
+> get cage
+= da39f37a980335bf
+> pit
+= 4fb8ba776fc0e7a1
+> e
+= 54306d1187ca9eff
+> get bird
+= dc9081cdc6eaf307
+> debris
+= d0a8cd0edd56930c
+> get rod
+= 0463d9488dd00559
+> pit
+= 2a1bdc595f3bb368
+> d
+= fbb71e222b453a76
+> d
+= 7d49cbb0b1328e76
+> drop bird
+= 9e2f166a46a5673f
+> drop cage
+= d27333a9d19e1c9b
+> right
+= 5ab4d1fb7b2bcd15
+> get jewelry
+= af593fcb6f98a5cd
+> exit
+= 4a2be1d2bb616d26
+> forward
+= e6c63e5e9243451b
+> get coins
+= c362a069d475f069
+> e
+= 299cc72fea32f8b8
+> above
+= a39dfbae67d61bd8
+> forward
+= 88bdd5729693e29e
+> wave rod
+= e310f157a7abd46e
+> across
+= 8a397780bad11067
+> get diamonds
+= dabc48da475b5d1e
+> across
+= f34e372c6e0c8fd7
+> e
+= 666fa5b55bc5bc6a
+> d
+= 2107e4189c3f660e
+> left
+= 518e48c335b0f59e
+> get silver
+= 84c9ee98d6e6312b
+> n
+= baf8e25d5dae4c3b
+> plugh
+= b09bca1ffa964216
+> drop jewelry
+= a49300c0263546e4
+> drop coins
+= f33d8b18e0b4079e
+> drop diamonds
+= bb62cf9a3feeab60
+> drop silver
+= c01185967d2ff316
+> drop rod
+= fecc976b91d80b2e
+> drop keys
+= a8fea469c7b577c4
+> get bottle
+= 11cc6e6dd34ed0e7
+> plugh
+= 33164a019b30ae21
+> broken
+= 3bbc56d85629c247
+> above
+= 65498d442e2a89f8
+> left
+= 23b51ca2c8792519
+> get nugget
+= 1109cdeab8892554
+> exit
+= c3f931b8c4bcdeee
+> y2
+= ba6b7e3ee29179d3
+> d
+= a2d37f5fdb3ea207
+> plugh
+= ba32b7e8f778f0f6
+> drop nugget
+= 9a121ac6698b6ceb
+> plugh
+= b25f5dfb2f70ba14
+> s
+= b33c2c8a6295a4da
+> exit
+= e39fe7257f3c819e
+> secret
+= 1ce96ae84906a74a
+> w
+= 9f5617ccaca64624
+> kill dragon
+= c109e177627db317
+> yes
+= 8236418bcf1ca785
+> get rug
+= f7e3f6a0d74d81d2
+> n
+= d127afb574a84c29
+> d
+= f014607289a75319
+> s
+= bdccea78c5367de3
+> d
+= 3bad24efe5e2a7ef
+> pour water
+= bdff3150af9b9258
+> above
+= aeba06c1c791f387
+> slab
+= 8f0c833b0384eaa9
+> n
+= d6215cd0cf8b01cc
+> e
+= cd1bd65ede15b1a9
+> above
+= bedaca59dc381d05
+> e
+= b8f08caf1a887385
+> crawl
+= 991806b3169a6e63
+> climb
+= 20b444f280f4cc20
+> fill bottle
+= bc6513dafe183ec9
+> above
+= f2c3d2bf8f45d1d6
+> crawl
+= 6978991b17d89c4a
+> bedquilt
+= 99b0d29dc490b026
+> slab
+= d8bf97558d672f01
+> s
+= c83ac9c82861ae07
+> d
+= 8be9a27da44f41f3
+> pour water
+= ea48694dfd4b2adc
+> above
+= a23aad71d1d4eddc
+> across
+= 5316ddc58165a289
+> d
+= 6271b2ef41c3eec5
+> fill bottle
+= 7570efa77df4e94a
+> above
+= b61413a76092c2ba
+> across
+= 24d588b7f0854261
+> d
+= 421c8a7a122bc715
+> climb
+= 93ad4f4afc0ecd04
+> giant
+= 85bc6dbc3857e3be
+> n
+= 2cbdf8d679921dc4
+> pour oil
+= d628fc1d78772ca3
+> drop bottle
+= 1f5fe72e4523d003
+> cavern
+= 74962e9ae163c90c
+> get trident
+= 59e685a7a87c25da
+> giant
+= 5e083c45c9083cd1
+> get eggs
+= 0ae38ec162028d7d
+> s
+= 67cb03c10d6b33de
+> climb
+= 75128187e01df322
+> above
+= 039857d52d0fe112
+> across
+= 6dc55a077f252812
+> e
+= 8721f0fdfd5703da
+> e
+= 6db7557e40acf51d
+> get pillow
+= e5c251fd61d21e86
+> exit
+= 842de2f04531c54b
+> nw
+= 3ab718afe2ab07dc
+> get vase
+= 1981cece35df37ba
+> crawl
+= fbdd2fdf9b2a5383
+> bedquilt
+= dc1807d8f8df2f08
+> e
+= e6598fa74d0c7403
+> above
+= ef6cc8def3afa2ae
+> e
+= db4e60b2452510a0
+> above
+= 8c3385ea3c3aca16
+> n
+= 47a8ee38d14dfbed
+> plugh
+= 55b649dec292e336
+> drop pillow
+= f373e8300e67a24d
+> drop vase
+= 32c92dfb32725167
+> drop rug
+= 148362b2b91d3652
+> drop eggs
+= 7adffa5ce54ccb3a
+> plugh
+= 5b0c173c0439109a
+> s
+= a9e7f58c37d3eec1
+> d
+= c4318ff33a0beb84
+> bedquilt
+= b9841ed34895f9c0
+> e
+= ff468bd0bffa7750
+> n
+= 9e1a15856faa274c
+> open clam
+= b10f06299d6ffdc1
+> d
+= 054e8e1981c29655
+> d
+= b670ec57ca50ca5e
+> get pearl
+= 881abcd40b09199a
+> shell
+= f95e6a039a6060f1
+> s
+= b4015e7573e0bf48
+> above
+= 0fea86ac9c9b3447
+> e
+= 9096d29e059b95ab
+> above
+= 0179a91b72170ac3
+> n
+= c34825c888cd6bf6
+> plugh
+= 370b4183d591bef4
+> drop pearl
+= 19fa842c2dd8effc
+> drop trident
+= dc3140a1ce7316ad
+> plugh
+= 7b519a8e60aad648
+> plover
+= d81a19d4b701716c
+> dark
+= 567809627a7e90d0
+> get pyramid
+= 2561a4d5603602b8
+> exit
+= 2b3ab0924d0839dc
+> plover
+= b05fda19f95e3945
+> plugh
+= 80c61b5217f533e1
+> drop pyramid
+= 53c7a449f2b283a4
+> plugh
+= 877e41b165ed1214
+> s
+= 6e1f79d3e7721cab
+> d
+= 00c867060cedc45d
+> bedquilt
+= eb1cae97a4284cc7
+> w
+= c70511a2e34db1fe
+> nw
+= dc8f184c13b3df57
+> above
+= cb33a7d37cf7cf13
+> w
+= 4d19461599a757b5
+> drop lamp
+= 907972796a6972d0
+> e
+= 14ed1b57b7e71682
+> get emerald
+= bab4bccb77ae3c2c
+> exit
+= 0b546f237741315d
+> get lamp
+= 86dd8edd764e8c3d
+> cavern
+= 1c9442927a84b225
+> oriental
+= d4c55d78a42ba875
+> se
+= cb1b08ab2a3067e2
+> w
+= bb28125c6130b555
+> across
+= e07517750d3d78fe
+> slab
+= 0bf7d6d5b32cb6b4
+> above
+= c83449554bd867c5
+> s
+= 4bec1b753ce08baf
+> e
+= 61f05557971659a8
+> e
+= 7ad7feaa2897fd60
+> left
+= 914221b591339986
+> n
+= 31eccf8680226a7d
+> plugh
+= 0caa0722413dd303
+> drop emerald
+= d18fe5790f59823c
+> get eggs
+= 1e0467252d1c04fd
+> get keys
+= 9df8f94b23ea6da1
+> get food
+= 455c8c9f12779079
+> plugh
+= 51d5c039119cdade
+> s
+= a7ec4b607ea4fa04
+> d
+= c496d42c62e40b21
+> bedquilt
+= 187bf29ef012c2e3
+> w
+= 622e7c00fa828c25
+> oriental
+= d58e910f654d42f4
+> crawl
+= 4b3aaab1cb8627c2
+> sw
+= 586edd0cf6d0b315
+> above
+= c7e44fbd547fb77e
+> throw eggs
+= a9de414e8096d8b8
+> across
+= c2699f554b12aa1d
+> fork
+= ee861f4b6a9ea3e1
+> left
+= d0cc4119a621e1f6
+> crawl
+= c5c6b39e91b888df
+> get spices
+= 2c56d362399c4d70
+> fork
+= f2dde53ca2e480a4
+> barren
+= 82e41cffce9008e0
+> barren
+= 84bda9a101d13981
+> feed bear
+= e3684c723421da7c
+> unlock chain
+= cfaff9234cf74ad7
+> get chain
+= 1cb24d7e1bd713ad
+> get bear
+= 6ecc998f2737958b
+> drop keys
+= edc389a780f8f323
+> fork
+= 29a50724c2d3180d
+> w
+= ffd0edfea85f537f
+> w
+= 79190f9a1eadb480
+> cross
+= 4c540304e3c56f59
+> drop bear
+= aad7a6bf3afe93a7
+> across
+= f31fc816936bfadf
+> sw
+= 178c6c5f84251c73
+> d
+= 6e59c86155ac4ca9
+> bedquilt
+= b35350c815f347ba
+> e
+= 9e00e35a07be35f4
+> above
+= 58bff5f92a7bfafc
+> e
+= 4d7ed0b9b56cdb19
+> above
+= 9a1796be4ee60eb4
+> n
+= 019a899aa215e058
+> plugh
+= a3031f1eba999ecc
+> drop spices
+= 9a9a4bc7ad79781a
+> drop chain
+= c0ffaaac1655ff63
+> fee
+= e7706c8bd7356482
+> fie
+= bb2e5379a8e8d076
+> foe
+= d28b4ed6efab30f3
+> foo
+= 4442cf27f7230c0f
+> plugh
+= fccf39c0fb205207
+> s
+= 622a3b6f9036ee34
+> d
+= 5d13e5ad8d3f1635
+> bedquilt
+= 300138f184235b28
+> slab
+= ceb0a419671f6cf0
+> s
+= ed2a0e8f4c8051dd
+> d
+= 4c95f2f035075886
+> climb
+= 0dc0f1eecddcd375
+> giant
+= 9e3bac0800ad1530
+> get eggs
+= cba5765caf2c0a6f
+> hmm
+= 6cd1e0cd05bd7b11
+> s
+= dad14ef362574357
+> climb
+= 20da176e2aa4ab5e
+> above
+= f4573ad32d50edbd
+> slab
+= 9a1457b6d1370466
+> above
+= 01cf581a4621d216
+> s
+= 0c4212f96be0c15f
+> e
+= 6508fa24c69afd4c
+> e
+= d93431298a898b8f
+> left
+= 6a727504b4664083
+> n
+= 3faf6652aa3b1cfe
+> plugh
+= c969738d21cd8bc7
+> drop eggs
+= 506f47bc16c8ab28
+> plugh
+= 5a3c8d72642e166c
+> s
+= f4ae7ec6d012c650
+> d
+= b70112bb3ef00b13
+> bedquilt
+= aa48f575e8fbed68
+> e
+= ac001eedff429b72
+> e
+= c1e8a0f5781e7025
+> get magazine
+= 2e67c97a7414f2c3
+> e
+= 4c98cd11ade9746f
+> drop magazine
+= e500063984c743d0
+> hmm
+= 7adf0a8e6be19170
+> above
+= c8b91db9898845d5
+> above
+= 220e772b0061250c
+> above
+= 84823b2205574496
+> e
+= a8c7ac4c4c152eb0
+> above
+= 3e76deaa91018b8c
+> exit
+= 173a10d13027625f
+> above
+= fa0523bdb022fbfa
+> forward
+= c9182800590cbd98
+> across
+= daaf825a1a3c5000
+> n
+= 13e001b376559828
+> above
+= 0794fa079abe1eb9
+> e
+= 50fc087df30d2719
+> s
+= 6a31c4847d818a33
+> s
+= c544a8606d3a2865
+> s
+= d6e7c7ca6f6daa43
+> n
+= 992707e9df6e52dc
+> e
+= 221f4bd6477ee076
+> e
+= 45d9ee7985e72980
+> nw
+= 3686688c0eaad213
+> get chest
+= 89316c21b4043ebe
+> se
+= e23cdab9ca440634
+> n
+= 2bd88821ca395509
+> climb
+= 30e7466caa8e8fd0
+> debris
+= 1522ace324aabe70
+> xyzzy
+= 147c90817cc3881b
+> drop chest
+= 5684fa71ebd16b55
+> plugh
+= 90af1b71597ddd79
+> s
+= 299677fafe0dc68e
+> exit
+= 9d4811324250e27b
+> forward
+= a06ec4840f19a655
+> get axe
+= b1f71c2f6f49b90f
+> e
+= ae24e437da9f79a1
+> inventory
+= d7807f620db29224
+> inventory
+= fcdaec17532f5b38
+> inventory
+= fb643ee32f74aa34
+> inventory
+= 7168e4ca16891161
+> inventory
+= d991f1deeb9f40a4
+> inventory
+= be1b2004908333c3
+> inventory
+= caca13db08035581
+> inventory
+= 88549dc0c74b5b25
+> inventory
+= a48a726283577bc1
+> inventory
+= 8e54232568249cb1
+> inventory
+= fa03ee8a45a12a46
+> inventory
+= be59c30e98765934
+> inventory
+= 117ab1b2985d0681
+> inventory
+= a3ddc4a733a5de3d
+> inventory
+= 4d426c22587b2f63
+> inventory
+= 412a4f2b216ec6d8
+> inventory
+= edc37dd3f80b8de2
+> inventory
+= 5aee1c1d233d70cf
+> inventory
+= bb48c34d1b224f4d
+> inventory
+= c5f5b6985c66bcf9
+> inventory
+= 373879e93d1cfd9c
+> inventory
+= e541b949afd4dc0f
+> inventory
+= 36d6814a1f5f7763
+> inventory
+= 63656ecbc0b80492
+> inventory
+= 5664f637eec62d3a
+> inventory
+= dbda36881980adb4
+> inventory
+= 862183d6996679f5
+> inventory
+= d2300f38af599929
+> inventory
+= ddb649a08035316a
+> inventory
+= d0f0d303a2816edf
+> inventory
+= 40afdf6005271aee
+> inventory
+= 3393aa22400ea14b
+> inventory
+= e9e63832d1f2d3c5
+> inventory
+= 4c9ae40b939182bb
+> inventory
+= 398923247aecca86
+> inventory
+= fc9cc37d9dde6476
+> inventory
+= 33a384fc3582dd35
+> inventory
+= a9f98e8804164a89
+> inventory
+= 1d01e770015eee35
+> inventory
+= 60442640fef41263
+> inventory
+= e3689c9c35aacf72
+> inventory
+= 8c7fce50d7c8e7f1
+> inventory
+= 1c143f33010ca180
+> inventory
+= 3d336e7617878494
+> inventory
+= 1dd58d88560adf4b
+> inventory
+= 2410f6c3534da4a9
+> inventory
+= 78becf18a9d9a739
+> inventory
+= 37936d1e11cd809e
+> inventory
+= 74d84c4720ae5d17
+> inventory
+= 024e8a542094fed4
+> inventory
+= 74b710e4ffe5ba4b
+> inventory
+= 6c286de2de383258
+> inventory
+= c95a18cb1a4f2ee6
+> throw axe
+= 80099da0213ea723
+> get axe
+= 017028ad66e19a86
+> inventory
+= 541f457158d9ebee
+> inventory
+= 1201acf35d5e0bd5
+> inventory
+= 6477b034b66f1818
+> inventory
+= 96d821a979136783
+> inventory
+= 73d2fa2d15758f68
+> inventory
+= 92de8ac99ef7de22
+> inventory
+= b1cd1e2df9f0f119
+> inventory
+= 8ae0bb351c5116c3
+> inventory
+= 69a9e9dbfa41d1a5
+> inventory
+= 769ee65a09c8f9a9
+> inventory
+= 3df69573fa9bb74e
+> inventory
+= b40d7b0ef9cddb36
+> inventory
+= 07d77c7e2ad02d30
+> inventory
+= 3ab510b60476bcd8
+> inventory
+= 4436a8ff4c0a30cd
+> inventory
+= 27b9f0f601ee8a83
+> sw
+= 654b698f626a0155
+> get rod
+= 29f3c9400e6eac12
+> ne
+= 4bfa67d851133461
+> drop rod
+= 69fbc0af6ac3da74
+> sw
+= 7368a6af22c16941
+> blast
+= 384b5c428dfbc59d

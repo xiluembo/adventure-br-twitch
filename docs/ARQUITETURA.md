@@ -4,16 +4,17 @@ O que existe hoje. O desenho completo, com as etapas seguintes, está em
 [PLANO.md](PLANO.md).
 
 ```
-apps/cli ──► advent_core (regras) ──► falas ──► pacote de textos ──► tela
-   ▲              struct adv_game                data/lang/en/textos.txt
-   └── arquivos e teclado
+apps/cli ──► advent_core (regras) ─┬► falas ───► pacote de textos ──► tela
+   ▲              struct adv_game  │              data/lang/en/textos.txt
+   │                               └► eventos ─► diário, mapa, HUD (etapas 4 a 8)
+   └── arquivos, teclado e gravações
 ```
 
 | Pasta | Conteúdo |
 |---|---|
 | `core/` | As regras, em C11, sem entrada, saída, relógio nem variáveis globais |
 | `data/lang/<idioma>/` | Os textos, por chave |
-| `apps/cli/` | O terminal: teclado, tela e partidas salvas |
+| `apps/cli/` | O terminal: teclado, tela, partidas salvas e gravações |
 | `tools/` | `advtextc`, que confere os textos e os embute no executável |
 | `legacy/` | O original, sem alteração, só como referência dos testes |
 | `tests/` | Ver [Testes](#testes) |
@@ -28,6 +29,7 @@ guardar um instantâneo, e várias partidas podem andar ao mesmo tempo.
 struct adv_game g;
 
 adv_init(&g);
+adv_setup(&g, ADV_RULES_FIXED, semente);
 adv_start(&g, &out, 0);
 while (g.pending != ADV_OVER)
 	adv_submit(&g, &out, proxima_linha());
@@ -59,8 +61,8 @@ resposta. `resume` guarda de onde continuar:
 | `ADV_FIRST_TURN` | No começo da partida, com a opção `-r` |
 
 Dentro de uma chamada, o núcleo usa `setjmp`/`longjmp` para sair do meio das
-regras. O salto nunca atravessa código de fora, desde que a função `say` não
-lance exceções nem salte.
+regras. O salto nunca atravessa código de fora, desde que `say` e `event` não
+lancem exceções nem saltem.
 
 ### Falas
 
@@ -71,7 +73,93 @@ local, objeto, mensagem ou frase, com número e palavra), e
 ### Sorteio
 
 `core/src/rng.c` repete a sequência de `rand()` da glibc em qualquer sistema. O
-gerador faz parte da partida.
+gerador faz parte da partida, e a semente fica guardada.
+
+## Regras: corrigido e legado
+
+Cada correção da [auditoria](AUDITORIA.md) é um bit em `adv_game.fixes`
+([rules.h](../core/include/advent/rules.h)).
+
+| Perfil | Correções | Semente |
+|---|---|---|
+| `corrigido` (padrão) | Todas | Outra a cada partida |
+| `legado` | Nenhuma: igual ao original | 511, sempre |
+
+`--rules corrigido,-B08` desliga uma, e `legado,+A03` liga uma. `--seed` escolhe a
+semente em qualquer perfil (é a correção do B11).
+
+| ID | Com a correção |
+|---|---|
+| A01 | O local 140 aceita movimentos |
+| A03 | `back` volta pela saída certa: direta, direta com condição, ou por um local de passagem. Sem nenhuma, diz que não há caminho |
+| A04 | `look` descreve o local mesmo com um anão ao lado |
+| A05 | `log` diz que não entendeu, com ou sem objeto |
+| B01 | `fee fie foe foo` funciona, e a armadilha `fum` também |
+| B02 | As especiarias podem ser pegas, e a corrente começa presa à parede |
+| B03 | `plant` é a planta que está à vista |
+| B04 | `say` funciona sem as chaves; sozinho, pergunta o quê |
+| B05 | Abrir a ostra não tira a pérola de onde ela foi guardada |
+| B06 | O depósito é descrito quando a caverna fecha |
+| B07 | O líquido da garrafa não entra na conta dos itens |
+| B08 | O pirata não entra nos becos 54, 56 e 58, e entra nos vizinhos |
+| B10 | `-r` sem partida salva começa uma partida normal |
+| B12 | `>$<` não aparece, e o aviso dos anões acordados aparece |
+| P02 | Só `y`, `yes`, `n` e `no` respondem; o resto repete a pergunta |
+| D02 | `read` sozinho lê o que houver, `brief` e `hours` respondem, `load <objeto>` não é "carregar" |
+
+Uma correção não consome sorteios próprios. Quando muda alguma coisa, sai o evento
+`fix_applied` com o ID. Antes dele as duas partidas são iguais, e os testes conferem.
+
+## Eventos
+
+`adv_out.event` recebe o que aconteceu, com identificadores estáveis e sem texto
+([event.h](../core/include/advent/event.h) tem a lista). Pode ser `NULL`.
+
+- **Ordem:** a mudança vem antes da fala que a conta.
+- **Completos:** objetos e anões saem da comparação do estado, não de cada regra.
+  Quem acompanha os eventos reconstrói lugar, estado e inventário.
+- **Públicos ou internos:** `visible` só vale 1 no que o texto do jogo já mostrou.
+  Número do local, anões que ninguém viu e correções são sempre internos.
+
+`location_described` traz `look`, o lugar que **o texto identifica**, e não o número
+do local. Os 14 locais "all alike" têm o mesmo valor, assim como os becos sem saída e
+o desfiladeiro do dragão. A floresta (5 e 6) e a janela (35 e 110) só se confundem na
+descrição curta. Imagem, som e nome no HUD devem usar esse valor.
+
+> As **falas** ainda trazem o número do local, porque servem para escolher o texto.
+> Elas não podem ir ao navegador.
+
+## Instantâneo e partida salva
+
+`adv_snapshot()` grava a partida inteira em 2.400 bytes, em qualquer ponto, até no
+meio de uma pergunta: versão, regras, semente, campos, sorteio e uma soma FNV-1a de
+64 bits. `adv_state_hash()` é essa mesma soma. `adv_restore()` recusa, sem alterar a
+partida atual, arquivo mexido, de versão mais nova ou com valores impossíveis.
+
+`suspend` grava um instantâneo, que mantém regras e sorteio. No perfil `legado` com a
+semente 511, grava o formato antigo, lido também pelo original.
+
+| Arquivo | Lido por este programa | Lido pelo original |
+|---|---|---|
+| Formato antigo | Sim, em qualquer perfil | Sim |
+| Instantâneo | Sim, com as regras em que foi salvo | Não |
+
+## Gravação e reprodução
+
+```bash
+advent --record partida.txt
+```
+
+```bash
+advent --replay partida.txt
+```
+
+A gravação é texto: regras, semente, cada linha digitada e, depois dela, a soma do
+estado. A reprodução confere a soma a cada linha e para na primeira diferença, com
+código 1. Partidas carregadas no meio vão junto, em hexadecimal. **A gravação contém
+tudo que foi digitado.**
+
+As de `tests/partidas/` são reproduzidas pelo CTest em todos os sistemas.
 
 ## Textos
 
@@ -84,8 +172,7 @@ com as mesmas conferências.
 
 ## Diferenças intencionais do original
 
-As regras são as do original, com os defeitos de [AUDITORIA.md](AUDITORIA.md). As
-correções entram na Etapa 2. Só mudou o que era estrutura:
+Além das correções acima, só mudou o que era estrutura, nos dois perfis:
 
 | Tema | Original | Agora |
 |---|---|---|
@@ -97,8 +184,7 @@ correções entram na Etapa 2. Só mudou o que era estrutura:
 | `ADVENT_BUILTIN=OFF` | Quatro arquivos, com "ok." na mensagem 54 | Um arquivo, com "OK", como no modo embutido |
 | `-d -d` | Várias linhas de depuração | Uma linha por comando |
 
-O formato da partida salva é o mesmo, e cada versão lê os arquivos da outra. Ele
-não guarda o sorteio nem as visitas ao local 140; o formato novo vem na Etapa 2.
+O formato antigo da partida salva não guarda o sorteio nem as visitas ao local 140.
 
 ## Testes
 
@@ -111,6 +197,8 @@ ctest --preset dev
 | `auditoria` | Cada defeito do original existe |
 | `differential` | O núcleo se comporta como o original |
 | `nucleo` | Partidas independentes, instantâneos, arquivos corrompidos, textos inválidos |
+| `regras` | Correções, eventos, instantâneos e nomes das regras |
+| `partidas` | As gravações dão o mesmo estado, linha a linha, em qualquer sistema |
 | `terminal` | O executável novo e o original dão a mesma saída, o mesmo código e o mesmo arquivo salvo (só Linux com glibc) |
 
 Os testes `diferencial.*` jogam as duas versões juntas. **A cada pedido de entrada**
@@ -127,10 +215,31 @@ Quando algo diverge, a sequência é reduzida às linhas necessárias para repet
 | `sessoes` | 3.000 sessões aleatórias, cerca de 167 mil linhas |
 | `salvar` | 300 sessões que salvam e continuam |
 
+Os testes `regras.*` usam o `legado`, já provado, como referência:
+
+| Teste | Casos |
+|---|---|
+| `correcoes` | Um roteiro para cada uma das 16; em A03, `back` depois de cada passagem direta do mapa |
+| `iguais` | 6.000 sessões nos dois perfis, com todas as correções ou uma só: iguais até o `fix_applied` |
+| `robusto` | 3.000 sessões no `corrigido`, sem erro interno |
+| `eventos` | 2.000 sessões reconstruídas só pelos eventos, e o que é público conferido com o que o jogador vê |
+| `lugares` | Todo par de descrições: `look` igual se, e somente se, o texto é igual |
+| `instantaneos` | 400 pontos sorteados continuam iguais; 8.000 arquivos com um bit trocado são recusados |
+| `forjados` | 5.000 arquivos com valores absurdos e soma correta, e os limites de cada campo |
+| `salvas` | Partidas antigas e novas entre os perfis |
+| `nomes` | As 65.536 combinações de correções, ida e volta |
+
+As gravações incluem duas partidas completas: **350 pontos** no `corrigido` e **326**
+no `legado`.
+
 Para uma rodada longa, com outra semente:
 
 ```bash
 build/dev/tests/differential/test_differential sessoes 50000 1000000
+```
+
+```bash
+build/dev/tests/rules/test_rules iguais 60000 100000
 ```
 
 ### Os testes detectam erros?

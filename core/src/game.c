@@ -3,14 +3,13 @@
 
 #include "vm.h"
 
-#define SEED 511 /* a mesma em toda partida (B11) */
-
 /* ---- interrupções -------------------------------------------------------- */
 
 void adv_wait_for(struct vm *v, enum adv_pending what)
 {
 	struct adv_game *g = v->g;
 
+	adv_sync(v);
 	g->pending = what;
 	if (what == ADV_WAIT_COMMAND) {
 		g->verb = g->object = g->motion = 0;
@@ -23,12 +22,14 @@ void adv_ask(struct vm *v, enum adv_question q, enum adv_resume then)
 {
 	v->g->question = q;
 	v->g->resume = then;
+	adv_emit(v, ADV_EV_QUESTION_OPENED, q, 0, 0);
 	adv_wait_for(v, ADV_WAIT_YESNO);
 }
 
 void adv_finish(struct vm *v, enum adv_end why)
 {
 	v->g->end = why;
+	adv_emit(v, ADV_EV_GAME_ENDED, why, adv_end_class(why), 0);
 	adv_wait_for(v, ADV_OVER);
 }
 
@@ -41,11 +42,26 @@ void adv_bug(struct vm *v, int n)
 
 /* ---- turno --------------------------------------------------------------- */
 
+/* A planta no poço se vê de fora? O original responde ao contrário (B03). */
+static int phony_plant(struct vm *v)
+{
+	int tall = v->g->prop[PLANT2] != 0;
+
+	return adv_fix(v, ADV_FIX_B03) ? tall : !tall;
+}
+
 static void doobj(struct vm *v)
 {
 	struct adv_game *g = v->g;
 	int obj = g->object;
 
+	if (g->verb == SAY && adv_fix(v, ADV_FIX_B04)) {
+		if (g->word2[0])
+			adv_vsay(v);
+		else
+			adv_needobj(v);
+		return;
+	}
 	if (g->fixed[obj] == g->loc || adv_here(g, obj))
 		;
 	else if (obj == GRATE) { /* a grade como destino (P14) */
@@ -61,7 +77,7 @@ static void doobj(struct vm *v)
 		g->object = DWARF;
 	} else if ((adv_liq(g) == obj && adv_here(g, BOTTLE)) || adv_liqloc(g->loc) == obj) {
 		;
-	} else if (obj == PLANT && adv_at(g, PLANT2) && g->prop[PLANT2] == 0) {
+	} else if (obj == PLANT && adv_at(g, PLANT2) && phony_plant(v)) {
 		g->object = PLANT2;
 	} else if (obj == KNIFE && g->knfloc == g->loc) {
 		adv_rspeak(v, 116);
@@ -85,6 +101,8 @@ static void start_closing(struct vm *v)
 	struct adv_game *g = v->g;
 	int i;
 
+	adv_sync(v);
+	v->quiet = 1; /* a ponte some, mas o texto não conta */
 	g->prop[GRATE] = 0;
 	g->prop[FISSURE] = 0;
 	for (i = 1; i < ADV_DWARVES; ++i)
@@ -99,6 +117,8 @@ static void start_closing(struct vm *v)
 	g->fixed[CHAIN] = 0;
 	g->prop[AXE] = 0;
 	g->fixed[AXE] = 0;
+	adv_emit(v, ADV_EV_CAVE_CLOSING, 0, 0, 0);
+	v->quiet = 0;
 	adv_rspeak(v, 129);
 	g->clock1 = -1;
 	g->closing = 1;
@@ -108,8 +128,10 @@ static void start_closing(struct vm *v)
 static void close_cave(struct vm *v)
 {
 	struct adv_game *g = v->g;
-	int i;
+	int i, from = g->loc;
 
+	adv_sync(v);
+	v->quiet = 1;
 	g->prop[BOTTLE] = adv_put(g, BOTTLE, 115, 1);
 	g->prop[PLANT] = adv_put(g, PLANT, 115, 0);
 	g->prop[OYSTER] = adv_put(g, OYSTER, 115, 0);
@@ -125,11 +147,22 @@ static void close_cave(struct vm *v)
 	g->prop[PILLOW] = adv_put(g, PILLOW, 116, 0);
 	g->prop[MIRROR] = adv_put(g, MIRROR, 115, 0);
 	g->fixed[MIRROR] = 116;
+	for (i = WATER; i <= OIL; ++i) /* não contam como itens carregados */
+		if (adv_toting(g, i) && adv_fix(v, ADV_FIX_B07))
+			g->place[i] = 0;
 	for (i = 1; i < ADV_MAXOBJ; ++i)
 		if (adv_toting(g, i))
 			adv_move(g, i, 0);
+	adv_emit(v, ADV_EV_CAVE_CLOSED, 0, 0, 0);
+	v->quiet = 0;
 	adv_rspeak(v, 132);
 	g->closed = 1;
+	adv_emit(v, ADV_EV_LOCATION_ENTERED, g->loc, from, 0);
+	if (adv_fix(v, ADV_FIX_B06)) {
+		adv_describe(v);
+		++g->visited[g->loc];
+		adv_descitem(v);
+	}
 }
 
 /* Relógios da caverna e da lâmpada. Devolve 1 se o turno acaba aqui. */
@@ -156,6 +189,7 @@ static int stimer(struct vm *v)
 		--g->limit;
 	if (g->limit <= 30 && adv_here(g, BATTERIES) && g->prop[BATTERIES] == 0 &&
 	    adv_here(g, LAMP)) {
+		adv_emit(v, ADV_EV_LAMP_RECHARGED, 0, 0, 0);
 		adv_rspeak(v, 188);
 		g->prop[BATTERIES] = 1;
 		if (adv_toting(g, BATTERIES))
@@ -167,8 +201,10 @@ static int stimer(struct vm *v)
 	if (g->limit == 0) {
 		--g->limit;
 		g->prop[LAMP] = 0;
-		if (adv_here(g, LAMP))
+		if (adv_here(g, LAMP)) {
+			adv_emit(v, ADV_EV_LAMP_OUT, 0, 0, 0);
 			adv_rspeak(v, 184);
+		}
 		return 0;
 	}
 	if (g->limit < 0 && g->loc <= 8) {
@@ -183,6 +219,7 @@ static int stimer(struct vm *v)
 			msg = 183;
 		if (g->prop[BATTERIES] == 1)
 			msg = 189;
+		adv_emit(v, ADV_EV_LAMP_LOW, 0, 0, 0);
 		adv_rspeak(v, msg);
 	}
 	return 0;
@@ -202,10 +239,14 @@ static void before_move(struct vm *v)
 		g->panic = 1;
 	}
 	if (g->newloc != g->loc && !adv_forced(g->loc) &&
-	    !(adv_cond_at(g->loc) & NOPIRAT)) {
+	    !adv_nopirat(v, g->loc)) {
 		for (i = 1; i < ADV_DWARVES - 1; ++i) {
 			if (g->odloc[i] == g->newloc && g->dseen[i]) {
+				/* "look" não sai do lugar */
+				if (g->loc == 0 && adv_fix(v, ADV_FIX_A04))
+					break;
 				g->newloc = g->loc;
+				adv_emit(v, ADV_EV_DWARF_BLOCKED, 0, 0, 0);
 				adv_rspeak(v, 2);
 				break;
 			}
@@ -221,15 +262,18 @@ static void before_move(struct vm *v)
 static void after_dwarves(struct vm *v)
 {
 	struct adv_game *g = v->g;
-	int i;
+	int i, from = g->loc;
 
 	if (g->loc != g->newloc) {
 		++g->turns;
 		g->loc = g->newloc;
+		if (!v->looking)
+			adv_emit(v, ADV_EV_LOCATION_ENTERED, g->loc, from, g->motion);
+		v->looking = 0;
 		if (g->loc < 0 || g->loc > ADV_MAXLOC)
 			adv_bug(v, 42);
 		if (g->loc == 0)
-			adv_death(v, ADV_NEXT_TURN);
+			adv_death(v, ADV_NEXT_TURN, ADV_DEATH_LOST);
 		if (adv_forced(g->loc)) {
 			adv_describe(v);
 			adv_domove(v);
@@ -238,7 +282,7 @@ static void after_dwarves(struct vm *v)
 		if (g->wzdark && adv_dark(g) && adv_pct(g, 35)) {
 			adv_rspeak(v, 23);
 			g->oldloc2 = g->loc;
-			adv_death(v, ADV_NEXT_TURN);
+			adv_death(v, ADV_NEXT_TURN, ADV_DEATH_PIT);
 		}
 		adv_describe(v);
 		if (!adv_dark(g)) {
@@ -283,15 +327,19 @@ static void on_command(struct vm *v, const char *line)
 	struct adv_command c;
 	static const int puzzled[] = { 60, 61, 13 };
 
-	adv_parse(line, &c);
+	adv_parse(line, g->fixes, &c);
 	g->verb = c.verb;
 	g->object = c.object;
 	g->motion = c.motion;
 	memcpy(g->word1, c.word1, sizeof(g->word1));
 	memcpy(g->word2, c.word2, sizeof(g->word2));
 
+	if (c.fixed)
+		adv_fix(v, (enum adv_fix_id)(c.fixed - 1));
+
 	switch (c.kind) {
 	case ADV_PARSE_COMMAND:
+		adv_emit(v, ADV_EV_COMMAND, c.verb, c.object, c.motion);
 		break;
 	case ADV_PARSE_UNKNOWN:
 		adv_rspeak(v, puzzled[adv_rng_next(&g->rng) % 3]);
@@ -318,6 +366,19 @@ static void on_command(struct vm *v, const char *line)
 	run(v, ADV_NEXT_TURN);
 }
 
+/* 1: sim; 0: não; -1: outra coisa */
+static int yes_or_no(const char *line)
+{
+	struct adv_command c;
+
+	adv_parse(line, 0, &c);
+	if (!c.word2[0] && (!strcmp(c.word1, "y") || !strcmp(c.word1, "yes")))
+		return 1;
+	if (!c.word2[0] && (!strcmp(c.word1, "n") || !strcmp(c.word1, "no")))
+		return 0;
+	return -1;
+}
+
 static void on_answer(struct vm *v, const char *line)
 {
 	struct adv_game *g = v->g;
@@ -325,15 +386,23 @@ static void on_answer(struct vm *v, const char *line)
 	enum adv_question q = (enum adv_question)g->question;
 	enum adv_resume then = (enum adv_resume)g->resume;
 
+	if (yes_or_no(line) != yes && adv_fix(v, ADV_FIX_P02)) {
+		yes = yes_or_no(line);
+		if (yes < 0) {
+			adv_phrase(v, ADV_PHRASE_ANSWER, 0, NULL);
+			adv_wait_for(v, ADV_WAIT_YESNO);
+		}
+	}
 	g->question = ADV_Q_NONE;
 	g->resume = ADV_NEXT_TURN;
+	adv_emit(v, ADV_EV_QUESTION_ANSWERED, q, yes, 0);
 
 	switch (q) {
 	case ADV_Q_INSTRUCTIONS:
 		if (yes)
 			adv_rspeak(v, 1);
 		g->limit = yes ? 1000 : 330;
-		adv_rng_seed(&g->rng, SEED);
+		adv_rng_seed(&g->rng, g->seed);
 		break;
 	case ADV_Q_RESURRECT:
 		adv_reincarnate(v, yes);
@@ -395,6 +464,36 @@ void adv_init(struct adv_game *g)
 	g->clock2 = 50;
 	g->daltloc = 18;
 	adv_rng_seed(&g->rng, 1); /* como rand() antes de srand() */
+	g->fixes = ADV_RULES_LEGACY;
+	g->seed = ADV_LEGACY_SEED;
+}
+
+void adv_setup(struct adv_game *g, uint32_t fixes, uint32_t seed)
+{
+	if (g->pending != ADV_NOT_STARTED)
+		return;
+	g->fixes = fixes & ADV_RULES_FIXED;
+	g->seed = seed;
+	if (g->fixes >> ADV_FIX_B02 & 1) {
+		g->fixed[SPICES] = 0;
+		g->fixed[CHAIN] = -1;
+	}
+}
+
+ADV_NORETURN static void greet(struct vm *v)
+{
+	adv_rspeak(v, 65);
+	adv_ask(v, ADV_Q_INSTRUCTIONS, ADV_NEXT_TURN);
+}
+
+static void prepare(struct vm *v, struct adv_game *g, const struct adv_out *out)
+{
+	v->g = g;
+	v->out = out;
+	v->quiet = 0;
+	v->looking = 0;
+	if (out->event)
+		v->seen = *g;
 }
 
 void adv_start(struct adv_game *g, const struct adv_out *out, int restore)
@@ -403,16 +502,14 @@ void adv_start(struct adv_game *g, const struct adv_out *out, int restore)
 
 	if (g->pending != ADV_NOT_STARTED)
 		return;
-	v.g = g;
-	v.out = out;
+	prepare(&v, g, out);
 	if (ADV_SETJMP(v.unwind))
 		return;
 	if (restore) {
 		g->resume = ADV_FIRST_TURN;
 		adv_wait_for(&v, ADV_WAIT_LOAD);
 	}
-	adv_rspeak(&v, 65);
-	adv_ask(&v, ADV_Q_INSTRUCTIONS, ADV_NEXT_TURN);
+	greet(&v);
 }
 
 enum adv_pending adv_submit(struct adv_game *g, const struct adv_out *out,
@@ -420,8 +517,7 @@ enum adv_pending adv_submit(struct adv_game *g, const struct adv_out *out,
 {
 	struct vm v;
 
-	v.g = g;
-	v.out = out;
+	prepare(&v, g, out);
 	if (ADV_SETJMP(v.unwind))
 		return (enum adv_pending)g->pending;
 
@@ -451,15 +547,18 @@ enum adv_pending adv_load_done(struct adv_game *g, const struct adv_out *out,
 
 	if (g->pending != ADV_WAIT_LOAD)
 		return (enum adv_pending)g->pending;
-	v.g = g;
-	v.out = out;
+	prepare(&v, g, out);
 	if (ADV_SETJMP(v.unwind))
 		return (enum adv_pending)g->pending;
 
 	g->resume = ADV_NEXT_TURN;
-	if (loaded)
+	if (loaded) {
+		adv_emit(&v, ADV_EV_GAME_LOADED, 0, 0, 0);
 		adv_describe(&v);
+	} else if (first && adv_fix(&v, ADV_FIX_B10)) {
+		greet(&v);
+	}
 	if (first)
-		adv_rng_seed(&g->rng, SEED);
+		adv_rng_seed(&g->rng, g->seed);
 	run(&v, ADV_NEXT_TURN);
 }

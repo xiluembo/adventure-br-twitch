@@ -25,11 +25,13 @@ extern "C" {
 	X(SCORE_DWARVES, "pontos_anoes") X(SCORE_CLOSING, "pontos_fechamento") \
 	X(SCORE_BONUS, "pontos_bonus") X(SCORE_TOTAL, "pontos_total")         \
 	X(FATAL, "erro_fatal")                                                \
+	X(ANSWER, "responda_sim_ou_nao") X(HOURS, "horario")                  \
 	/* do terminal */                                                     \
 	X(MORE, "continuar") X(BAD_FLAG, "opcao_desconhecida")                \
 	X(SAVE_NAME, "nome_para_salvar") X(LOAD_NAME, "nome_para_carregar")   \
 	X(SAVED, "salvo") X(LOADED, "carregado") X(SAVE_FAILED, "erro_salvar") \
-	X(NO_SAVE, "erro_sem_arquivo") X(BAD_SAVE, "erro_arquivo_invalido")
+	X(NO_SAVE, "erro_sem_arquivo") X(BAD_SAVE, "erro_arquivo_invalido") \
+	X(NEWER_SAVE, "erro_arquivo_mais_novo")
 
 enum adv_phrase {
 #define X(id, key) ADV_PHRASE_##id,

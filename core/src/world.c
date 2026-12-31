@@ -33,6 +33,19 @@ int adv_forced(int loc)
 	return adv_cond_at(loc) == 2;
 }
 
+/*
+ * O pirata não passa por aqui. No original, os becos 54, 56 e 58 trocaram de lugar
+ * com os vizinhos (B08).
+ */
+int adv_nopirat(struct vm *v, int loc)
+{
+	int is = (adv_cond_at(loc) & NOPIRAT) != 0;
+
+	if (loc >= 53 && loc <= 58 && adv_fix(v, ADV_FIX_B08))
+		is = !is;
+	return is;
+}
+
 int adv_pct(struct adv_game *g, int x)
 {
 	return adv_rng_next(&g->rng) % 100 < x;

@@ -13,6 +13,7 @@
 #ifndef ADVENT_GAME_H
 #define ADVENT_GAME_H
 
+#include "advent/event.h"
 #include "advent/state.h"
 #include "advent/text.h"
 
@@ -20,13 +21,21 @@
 extern "C" {
 #endif
 
-/* Recebe as falas, na ordem. Não pode lançar exceções nem saltar para fora. */
+/*
+ * Recebe as falas e os eventos, na ordem. As funções não podem lançar exceções nem
+ * saltar para fora. event pode ser NULL.
+ */
 struct adv_out {
 	void (*say)(void *ctx, const struct adv_speech *say);
+	void (*event)(void *ctx, const struct adv_event *event);
 	void *ctx;
 };
 
+/* Uma partida nova com as regras do original: perfil "legado", semente 511 */
 void adv_init(struct adv_game *g);
+
+/* Entre adv_init() e adv_start(): escolhe as correções e a semente */
+void adv_setup(struct adv_game *g, uint32_t fixes, uint32_t seed);
 
 /* restore: começa pedindo uma partida salva, como a opção -r */
 void adv_start(struct adv_game *g, const struct adv_out *out, int restore);
@@ -57,20 +66,62 @@ struct adv_command {
 	enum adv_parse_kind kind;
 	int  verb, object, motion; /* 0: não informado */
 	int  message;
+	int  fixed; /* 1 + enum adv_fix_id da correção que mudou a leitura, ou 0 */
 	char word1[ADV_WORDSIZE], word2[ADV_WORDSIZE];
 };
 
-/* Não consulta nem altera a partida. */
-void adv_parse(const char *line, struct adv_command *cmd);
+/* fixes: as correções em vigor. Não consulta nem altera a partida. */
+void adv_parse(const char *line, uint32_t fixes, struct adv_command *cmd);
 
-/* ---- partida salva, no formato do original --------------------------------*/
+/* ---- instantâneos e partidas salvas --------------------------------------- */
 
-#define ADV_SAVE_SIZE 2516
+/*
+ * Tudo o que define a partida: regras, semente, sorteio e pedido em aberto, com
+ * versão e soma de verificação. Os bytes são os mesmos em qualquer sistema.
+ */
+#define X(f) + 4
+#define Y(f, n) + 4 * (n)
+enum {
+	ADV_SNAPSHOT_SIZE = 8 + 4 + 4 + 4                 /* cabeçalho */
+		ADV_SCALARS(X) ADV_ARRAYS(Y)
+		+ 12 * ADV_MAXTRAV + 2 * ADV_WORDSIZE     /* sobras    */
+		+ 4 * 31 + 4 + 4                          /* sorteio   */
+		+ 6 * 4                                   /* pedido    */
+		+ 8                                       /* soma      */
+};
+#undef X
+#undef Y
 
-void adv_export(const struct adv_game *g, unsigned char out[ADV_SAVE_SIZE]);
+enum adv_restore_result {
+	ADV_RESTORE_OK,
+	ADV_RESTORE_UNKNOWN, /* não é um instantâneo                 */
+	ADV_RESTORE_NEWER,   /* de uma versão mais nova do jogo      */
+	ADV_RESTORE_DAMAGED
+};
 
-/* Devolve 0, sem alterar a partida, se os dados não forem válidos. */
-int adv_import(struct adv_game *g, const unsigned char *data, size_t size);
+void adv_snapshot(const struct adv_game *g, unsigned char out[ADV_SNAPSHOT_SIZE]);
+
+/* Volta exatamente ao instantâneo. Em caso de erro, não altera a partida. */
+enum adv_restore_result adv_restore(struct adv_game *g, const unsigned char *data,
+				    size_t size);
+
+/* Igual em qualquer sistema para partidas iguais, inclusive no sorteio. */
+uint64_t adv_state_hash(const struct adv_game *g);
+
+/* Formato do original: não guarda as regras nem o sorteio. */
+#define ADV_LEGACY_SAVE_SIZE 2516
+#define ADV_SAVE_MAX         2516 /* o maior dos dois formatos */
+
+void adv_export_legacy(const struct adv_game *g,
+		       unsigned char out[ADV_LEGACY_SAVE_SIZE]);
+
+/*
+ * Lê uma partida salva, nos dois formatos, em ADV_WAIT_LOAD. A partida continua com
+ * as regras do arquivo; o formato antigo não as traz, e valem as que já estavam em
+ * g. Em caso de erro, não altera a partida.
+ */
+enum adv_restore_result adv_import(struct adv_game *g, const unsigned char *data,
+				   size_t size);
 
 #ifdef __cplusplus
 }

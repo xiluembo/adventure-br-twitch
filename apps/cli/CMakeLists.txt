@@ -1,6 +1,6 @@
 # O jogo no terminal
 
-add_executable(advent main.c)
+add_executable(advent main.c record.c)
 target_link_libraries(advent PRIVATE advent_core)
 if(MSVC)
   target_compile_options(advent PRIVATE /W3 /utf-8)

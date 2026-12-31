@@ -1,5 +1,5 @@
 .\"                                                              -*- nroff -*-
-.Dd Aug 8, 2023
+.Dd Dec 31, 2026
 .Dt ADVENT 6
 .Sh NAME
 .Nm advent
@@ -7,6 +7,11 @@
 .Sh SYNOPSIS
 .Nm
 .Op Fl r
+.Op Fl -rules Ar rules
+.Op Fl -seed Ar number
+.Op Fl -record Ar file
+.Nm
+.Fl -replay Ar file
 .Sh DESCRIPTION
 This is the real, full-blown Colossal Cave Adventure game, written by
 Will Crowther and Don Woods at Stanford AI Lab in the early '70s.  It is
@@ -27,6 +32,23 @@ This program follows the usual UNIX command line syntax:
 .Bl -tag -width Ds
 .It Fl r
 Restore previously saved game.
+It continues with the rules it was saved with.
+.It Fl -rules Ar rules
+Either
+.Cm corrigido ,
+the default, with the defects of the original game corrected, or
+.Cm legado ,
+the game as it always was.  Single corrections can be turned on or off,
+e.g.
+.Cm corrigido,-B08 .
+.It Fl -seed Ar number
+Repeat the luck of another game.  By default it changes every time, except
+with
+.Cm legado .
+.It Fl -record Ar file
+Record everything typed, and a checksum of the game after each line.
+.It Fl -replay Ar file
+Play back a recording.  Stops with exit code 1 at the first difference.
 .El
 .Sh COMMANDS
 This program has many interactive commands, the built-in

@@ -85,8 +85,11 @@ Parte das que não saem do lugar está certa: há passagens de mão única. As c
 | B13 | Acender a lâmpada no escuro descreve o local, mas não os objetos | P |
 | B14 | `plover` com a esmeralda na mão a larga em silêncio, sem mover o jogador | P, com evento |
 
-Com B01 e B02, os 350 pontos parecem inalcançáveis. A estimativa é 326, **ainda
-não verificada**; a partida completa é critério de aceite da Etapa 2.
+**Por causa de B01 e B02, ninguém chega aos 350 pontos no original.** O troll fica com
+um tesouro, que só `fee fie foe foo` traria de volta (menos 12 pontos com a pepita,
+ou 14 com outro), e as especiarias ficam presas. A melhor partida encontrada faz 326,
+no original e no perfil `legado`. No `corrigido`, a partida completa faz 350. As duas
+estão em `tests/partidas/`.
 
 ## P. Peculiaridades sem documentação
 
