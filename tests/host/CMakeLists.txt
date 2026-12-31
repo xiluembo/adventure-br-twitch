@@ -1,6 +1,6 @@
 add_executable(test_host test_host.cpp)
 target_link_libraries(test_host PRIVATE advent_host advent_text_pt_BR advent_cxx_flags)
-foreach(t intencoes efeito urna queda registro disco morte visao relogio configuracao)
+foreach(t intencoes efeito urna queda registro disco morte visao relogio configuracao mapa)
   add_test(NAME sessao.${t} COMMAND test_host ${t})
   set_tests_properties(sessao.${t} PROPERTIES LABELS sessao TIMEOUT 300)
 endforeach()

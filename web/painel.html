@@ -74,16 +74,66 @@
 		<details><summary>Problemas do programa (<span id="problemas">0</span>)</summary><ul id="registro"></ul></details>
 	</section>
 
+	<section class="cartografia" aria-labelledby="t-mapa">
+		<details id="cartografia">
+			<summary><h2 id="t-mapa">Mapa</h2></summary>
+			<div class="campos">
+				<label>Modo do mapa
+					<select id="modo-mapa">
+						<option value="automatico">Automático: desenha tudo o que se viu</option>
+						<option value="assistido">Assistido: os caminhos esperam confirmação</option>
+						<option value="manual">Manual: só o que vocês desenharem</option>
+					</select>
+				</label>
+				<button id="mapa-aqui">Onde estamos</button>
+				<button id="mapa-tudo">Ver tudo</button>
+				<button id="mapa-mais" aria-label="Aproximar">+</button>
+				<button id="mapa-menos" aria-label="Afastar">−</button>
+			</div>
+			<fieldset class="campos">
+				<legend>Auxílios: contam o que o jogo não conta</legend>
+				<label><input type="checkbox" data-auxilio="valores"> Turnos da lâmpada e pontos de agora</label>
+				<label><input type="checkbox" data-auxilio="salas"> Quais lugares iguais são o mesmo</label>
+				<label><input type="checkbox" data-auxilio="saidas"> Direções ainda não tentadas daqui</label>
+			</fieldset>
+			<div class="mesa">
+				<div id="mapa"></div>
+				<div id="editor">
+					<label>Lugar <select id="lugar-mapa"></select></label>
+					<p id="resposta-mapa" role="status"></p>
+					<div id="ferramentas" hidden>
+						<form class="linha" id="f-nome"><label>Nome <input maxlength="28"></label><button>Dar nome</button>
+							<button type="button" id="sem-nome">Tirar</button></form>
+						<form class="linha" id="f-nota"><label>Nota <input maxlength="300" required></label><button>Anotar</button></form>
+						<ul id="notas-mapa"></ul>
+						<fieldset class="campos"><legend>Marcas</legend><div id="marcas-mapa" class="campos"></div></fieldset>
+						<fieldset><legend>Caminhos daqui</legend>
+							<ul id="caminhos-mapa"></ul>
+							<form class="linha" id="f-ligar"><label>Direção <input maxlength="30" required placeholder="norte"></label>
+								<label>Leva a <select></select></label><button>Ligar</button></form>
+						</fieldset>
+						<form class="linha" id="f-unir"><label>É o mesmo lugar que <select></select></label><button>Unir</button></form>
+						<ul id="unidos-mapa" class="fichas"></ul>
+						<fieldset class="campos"><legend>Posição no desenho</legend>
+							<button data-passo="-1 0" aria-label="Mover para a esquerda">←</button>
+							<button data-passo="0 -1" aria-label="Mover para cima">↑</button>
+							<button data-passo="0 1" aria-label="Mover para baixo">↓</button>
+							<button data-passo="1 0" aria-label="Mover para a direita">→</button>
+						</fieldset>
+					</div>
+				</div>
+			</div>
+			<p class="nota">Tudo aqui é feito com os comandos do chat, como <code>!nota @5 texto</code>, e fica
+				no registro da expedição. Nada gasta turno.</p>
+		</details>
+	</section>
+
 	<section class="aparencia" aria-labelledby="t-aparencia">
 		<details id="aparencia">
 			<summary><h2 id="t-aparencia">Aparência do HUD</h2></summary>
 			<div class="campos">
 				<label>Tema
-					<select id="tema">
-						<option value="noite">Noite</option>
-						<option value="pergaminho">Pergaminho</option>
-						<option value="contraste">Alto contraste</option>
-					</select>
+					<select id="tema"></select>
 				</label>
 				<label>Tamanho das letras <input id="letra" type="range" min="60" max="200" step="5"> <output id="letra-valor"></output></label>
 				<label><input id="movimento" type="checkbox"> Animações</label>
@@ -94,8 +144,14 @@
 						<option value="vertical">Vertical, 9:16</option>
 					</select>
 				</label>
-				<button id="recarregar">Recarregar imagens</button>
 			</div>
+			<fieldset class="campos">
+				<legend>Volume dos sons do HUD</legend>
+				<label>Efeitos <input id="som-efeitos" data-som="efeitos" type="range" min="0" max="100" step="5"> <output></output></label>
+				<label>Ambiente <input id="som-ambiente" data-som="ambiente" type="range" min="0" max="100" step="5"> <output></output></label>
+				<label>Música <input id="som-musica" data-som="musica" type="range" min="0" max="100" step="5"> <output></output></label>
+			</fieldset>
+			<p id="problema-midia" class="cuidado" role="status"></p>
 			<p class="nota">Arraste os quadros, ou escolha um e use as setas. Com Shift, as setas mudam o
 				tamanho. Sem o quadro "Cena", o fundo do HUD fica transparente.</p>
 			<div id="quadros" class="fichas"></div>

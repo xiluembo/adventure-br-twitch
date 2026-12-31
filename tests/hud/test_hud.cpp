@@ -15,12 +15,13 @@
 #include <httplib.h>
 
 #include "advent/host/file.hpp"
+#include "advent/host/names.hpp"
 #include "advent/host/session.hpp"
 #include "advent/hud/hud.hpp"
 #include "advent/hud/look.hpp"
+#include "advent/hud/media.hpp"
 #include "advent/text_pt_BR.h"
 #include "advent/world.h"
-#include "names.hpp"
 
 using namespace advent;
 using nlohmann::json;
@@ -111,7 +112,7 @@ adv_out listen(Hearing &h)
 
 struct Play {
 	adv_game game{};
-	hud::Scene scene;
+	Scene scene;
 	std::string screen; // tudo o que se leu até aqui
 
 	explicit Play(std::uint32_t seed)
@@ -183,7 +184,7 @@ void run_names(const fs::path &web)
 
 			if (!text || flat(text).empty())
 				continue;
-			CHECK(hud::place_name(look));
+			CHECK(place_name(look));
 			auto [at, fresh] = by_text.insert({ flat(text), look });
 			if (at->second != look) {
 				std::printf("local %d: o mesmo texto tem dois nomes\n", loc);
@@ -200,7 +201,7 @@ void run_names(const fs::path &web)
 	for (int i = 1; i <= ADV_NAMED; ++i) {
 		for (int state = 0; state < adv_object_states[i]; ++state) {
 			bool text = !flat(adv_text_pt_BR.object[i][state]).empty();
-			bool named = hud::scene_name(i, state) != nullptr;
+			bool named = scene_name(i, state) != nullptr;
 
 			if (named && !text) {
 				std::printf("objeto %d.%d: o jogo não fala dele, e o HUD sim\n", i, state);
@@ -215,7 +216,7 @@ void run_names(const fs::path &web)
 
 	std::set<std::string> files;
 
-	for (const auto &[kind, name] : hud::all_pictures()) {
+	for (const auto &[kind, name] : all_pictures()) {
 		fs::path file = web / "imagens" / kind / (std::string(name.id) + ".svg");
 
 		if (!fs::is_regular_file(file)) {
@@ -223,14 +224,14 @@ void run_names(const fs::path &web)
 			++failures;
 			continue;
 		}
-		CHECK(hud::known_picture(kind, name.id));
+		CHECK(known_picture(kind, name.id));
 		if (!files.insert(kind + "/" + name.id).second)
 			continue; // a mesma coisa no chão e nas mãos
 		CHECK(ids.insert(kind + read_file(file)).second); // dois desenhos iguais enganariam
 		CHECK(titles.insert(kind + name.title).second);
 	}
-	CHECK(!hud::known_picture("locais", "../hud"));
-	CHECK(!hud::known_picture("coisas", "chaves"));
+	CHECK(!known_picture("locais", "../hud"));
+	CHECK(!known_picture("coisas", "chaves"));
 	// Nenhum arquivo sobrando
 	for (const char *kind : { "locais", "objetos" })
 		for (const auto &f : fs::directory_iterator(web / "imagens" / kind))
@@ -268,7 +269,7 @@ void run_scene(unsigned first, unsigned last)
 
 			for (int j = 1; j <= ADV_NAMED; ++j)
 				if (p.game.place[j] == -1)
-					held.insert(hud::carried_name(j, p.game.prop[j])->id);
+					held.insert(carried_name(j, p.game.prop[j])->id);
 			for (const auto &x : s["inventario"])
 				shown.insert(x["id"].get<std::string>());
 			if (held != shown) {
@@ -282,7 +283,7 @@ void run_scene(unsigned first, unsigned last)
 				      (p.game.prop[LAMP] == 0));
 			for (const auto &e : events)
 				if (e.kind == ADV_EV_LOCATION_DESCRIBED)
-					CHECK(s["lugar"]["id"] == hud::place_name(e.a)->id ||
+					CHECK(s["lugar"]["id"] == place_name(e.a)->id ||
 					      &e != &events.back());
 			++checked;
 		}
@@ -311,6 +312,16 @@ void scramble(adv_game &g, Chance &chance, const std::vector<int> &places)
 	for (int i = 1; i <= ADV_MAXLOC; ++i)
 		if (std::find(places.begin(), places.end(), i) == places.end())
 			g.visited[i] = chance.below(2);
+}
+
+// Tudo o que as páginas recebem de uma cena
+json published_by(const Scene &scene)
+{
+	json texts = json::object();
+
+	for (const auto &p : scene.map().places())
+		texts[std::to_string(p.look)] = scene.description(p.look);
+	return { scene.state(), Chart().draw(scene.map(), {}), scene.sounds(), texts };
 }
 
 void run_secrecy(unsigned first, unsigned last)
@@ -357,7 +368,7 @@ void run_secrecy(unsigned first, unsigned last)
 					continue;
 				p.say(line);
 
-				json published = { p.scene.state(), p.scene.map() };
+				json published = published_by(p.scene);
 				auto [at, fresh] = seen.insert({ p.screen, { published, i } });
 
 				if (fresh)
@@ -382,8 +393,6 @@ void run_secrecy(unsigned first, unsigned last)
 void run_map()
 {
 	enum { NORTH = 45, SOUTH = 46, EAST = 43 };
-	using hud::Map;
-
 	{ // ida e volta usam os mesmos dois lugares
 		Map m;
 
@@ -463,11 +472,11 @@ void run_history()
 
 	for (unsigned seed = 0; seed < 8; ++seed) {
 		Chance chance(seed);
-		hud::History live, again;
+		History live, again;
 		std::vector<json> states;
 		Expedition::Options o;
 		fs::path path = dir / (std::to_string(seed) + ".jsonl");
-		auto now = [](const hud::History &h) { return json{ h.now().state(), h.now().map() }; };
+		auto now = [](const History &h) { return json{ h.now().state(), h.map(), h.descriptions(), h.now().sounds() }; };
 
 		o.sync = false;
 		o.seed = seed;
@@ -515,7 +524,7 @@ void run_history()
 
 	// De um instantâneo, só se sabe o que está nas mãos
 	Play p(1);
-	hud::History h;
+	History h;
 	Reply reply{ "OK\n", {}, false, false };
 
 	p.say("não");
@@ -524,7 +533,7 @@ void run_history()
 	h.step({ Step::Kind::restored, "", reply, p.game, 0 });
 	CHECK(h.now().state()["inventario"].size() == 1);
 	CHECK(h.now().state()["lugar"].is_null() && h.now().state()["objetos"].empty());
-	CHECK(h.now().map()["lugares"].empty());
+	CHECK(h.map()["lugares"].empty());
 }
 
 // ---- servidor -----------------------------------------------------------------
@@ -537,8 +546,8 @@ struct Site {
 	std::vector<std::string> commands;
 	hud::Server server;
 
-	Site(const fs::path &d, const fs::path &web, const fs::path &pictures = {}, int port = 0)
-		: dir(d), server({ port, web, pictures, d, [this](std::string s) {
+	Site(const fs::path &d, const fs::path &web, const fs::path &mine = {}, int port = 0)
+		: dir(d), server({ port, web, mine, mine, mine, d, [this](std::string s) {
 					  std::lock_guard lock(mutex);
 
 					  commands.push_back(std::move(s));
@@ -592,7 +601,9 @@ void run_server(const fs::path &web)
 		const std::string port = std::to_string(site.server.port());
 		const Headers key = { { "X-Chave", site.server.key() } };
 
-		CHECK(site.get("/hud") == 200 && site.get("/painel") == 200 && site.get("/mapa") == 200);
+		CHECK(site.get("/hud") == 200 && site.get("/painel") == 200 && site.get("/mapa") == 200 &&
+		      site.get("/texto") == 200);
+		CHECK(site.get("/sons/passos") == 200 && site.get("/temas/noite.css") == 200);
 		CHECK(site.get("/") == 302);
 		CHECK(site.get("/js/hud.js") == 200 && site.get("/css/hud.css") == 200);
 		CHECK(site.get("/imagens/locais/vale", {}, &body) == 200 && body == "minha imagem");
@@ -604,7 +615,9 @@ void run_server(const fs::path &web)
 		     { "/js/../hud.html", "/js/%2e%2e/hud.js", "/imagens/locais/..%2f..%2fhud",
 		       "/imagens/locais/nada", "/imagens/../painel.chave", "/painel.chave",
 		       "/aparencia.json", "/js/hud.css", "/css/hud.js", "/js/", "/expedicao-0001.jsonl",
-		       "/imagens/locais/vale.png", "/js/..%5chud.js" })
+		       "/imagens/locais/vale.png", "/js/..%5chud.js", "/sons/manifest.json",
+		       "/sons/../hud", "/sons/nada", "/temas/noite", "/temas/..%2fcss%2fhud.css",
+		       "/imagens/manifest.json", "/imagens/sons/passos" })
 			if (site.get(path) != 404) {
 				std::printf("%s devia dar 404\n", path);
 				++failures;
@@ -627,7 +640,8 @@ void run_server(const fs::path &web)
 		CHECK(site.post("/painel/comando", order) == 401);
 		CHECK(site.post("/painel/comando", order, { { "X-Chave", wrong } }) == 401);
 		CHECK(site.post("/painel/comando", order, { { "X-Chave", "" } }) == 401);
-		CHECK(site.post("/painel/aparencia", "{}") == 401 && site.post("/painel/imagens", "{}") == 401);
+		CHECK(site.post("/painel/aparencia", "{}") == 401 && site.post("/painel/nada", "{}") == 401 &&
+		      site.post("/painel/nada", "{}", key) == 404);
 		CHECK(site.get("/painel/eventos") == 401);
 		CHECK(site.commands.empty());
 		CHECK(site.post("/painel/comando", order, { { "X-Chave", site.server.key() },
@@ -711,7 +725,16 @@ void run_server(const fs::path &web)
 		CHECK((fs::status(dir / "painel.chave").permissions() & fs::perms(0077)) == fs::perms::none);
 #endif
 	}
-	replace_file(dir / "aparencia.json", "{\"tema\":\"nenhum\"}");
+	replace_file(dir / "aparencia.json", R"({"tema":"sumiu","letra":120})"); // o tema era um arquivo
+	{
+		Site site(dir, web);
+		std::string all = read_stream(site.server.port(), "/eventos", {}, [](const std::string &s) {
+			return s.find("event: aparencia") != std::string::npos;
+		});
+
+		CHECK(all.find("\"noite\"") != std::string::npos && all.find("120") != std::string::npos);
+	}
+	replace_file(dir / "aparencia.json", R"({"letra":5})");
 	CHECK(throws([&] { Site site(dir, web); }));
 	CHECK(throws([&] { Site site(clean_directory("servidor-3"), dir); }));
 }
@@ -719,22 +742,28 @@ void run_server(const fs::path &web)
 void run_look()
 {
 	json look = hud::default_look();
+	auto check = [](const json &wanted) {
+		return hud::check_look(wanted, [](const std::string &t) { return t == "noite" || t == "meu"; });
+	};
 
-	CHECK(hud::check_look(look) == look && hud::check_look(json::object()) == look);
+	CHECK(check(look) == look && check(json::object()) == look);
+	CHECK(check({ { "tema", "meu" } })["tema"] == "meu");
+	CHECK(check({ { "som", { { "musica", 0 } } } })["som"]["efeitos"] == look["som"]["efeitos"]);
 	// Cada formato tem os mesmos quadros, e nenhum sai da tela
 	for (const char *format : { "horizontal", "vertical" }) {
-		CHECK(look[format].size() == 8);
+		CHECK(look[format].size() == 10);
 		for (const auto &[name, box] : look[format].items()) {
 			CHECK(look["horizontal"].contains(name));
 			CHECK(box["x"].get<int>() + box["l"].get<int>() <= 100);
 			CHECK(box["y"].get<int>() + box["a"].get<int>() <= 100);
 		}
 	}
-	CHECK(hud::check_look({ { "horizontal", { { "mapa", { { "ver", false } } } } } })["horizontal"]["mapa"]["x"] ==
+	CHECK(check({ { "horizontal", { { "mapa", { { "ver", false } } } } } })["horizontal"]["mapa"]["x"] ==
 	      look["horizontal"]["mapa"]["x"]);
 	const std::vector<json> bad = {
 		1, json::array(), { { "tema", 3 } }, { { "tema", "x" } }, { { "letra", 5 } },
 		{ { "letra", "100" } }, { { "movimento", 1 } }, { { "cor", "red" } },
+		{ { "som", 5 } }, { { "som", { { "apito", 5 } } } }, { { "som", { { "musica", 101 } } } },
 		{ { "horizontal", 1 } }, { { "horizontal", { { "x", json::object() } } } },
 		{ { "horizontal", { { "mapa", 1 } } } },
 		{ { "horizontal", { { "mapa", { { "x", -1 } } } } } },
@@ -744,10 +773,156 @@ void run_look()
 		{ { "horizontal", { { "mapa", { { "z", 1 } } } } } },
 	};
 	for (const auto &j : bad)
-		if (!throws([&] { hud::check_look(j); })) {
+		if (!throws([&] { check(j); })) {
 			std::printf("devia recusar %s\n", j.dump().c_str());
 			++failures;
 		}
+}
+
+// ---- imagens, sons e temas ----------------------------------------------------
+
+template <class F> bool soon(F f)
+{
+	for (int i = 0; i < 100; ++i, std::this_thread::sleep_for(std::chrono::milliseconds(50)))
+		if (f())
+			return true;
+	return false;
+}
+
+void run_media(const fs::path &web)
+{
+	const fs::path dir = clean_directory("midia"), mine = dir / "minhas";
+	hud::Media media({ web, mine, mine, mine });
+	Play p(1);
+	json state = p.scene.state();
+	state["fim"] = nullptr; // este é da sessão
+	auto files = [&] {
+		std::vector<std::string> list;
+
+		for (const auto &c : media.scene(state))
+			list.push_back(c["arquivo"]);
+		return list;
+	};
+	using Files = std::vector<std::string>;
+
+	CHECK(media.problem().empty() && !media.refresh());
+	CHECK(media.themes().size() >= 6 && media.themes()[0].contains("nome"));
+
+	// Todos os sons do jogo têm efeito e arquivo, e nada sobra na pasta
+	std::set<std::string> used;
+	for (const auto &name : Scene::all_sounds()) {
+		json e = media.effects({ name });
+
+		CHECK(e.size() == 1 && e[0]["som"] != "" && e[0]["legenda"] != "");
+		if (e.size() == 1)
+			used.insert(e[0]["som"].get<std::string>());
+	}
+	const json sounds = json::parse(read_file(web / "sons" / "manifest.json"));
+	for (const char *part : { "ambientes", "musicas" })
+		for (const auto &rule : sounds[part])
+			if (rule.contains("arquivo")) {
+				CHECK(media.sound(rule["arquivo"]) && rule.contains("legenda"));
+				used.insert(rule["arquivo"].get<std::string>());
+			}
+	for (const auto &f : fs::directory_iterator(web / "sons"))
+		CHECK(f.path().extension() == ".json" || used.count(to_utf8(f.path().stem())));
+
+	// As camadas acompanham a situação, de baixo para cima
+	state["lugar"] = { { "id", "vale" }, { "nome", "x" } };
+	CHECK(files() == Files{ "locais/vale" });
+	state["lampada"] = "fraca";
+	state["fechando"] = true;
+	state["objetos"] = json::array({ json({ { "id", "cobra" }, { "nome", "x" } }) });
+	CHECK((files() == Files{ "locais/vale", "camadas/poeira", "objetos/cobra", "camadas/penumbra" }));
+	state["lugar"] = nullptr;
+	CHECK(files().front() != "locais/vale");
+
+	// As próprias entram na frente. Uma variante só vale na situação dela.
+	fs::create_directories(mine / "locais");
+	replace_file(mine / "locais" / "vale-de-noite.png", "x");
+	replace_file(mine / "manifest.json", R"({"camadas": [
+		{"camada": "objetos", "arquivo": "objetos/cobra", "quando": {"maos": ["chaves"]}},
+		{"camada": "fundo", "arquivo": "locais/some", "quando": {"lugar": ["vale"]}},
+		{"camada": "fundo", "arquivo": "locais/vale-de-noite", "opacidade": 50, "quando": {"lugar": ["vale"], "fechando": true}},
+		{"camada": "fundo", "arquivo": "locais/{lugar}"}]})");
+	CHECK(media.refresh());
+	std::printf("%s\n", media.problem().c_str());
+	state["lugar"] = { { "id", "vale" }, { "nome", "x" } };
+	CHECK(files() == Files{ "locais/vale-de-noite" } && media.scene(state)[0]["opacidade"] == 50);
+	state["fechando"] = false;
+	CHECK(files() == Files{ "locais/vale" });
+
+	// Um manifesto estragado não derruba nada: fica o que valia
+	for (const char *bad : {
+		     "{", "[]", "{}", R"({"camadas": 1})", R"({"camadas": [], "x": 1})", R"({"camadas": [1]})",
+		     R"({"camadas": [{"camada": "frente", "arquivo": "locais/vale"}]})",
+		     R"({"camadas": [{"camada": "fundo"}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/../../hud"}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "sons/passos"}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "vale"}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": 3}]})",
+		     R"({"camadas": [{"camada": 3, "arquivo": "locais/vale"}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "x": 101}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "x": 1.5}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "cor": 1}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "quando": 1}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "quando": {"lugar": "vale"}}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "quando": {"lugar": ["atlantida"]}}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "quando": {"lampada": ["azul"]}}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "quando": {"anoes": 2}}]})",
+		     R"({"camadas": [{"camada": "fundo", "arquivo": "locais/vale", "quando": {"semente": [1]}}]})",
+	     }) {
+		replace_file(mine / "manifest.json", bad);
+		media.refresh();
+		if (media.problem().empty() || files() != Files{ "locais/vale" }) {
+			std::printf("devia recusar %s\n", bad);
+			++failures;
+		}
+	}
+
+	// No programa: trocar a imagem, o som ou o tema aparece sozinho, sem reiniciar
+	fs::remove(mine / "manifest.json");
+	Site site(dir, web, mine);
+	auto channel = [&](const char *path, const std::string &name, const Headers &headers = {}) {
+		std::string all = read_stream(site.server.port(), path, headers, [&](const std::string &s) {
+			auto at = s.find("event: " + name + "\n");
+
+			return at != std::string::npos && s.find("\n\n", at) != std::string::npos;
+		});
+		auto at = all.find("event: " + name + "\n");
+
+		if (at == std::string::npos)
+			return json();
+		at = all.find("data: ", at) + 6;
+		return json::parse(all.substr(at, all.find('\n', at) - at), nullptr, false)["dados"];
+	};
+	std::string body;
+
+	site.server.show(state, { "passos" });
+	CHECK(channel("/eventos", "som")["efeitos"].size() == 1);
+	const int before = channel("/eventos", "midia")["versao"];
+	CHECK(site.get("/imagens/locais/vale", {}, &body) == 200 && body.rfind("<svg", 0) == 0);
+	replace_file(mine / "locais" / "vale.png", "nova");
+	CHECK(soon([&] { return channel("/eventos", "midia")["versao"] > before; }));
+	CHECK(site.get("/imagens/locais/vale", {}, &body) == 200 && body == "nova");
+	CHECK(channel("/eventos", "som")["efeitos"].empty()); // trocar um arquivo não repete os sons
+
+	const Headers key = { { "X-Chave", site.server.key() } };
+	auto has_theme = [&] {
+		return channel("/painel/eventos", "arquivos", key)["temas"].dump().find("\"Meu tema\"") !=
+		       std::string::npos;
+	};
+	CHECK(site.post("/painel/aparencia", R"({"tema": "meu"})", key) == 400 && !has_theme());
+	replace_file(mine / "meu.css", "/* Meu tema */ :root { --texto: red; }");
+	CHECK(soon(has_theme));
+	CHECK(site.post("/painel/aparencia", R"({"tema": "meu"})", key) == 204);
+	CHECK(site.get("/temas/meu.css") == 200);
+
+	replace_file(mine / "manifest.json", "{");
+	CHECK(soon([&] { return channel("/painel/eventos", "arquivos", key)["problema"] != ""; }));
+	CHECK(channel("/eventos", "cena")[0]["arquivo"] == "locais/vale");
+	fs::remove(mine / "manifest.json");
+	CHECK(soon([&] { return channel("/painel/eventos", "arquivos", key)["problema"] == ""; }));
 }
 
 // ---- o tráfego ----------------------------------------------------------------
@@ -764,10 +939,21 @@ const json shapes = json::parse(R"({
 		"parado": true, "fim": "", "avisos": [{"n": 0, "texto": ""}]
 	},
 	"mapa": {
-		"lugares": [{"n": 0, "id": "", "nome": "", "x": 0, "y": 0, "talvez": true, "sem_saida": [""]}],
-		"caminhos": [{"de": 0, "para": 0, "palavras": [""]}], "atual": 0
+		"modo": "", "atual": 0,
+		"lugares": [{
+			"n": 0, "id": "", "nome": "", "apelido": "", "x": 0, "y": 0, "talvez": true,
+			"unidos": [0], "notas": [{"n": 0, "texto": "", "autor": ""}], "marcas": [""],
+			"sem_saida": [""]
+		}],
+		"caminhos": [{"de": 0, "para": 0, "tipo": "", "palavras": [""]}]
 	},
-	"imagens": {"versao": 0}
+	"cena": [{"camada": "", "arquivo": "", "x": 0, "y": 0, "l": 0, "opacidade": 0}],
+	"som": {
+		"n": 0, "efeitos": [{"som": "", "legenda": ""}],
+		"ambiente": {"som": "", "legenda": ""}, "musica": {"som": "", "legenda": ""}
+	},
+	"auxilios": {},
+	"midia": {"versao": 0}
 })");
 
 bool fits(const json &j, const json &shape, bool may_be_null = false)
@@ -797,7 +983,7 @@ bool fits(const json &j, const json &shape, bool may_be_null = false)
 void run_traffic(const fs::path &web)
 {
 	fs::path dir = clean_directory("trafego");
-	hud::Hud page({ 0, web, {}, dir, {} });
+	hud::Hud page({ 0, web, {}, {}, {}, dir, {} });
 	std::string all;
 	std::atomic<bool> stop{ false };
 	std::thread reader([&] {
@@ -814,7 +1000,6 @@ void run_traffic(const fs::path &web)
 	settings.restart = Restart::automatic;
 	hooks.sync = false;
 	hooks.seed = [&] { return ++seed; };
-	hooks.watch = [&](const Step &s) { page.step(s); };
 
 	Session session(settings, dir, hooks);
 	auto show = [&] {
@@ -841,7 +1026,7 @@ void run_traffic(const fs::path &web)
 	say(0, "!bloquear bloqueado_secreto", Role::streamer);
 	say(0, "!proibir comida", Role::streamer);
 	for (int i = 0; i < 500; ++i) {
-		switch (chance.below(12)) {
+		switch (chance.below(14)) {
 		case 0:
 			session.tick(now += 6000);
 			show();
@@ -858,6 +1043,15 @@ void run_traffic(const fs::path &web)
 		case 3:
 			say(0, "!forcar " + chance.one(acts), Role::streamer);
 			break;
+		case 4:
+			say(1 + chance.below(5),
+			    chance.one<std::string>({ "!nota cuidado aqui", "!nome Sala <b>boa</b>", "!marcar perigo",
+						      "!nota outra coisa\xff", "!lembrar", "!desmarcar perigo" }));
+			break;
+		case 5:
+			say(0, chance.one<std::string>({ "!mapa manual", "!mapa assistido", "!mapa automatico" }),
+			    Role::streamer);
+			break;
 		default:
 			say(1 + chance.below(5),
 			    session.expedition().game().pending == ADV_WAIT_COMMAND
@@ -868,10 +1062,11 @@ void run_traffic(const fs::path &web)
 	}
 	std::this_thread::sleep_for(std::chrono::milliseconds(300));
 	stop = true;
-	page.show(1, true);
+	page.show(session.history(), 1, true);
 	reader.join();
 
-	std::set<std::string> phases;
+	std::set<std::string> phases, modes, channels;
+	bool heard = false, noted = false;
 
 	for (std::size_t at = 0; (at = all.find("event: ", at)) != std::string::npos;) {
 		std::size_t name_end = all.find('\n', at), end = all.find("\n\n", at);
@@ -886,7 +1081,13 @@ void run_traffic(const fs::path &web)
 		++seen;
 		CHECK(j.is_object() && j.size() == 2 && j["idade"].is_number_integer());
 		if (name == "aparencia") {
-			CHECK(!throws([&] { hud::check_look(j["dados"]); }));
+			CHECK(!throws([&] { hud::check_look(j["dados"], [](const auto &) { return true; }); }));
+			continue;
+		}
+		channels.insert(name);
+		if (name == "lembrancas") { // as chaves são os lugares do mapa
+			for (const auto &[place, text] : j["dados"].items())
+				CHECK(known_picture("locais", place) && text.is_string());
 			continue;
 		}
 		if (!shapes.contains(name) || !fits(j["dados"], shapes[name])) {
@@ -896,9 +1097,17 @@ void run_traffic(const fs::path &web)
 		}
 		if (name == "estado")
 			phases.insert(j["dados"]["fase"].get<std::string>());
+		if (name == "som")
+			heard = heard || !j["dados"]["efeitos"].empty();
+		if (name == "mapa") {
+			modes.insert(j["dados"]["modo"].get<std::string>());
+			for (const auto &place : j["dados"]["lugares"])
+				noted = noted || !place["notas"].empty();
+		}
 	}
 	std::printf("%d avisos, %zu fases\n", seen, phases.size());
 	CHECK(seen > 100 && phases.count("jogando") && phases.count("pausa"));
+	CHECK(channels.size() == shapes.size() + 1 && modes.size() == 3 && heard && noted);
 	for (const char *secret : { "SEGREDO-ID", "SEGREDO", "semente", "instantaneo" })
 		CHECK(all.find(secret) == std::string::npos);
 	CHECK(all.find(page.server().key()) == std::string::npos);
@@ -926,6 +1135,8 @@ int main(int argc, char **argv)
 		run_server(web);
 	else if (test == "aparencia")
 		run_look();
+	else if (test == "midia")
+		run_media(web);
 	else if (test == "trafego")
 		run_traffic(web);
 	else

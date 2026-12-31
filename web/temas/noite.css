@@ -1,0 +1,14 @@
+/* Noite */
+/* As cores padrão, de /css/comum.css. Copie este arquivo com outro nome para fazer um tema:
+   ele aparece no painel assim que for salvo. */
+:root {
+	--fundo: rgb(12 14 24 / .84);
+	--texto: #f4eddc;
+	--apagado: #b3b4c4;
+	--destaque: #ffb84d;
+	--perigo: #ff8d75;
+	--linha: rgb(255 255 255 / .16);
+	--papel: #10121e;
+	--fio: 1px;
+	color-scheme: dark;
+}

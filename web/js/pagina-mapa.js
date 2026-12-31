@@ -1,32 +1,48 @@
-import { el, ouvir } from "./ligacao.js";
-import { Mapa, descrever } from "./mapa.js";
+import { el, nomeDe, ouvir, vestirTema } from "./ligacao.js";
+import { Mapa, ficha } from "./mapa.js";
 
 const $ = (id) => document.getElementById(id);
-let escolhido = null, dados = null;
+let escolhido = null, dados = null, lembrancas = {}, auxilios = {}, mostrado = "";
 
 function mostrarLugar(lugar) {
-	escolhido = lugar?.n ?? null;
-	if (!lugar) return;
-	$("nome").textContent = lugar.nome;
-	$("saidas").replaceChildren(...descrever(lugar, dados).map((t) => el("li", {}, t)));
+	const assinatura = JSON.stringify([lugar, dados?.caminhos, lembrancas[lugar?.id], auxilios.salas]);
+	mapa.realcar(lugar?.n ?? 0);
+	if (!lugar || assinatura === mostrado) return; // sem anunciar de novo o que não mudou
+	mostrado = assinatura;
+	$("nome").textContent = `${lugar.n}. ${nomeDe(lugar)}`;
+	$("ficha").replaceChildren(...ficha(lugar, dados, lembrancas, auxilios));
 }
 
-const mapa = new Mapa($("mapa"), { interativo: true, escolher: mostrarLugar });
+function escolher(lugar) {
+	escolhido = lugar.n === dados.atual ? null : lugar.n; // no de agora, continua seguindo
+	mostrarLugar(lugar);
+}
+
+function atualizar() {
+	if (!dados) return;
+	const por = (n) => dados.lugares.find((l) => l.n === n || l.unidos.includes(n));
+	mostrarLugar(por(escolhido) ?? por(dados.atual));
+}
+
+const mapa = new Mapa($("mapa"), { interativo: true, escolher });
 
 $("mais").onclick = () => mapa.aproximar(1.25);
 $("menos").onclick = () => mapa.aproximar(0.8);
 $("tudo").onclick = () => mapa.verTudo();
-$("aqui").onclick = () => mapa.centralizar();
+$("aqui").onclick = () => { escolhido = null; mapa.centralizar(); atualizar(); };
 
 ouvir({
 	mapa(m) {
+		const foco = document.activeElement?.dataset?.item;
 		dados = m;
 		mapa.mostrar(m);
-		mostrarLugar(m.lugares.find((l) => l.n === (escolhido ?? m.atual)) ?? m.lugares.find((l) => l.n === m.atual));
-		if (escolhido === m.atual) escolhido = null; // continua seguindo
+		atualizar();
 		$("lista").replaceChildren(...m.lugares.map((l) => el("li", {},
-			el("button", { onclick: () => mostrarLugar(l), "aria-current": l.n === m.atual && "location" },
-				l.nome + (l.talvez ? " (talvez)" : "")))));
+			el("button", { onclick: () => escolher(l), "data-item": l.n, "aria-current": l.n === m.atual && "location" },
+				`${l.n}. ${nomeDe(l)}` + (l.talvez && !l.unidos.length ? " (talvez)" : "")))));
+		if (foco) document.querySelector(`[data-item="${CSS.escape(foco)}"]`)?.focus();
 	},
-	aparencia: (a) => (document.documentElement.dataset.tema = a.tema),
+	lembrancas(l) { lembrancas = l; atualizar(); },
+	auxilios(a) { auxilios = a; atualizar(); },
+	aparencia: (a) => vestirTema(a.tema),
 });

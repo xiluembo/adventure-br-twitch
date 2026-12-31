@@ -105,6 +105,9 @@ void adv_snapshot(const struct adv_game *g, unsigned char out[ADV_SNAPSHOT_SIZE]
 enum adv_restore_result adv_restore(struct adv_game *g, const unsigned char *data,
 				    size_t size);
 
+/* A pontuação de agora, sem gastar o turno de "pontos" */
+int adv_points(const struct adv_game *g);
+
 /* Igual em qualquer sistema para partidas iguais, inclusive no sorteio. */
 uint64_t adv_state_hash(const struct adv_game *g);
 

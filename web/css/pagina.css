@@ -22,7 +22,7 @@ summary { cursor: pointer; }
 
 .pagina-painel main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.6rem 2.2rem; padding: 1.2rem; max-width: 90rem; margin: auto; }
 .pagina-painel section { display: grid; gap: .7rem; align-content: start; min-width: 0; }
-.pagina-painel .jogo, .pagina-painel .aparencia { grid-column: 1 / -1; }
+.pagina-painel :is(.jogo, .aparencia, .cartografia) { grid-column: 1 / -1; }
 #texto { max-height: 15rem; overflow: auto; font: 1.08rem/1.5 var(--serifa); white-space: pre-line; max-width: 46rem; }
 #texto p + p { margin-top: .6em; }
 #fase { color: var(--apagado); }
@@ -39,7 +39,29 @@ form.linha { align-items: end; }
 .fichas li { border: 1px solid var(--linha); border-radius: 2em; padding: .1em .2em .1em .8em; }
 .fichas li button { border: 0; padding: .1em .5em; }
 #avisos li, #registro li { padding: .25em 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
-#aparencia summary h2 { display: inline; }
+fieldset { border: 1px solid var(--linha); border-radius: 6px; padding: .5em .8em .7em; margin: 0; min-width: 0; }
+legend { color: var(--apagado); padding: 0 .4em; }
+h3 { font-size: .95rem; color: var(--apagado); }
+.pagina-painel :is(#cartografia, #aparencia) summary h2 { display: inline; }
+#cartografia > * + * { margin-top: .8rem; }
+.mesa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 1.2rem; }
+.mesa #mapa { height: 34rem; border: 1px solid var(--linha); }
+.mesa .lugar { cursor: move; }
+#editor, #ferramentas { display: grid; gap: .8rem; align-content: start; }
+#editor select { max-width: 100%; }
+#resposta-mapa { color: var(--destaque); min-height: 1.45em; }
+:is(#notas-mapa, #caminhos-mapa) li { display: flex; gap: .5em; align-items: center; padding: .25em 0; border-bottom: 1px solid var(--linha); }
+:is(#notas-mapa, #caminhos-mapa) span { flex: 1; overflow-wrap: anywhere; }
+#caminhos-mapa + form { margin-top: .6rem; }
+.lembranca { font-family: var(--serifa); }
+.notas li, .saidas li { overflow-wrap: anywhere; }
+@media (max-width: 56rem) { .mesa { grid-template-columns: minmax(0, 1fr); } .mesa #mapa { height: 22rem; } }
+
+.pagina-texto main { max-width: 46rem; margin: auto; padding: 1.2rem; display: grid; gap: 1.6rem; font-size: 1.1rem; }
+.pagina-texto section { display: grid; gap: .6rem; min-width: 0; }
+#registro { display: grid; gap: .9rem; white-space: pre-line; }
+#registro article { display: grid; gap: .4rem; }
+#registro h3, #registro h3::before { color: var(--destaque); }
 #aparencia[open] { display: grid; gap: .8rem; }
 #aparencia > * + * { margin-top: .8rem; }
 #previa { position: relative; width: 100%; max-width: 70rem; aspect-ratio: 16 / 9; border: 1px solid var(--linha);
@@ -57,6 +79,7 @@ form.linha { align-items: end; }
 #mapa { min-width: 0; min-height: 0; border-top: 1px solid var(--linha); }
 #mapa .mapa { cursor: grab; touch-action: none; }
 .pagina-mapa .lugar { cursor: pointer; }
+.pagina-mapa #ficha { display: grid; gap: .5rem; }
 .pagina-mapa aside { overflow: auto; padding: 1rem 1.2rem; border-top: 1px solid var(--linha); border-left: 1px solid var(--linha); display: grid; gap: .8rem; align-content: start; }
 #lista button { border: 0; padding: .2em 0; text-align: left; }
 #lista [aria-current] { color: var(--destaque); font-weight: 700; }

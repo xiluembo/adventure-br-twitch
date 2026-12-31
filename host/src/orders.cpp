@@ -139,7 +139,11 @@ void Session::order(const Message &m, const std::string &text)
 	// Um "!" desconhecido pode ser de outro robô do canal
 	if (!parse_order(fold(text.substr(0, space)), order))
 		return;
-	if (m.role < settings_.role_for(order) || !may_speak(m))
+
+	const bool writes = order == Order::note || order == Order::name_place;
+
+	if (m.role < settings_.role_for(order) ||
+	    !may_speak(m, writes ? std::max(settings_.max_length, settings_.max_note + 12) : 0))
 		return;
 	try {
 		run_order(order, m, rest);
@@ -158,7 +162,8 @@ void Session::run_order(Order order, const Message &m, const std::string &rest)
 	case Order::help:
 		if (once("ajuda", repeat))
 			notice("Escreva o que fazer, em uma ou duas palavras: norte, pegar "
-			       "lâmpada, olhar. !votos mostra a votação e !onde repete o texto.");
+			       "lâmpada, olhar. !votos mostra a votação, !onde repete o texto e "
+			       "!nota escreve no mapa.");
 		break;
 	case Order::votes:
 		if (!once("votos", repeat))
@@ -339,6 +344,22 @@ void Session::run_order(Order order, const Message &m, const std::string &rest)
 				notice("Reinício cancelado. !reiniciar começa outra quando quiser.");
 		}
 		break;
+	case Order::name_place:
+	case Order::note:
+	case Order::mark:
+	case Order::unmark:
+	case Order::remember:
+	case Order::erase:
+	case Order::sketch:
+	case Order::link:
+	case Order::cut:
+	case Order::unite:
+	case Order::separate:
+	case Order::move:
+	case Order::charting:
+	case Order::aid:
+		write_map(order, m, rest);
+		break;
 	}
 }
 
@@ -428,6 +449,7 @@ void Session::block(const Message &m, const std::string &rest)
 			blocked_[user] = p.login.empty() ? p.name : p.login;
 			notice(p.name + " não participa mais.");
 			drop_person(user);
+			erase_writings(user);
 			save_state();
 			return;
 		}

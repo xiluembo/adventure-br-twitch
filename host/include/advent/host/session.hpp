@@ -13,6 +13,7 @@
 
 #include "advent/host/ballot.hpp"
 #include "advent/host/expedition.hpp"
+#include "advent/host/scene.hpp"
 #include "advent/host/settings.hpp"
 
 namespace advent {
@@ -61,11 +62,12 @@ public:
 		std::function<std::uint32_t()> seed;  // uma nova a cada chamada
 		std::function<std::int64_t()> wall;   // segundos desde 1970; pode faltar
 		bool sync = true;                     // esperar o disco
-		std::function<void(const Step &)> watch; // cada passo da partida; pode faltar
 	};
 
 	// directory guarda uma expedição por arquivo, e o estado da sessão
 	Session(Settings settings, std::filesystem::path directory, Hooks hooks);
+	Session(const Session &) = delete; // a expedição avisa esta sessão a cada passo
+	Session &operator=(const Session &) = delete;
 
 	// Retoma a última expedição, ou começa uma. fresh: começa outra de qualquer jeito.
 	// Lança FileError ou JournalError.
@@ -85,6 +87,7 @@ public:
 	void close(); // encerramento normal: grava um instantâneo
 
 	const Expedition &expedition() const { return *expedition_; }
+	const History &history() const { return history_; } // a cena e o mapa
 	const Settings &settings() const { return settings_; }
 	std::vector<std::string> blocked() const;   // nomes
 	std::vector<std::string> forbidden() const; // palavras
@@ -100,6 +103,7 @@ private:
 	Settings settings_;
 	std::filesystem::path directory_;
 	Hooks hooks_;
+	History history_;
 	std::optional<Expedition> expedition_;
 	std::vector<Output> output_;
 	std::uint64_t random_ = 0;
@@ -118,6 +122,8 @@ private:
 	std::vector<Forbidden> forbidden_;
 	Mode configured_mode_; // para saber se !modo e !tempo mudaram a configuração
 	Millis configured_round_;
+	Charting configured_charting_;
+	std::set<Aid> configured_aids_;
 
 	Ballot ballot_;
 	Timer round_end_;
@@ -149,6 +155,7 @@ private:
 	void game_text(const Reply &reply);
 	std::string name(const std::string &user) const;
 	std::uint64_t draw_number(std::uint64_t below);
+	void introduce(const std::string &user);
 	void note_draw(const nlohmann::json &among, const std::string &drawn);
 	void save_state() const;
 	void load_state();
@@ -158,7 +165,7 @@ private:
 	void order(const Message &m, const std::string &text);
 	void run_order(Order order, const Message &m, const std::string &rest);
 	void play_text(const Message &m, const std::string &text);
-	bool may_speak(const Message &m);
+	bool may_speak(const Message &m, int length = 0); // letras; 0: o limite comum
 	bool is_forbidden(const Intent &intent) const;
 
 	void reset_round();
@@ -191,6 +198,19 @@ private:
 	void veto(const std::string &rest);
 	void choose(const Message &m, const std::string &rest);
 	std::string standings() const;
+
+	// O mapa: em charting.cpp
+	std::deque<std::pair<std::string, nlohmann::json>> written_; // mensagem, e como desfazer
+	void write_map(Order order, const Message &m, std::string rest);
+	void remember_place(const Message &m, std::string rest);
+	int place_in(std::string &rest) const;
+	bool draw(const Message &m, nlohmann::json change);
+	std::string presentable(const Message &m, const std::string &text, int limit);
+	void remember_message(const Message &m, nlohmann::json undo);
+	void unwrite(const std::string &message);
+	void erase_writings(const std::string &user);
+	void note_safely(const std::string &type, const nlohmann::json &data);
+	void settle_charting();
 };
 
 } // namespace advent

@@ -163,7 +163,6 @@ int run(int argc, char **argv)
 				std::chrono::system_clock::now().time_since_epoch())
 				.count());
 	};
-	hud.watch(hooks);
 
 	Session session(settings, directory, hooks);
 

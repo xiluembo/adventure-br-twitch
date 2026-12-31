@@ -1,6 +1,6 @@
 /*
  * O que não depende do original: partidas independentes, instantâneos, arquivos
- * inválidos e leitura de textos.
+ * inválidos, leitura de textos e leitura linear.
  *
  * Uso: test_core <teste>
  */
@@ -10,6 +10,7 @@
 
 #include "advent/game.h"
 #include "advent/text_en.h"
+#include "advent/text_pt_BR.h"
 #include "advent/world.h"
 
 static int failures;
@@ -323,6 +324,65 @@ static void texts(void)
 	free(crlf);
 }
 
+/* ---- leitura linear ------------------------------------------------------ */
+
+static void unwraps(const char *text, const char *expected)
+{
+	char buf[4096];
+
+	snprintf(buf, sizeof(buf), "%s", text);
+	adv_unwrap(buf);
+	if (strcmp(buf, expected) != 0) {
+		printf("ficou:\n%s\nem vez de:\n%s\n", buf, expected);
+		++failures;
+	}
+}
+
+/* Só quebra vira espaço, e nada mais muda */
+static void unwrap_all(const char *text)
+{
+	char buf[4096];
+	size_t i, n = strlen(text);
+
+	CHECK(n < sizeof(buf));
+	snprintf(buf, sizeof(buf), "%s", text);
+	adv_unwrap(buf);
+	CHECK(strlen(buf) == n);
+	for (i = 0; i < n; ++i)
+		CHECK(buf[i] == text[i] || (text[i] == '\n' && buf[i] == ' '));
+}
+
+static void linear(void)
+{
+	const struct adv_text *all[] = { &adv_text_en, &adv_text_pt_BR };
+	int k, i, j;
+
+	unwraps("", "");
+	unwraps("\n\n", "\n\n");
+	unwraps("Há chaves aqui.\nHá comida aqui.\n", "Há chaves aqui.\nHá comida aqui.\n");
+	unwraps("Você está no fim de uma estrada, diante de uma casinha de tijolos.\n"
+		"Ao seu redor há uma floresta. Um pequeno riacho sai da casa e\n"
+		"desce por uma ravina.\n\nFim.\n",
+		"Você está no fim de uma estrada, diante de uma casinha de tijolos. "
+		"Ao seu redor há uma floresta. Um pequeno riacho sai da casa e "
+		"desce por uma ravina.\n\nFim.\n");
+	/* a linha é medida em letras, não em bytes */
+	unwraps("ãããããããããã ãããããããããã ãããããããããã ãããããããããã ãããã\nãããããã\n",
+		"ãããããããããã ãããããããããã ãããããããããã ãããããããããã ãããã\nãããããã\n");
+	for (k = 0; k < 2; ++k) {
+		for (i = 1; i <= ADV_MAXLOC; ++i) {
+			unwrap_all(all[k]->place_long[i]);
+			unwrap_all(all[k]->place_short[i]);
+		}
+		for (i = 1; i <= ADV_MAXMSG; ++i)
+			unwrap_all(all[k]->message[i]);
+		for (i = 1; i <= ADV_NAMED; ++i)
+			for (j = 0; j < ADV_MAX_STATES; ++j)
+				if (all[k]->object[i][j])
+					unwrap_all(all[k]->object[i][j]);
+	}
+}
+
 int main(int argc, char *argv[])
 {
 	const char *test = argc > 1 ? argv[1] : "";
@@ -339,6 +399,8 @@ int main(int argc, char *argv[])
 		corrupt();
 	else if (strcmp(test, "textos") == 0)
 		texts();
+	else if (strcmp(test, "linear") == 0)
+		linear();
 	else
 		return 2;
 	return failures != 0;

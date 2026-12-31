@@ -130,3 +130,17 @@ export class Relogio {
 }
 
 export const imagem = (tipo, id, versao) => `/imagens/${tipo}/${id}?v=${versao}`;
+
+/** Troca o tema sem piscar: o antigo só sai quando o novo chega. */
+export function vestirTema(tema, versao = 0, pronto = () => {}) {
+	const endereco = `/temas/${tema}.css?v=${versao}`;
+	const antigos = [...document.querySelectorAll("link[data-tema]")];
+	document.documentElement.dataset.tema = tema;
+	if (antigos.at(-1)?.getAttribute("href") === endereco) return;
+	const link = el("link", { rel: "stylesheet", href: endereco, "data-tema": tema });
+	link.addEventListener("load", () => { antigos.forEach((a) => a.remove()); pronto(); });
+	document.head.append(link);
+}
+
+/** O nome que os jogadores deram ao lugar, ou o de sempre. */
+export const nomeDe = (lugar) => lugar.apelido || lugar.nome;

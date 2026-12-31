@@ -1,12 +1,13 @@
-#include "advent/hud/map.hpp"
+#include "advent/host/map.hpp"
 
 #include <algorithm>
 #include <cstdlib>
+#include <tuple>
 #include <utility>
 
 #include "advent/world.h"
 
-namespace advent::hud {
+namespace advent {
 namespace {
 
 // As duas florestas e as duas janelas têm textos longos diferentes e um curto igual
@@ -42,10 +43,50 @@ std::pair<int, int> direction(int motion)
 
 } // namespace
 
+std::pair<int, int> nearest_free(int x, int y, const std::function<bool(int, int)> &taken)
+{
+	int cx = x, cy = y;
+
+	for (int r = 1; taken(x, y); ++r) {
+		int best = -1;
+
+		for (int j = -r; j <= r; ++j) {
+			for (int i = -r; i <= r; ++i) {
+				int far = i * i + j * j;
+
+				if (std::max(std::abs(i), std::abs(j)) != r ||
+				    taken(cx + i, cy + j) || (best >= 0 && far >= best))
+					continue;
+				best = far;
+				x = cx + i;
+				y = cy + j;
+			}
+		}
+	}
+	return { x, y };
+}
+
+bool Map::may_be_same(int a, int b) { return !a || !b || compatible(a, b); }
+
+int Map::resolve(int id) const
+{
+	for (auto next = became_.find(id); next != became_.end(); next = became_.find(id))
+		id = next->second;
+	return find(id) ? id : 0;
+}
+
 bool Map::ambiguous(int look)
 {
 	return look == 0 || look == ALIKE || look == DEAD_END || look == CANYON ||
 	       look == FOREST || look == WINDOW;
+}
+
+const Map::Place *Map::find(int id) const
+{
+	auto p = std::find_if(places_.begin(), places_.end(),
+			      [&](const Place &q) { return q.id == id; });
+
+	return p == places_.end() ? nullptr : &*p;
 }
 
 Map::Place *Map::find(int id)
@@ -103,25 +144,7 @@ int Map::add(int look, int from, int motion)
 		for (const auto &q : places_)
 			x = std::max(x, q.x + 3);
 	}
-	// A casa livre mais próxima
-	int cx = x, cy = y;
-
-	for (int r = 1; taken(x, y); ++r) {
-		int best = -1;
-
-		for (int j = -r; j <= r; ++j) {
-			for (int i = -r; i <= r; ++i) {
-				int far = i * i + j * j;
-
-				if (std::max(std::abs(i), std::abs(j)) != r ||
-				    taken(cx + i, cy + j) || (best >= 0 && far >= best))
-					continue;
-				best = far;
-				x = cx + i;
-				y = cy + j;
-			}
-		}
-	}
+	std::tie(x, y) = nearest_free(x, y, taken);
 	places_.push_back({ next_, look, x, y, {} });
 	return next_++;
 }
@@ -190,10 +213,16 @@ void Map::walk(const std::string &word, int motion, int look)
 		previous_ = from;
 		return;
 	}
+	auto same = [&](int id) {
+		auto s = same_.find(id);
+
+		return s == same_.end() ? id : s->second;
+	};
+
 	for (const auto &w : ways_) { // da outra vez, o mesmo caminho deu aqui
 		const Place *p = find(w.to);
 
-		if (w.from != from || !w.words.count(word))
+		if (same(w.from) != same(from) || !w.words.count(word))
 			continue;
 		if (p->look == look || !look || (compatible(p->look, look) && !to))
 			to = p->id;
@@ -242,6 +271,8 @@ void Map::look_again(int look)
 	} else {
 		unlink(0, "", old);
 	}
+	if (!find(old))
+		became_[old] = to;
 	arrive(to, from, word);
 }
 
@@ -260,4 +291,4 @@ void Map::jump(int look)
 
 void Map::lose() { arrive(0, 0, ""); }
 
-} // namespace advent::hud
+} // namespace advent

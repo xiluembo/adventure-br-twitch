@@ -1,9 +1,11 @@
-import { FASES, FINS, Relogio, el, ouvirComChave, paragrafos } from "./ligacao.js";
+import { FASES, FINS, Relogio, el, nomeDe, ouvirComChave, paragrafos, vestirTema } from "./ligacao.js";
+import { MARCAS, Mapa } from "./mapa.js";
 
+let ultimoAviso = 0, pedidoNoMapa = null;
 const $ = (id) => document.getElementById(id);
 const ROTULOS = {
 	cena: "Cena", lugar: "Lugar", situacao: "Situação", texto: "Texto", inventario: "Nas mãos",
-	mapa: "Mapa", votos: "Votação", avisos: "Avisos",
+	mapa: "Mapa", votos: "Votação", avisos: "Avisos", notas: "Notas do lugar", legendas: "Legendas dos sons",
 };
 
 // A chave vem depois de "#", que o navegador não manda para lugar nenhum. Sai da barra de
@@ -125,6 +127,15 @@ function mostrarEstado(e, idade) {
 			: [el("li", { class: "nota" }, "Nenhum voto ainda.")]));
 	}
 	$("avisos").replaceChildren(...e.avisos.map((a) => el("li", {}, a.texto)));
+	// As ações do jogo também viram avisos, com a seta; a resposta ao editor é o primeiro sem ela
+	ultimoAviso = e.avisos.at(-1)?.n ?? 0;
+	if (pedidoNoMapa !== null) {
+		const resposta = e.avisos.find((a) => a.n > pedidoNoMapa && !a.texto.startsWith("▸"));
+		if (resposta) {
+			$("resposta-mapa").textContent = resposta.texto;
+			pedidoNoMapa = null;
+		}
+	}
 	mostrarDecisao(e);
 	relogio.acertar(e, idade);
 }
@@ -137,13 +148,123 @@ function mostrarPainel(p) {
 	$("desfazer").disabled = !p.desfazer;
 	const campo = $("rodada").querySelector("input");
 	if (document.activeElement !== campo) campo.value = p.rodada;
+	for (const c of document.querySelectorAll("[data-auxilio]")) c.checked = p.auxilios.includes(c.dataset.auxilio);
 	$("problemas").textContent = p.registro.length;
 	$("registro").replaceChildren(...p.registro.map((t) => el("li", {}, t)));
 }
 
+// ---- mapa ----
+
+// Enquanto ninguém escolhe outro, o editor acompanha o lugar da partida
+let dadosDoMapa = null, escolhido = 0, seguindo = true;
+const escolher = (n) => { seguindo = n === dadosDoMapa?.atual; escolhido = n; mostrarEditor(); };
+
+for (const evento of ["click", "submit", "change"])
+	$("cartografia").addEventListener(evento, () => {
+		pedidoNoMapa = ultimoAviso;
+		$("resposta-mapa").textContent = "";
+	}, true);
+
+const mapa = new Mapa($("mapa"), {
+	interativo: true,
+	escolher: (l) => escolher(l.n),
+	mover: (l, x, y) => comando(`!mover @${l.n} ${x} ${y}`),
+});
+const lugarEscolhido = () => dadosDoMapa?.lugares.find((l) => l.n === escolhido || l.unidos.includes(escolhido));
+
+$("modo-mapa").addEventListener("change", () => comando("!mapa " + $("modo-mapa").value));
+$("mapa-aqui").addEventListener("click", () => { mapa.centralizar(); escolher(dadosDoMapa?.atual ?? 0); });
+$("mapa-tudo").addEventListener("click", () => mapa.verTudo());
+$("mapa-mais").addEventListener("click", () => mapa.aproximar(1.25));
+$("mapa-menos").addEventListener("click", () => mapa.aproximar(0.8));
+$("lugar-mapa").addEventListener("change", () => escolher(Number($("lugar-mapa").value)));
+for (const c of document.querySelectorAll("[data-auxilio]"))
+	c.addEventListener("change", () => comando("!auxilio " + c.dataset.auxilio));
+
+function noLugar(form, texto) {
+	$(form).addEventListener("submit", (e) => {
+		e.preventDefault();
+		const pedido = texto(e.target);
+		if (pedido) comando(pedido);
+	});
+}
+const campo = (f) => f.querySelector("input").value.trim();
+noLugar("f-nome", (f) => campo(f) && `!nome @${escolhido} ${campo(f)}`);
+noLugar("f-nota", (f) => {
+	const texto = campo(f);
+	f.querySelector("input").value = "";
+	return texto && `!nota @${escolhido} ${texto}`;
+});
+noLugar("f-ligar", (f) => `!ligar @${escolhido} ${campo(f)} ${f.querySelector("select").value}`);
+noLugar("f-unir", (f) => f.querySelector("select").value && `!unir @${escolhido} ${f.querySelector("select").value}`);
+$("sem-nome").addEventListener("click", () => comando(`!apagar @${escolhido} nome`));
+for (const b of document.querySelectorAll("[data-passo]"))
+	b.addEventListener("click", () => {
+		const l = lugarEscolhido(), [dx, dy] = b.dataset.passo.split(" ").map(Number);
+		if (l) comando(`!mover @${l.n} ${l.x + dx} ${l.y + dy}`);
+	});
+
+/** Refaz uma parte só quando ela muda, para o foco do teclado não se perder. */
+function refazer(onde, chave, montar) {
+	const assinatura = JSON.stringify(chave);
+	if (onde.dataset.assinatura === assinatura) return;
+	const foco = onde.contains(document.activeElement) ? document.activeElement.dataset.chave : null;
+	const valor = onde.value;
+	onde.dataset.assinatura = assinatura;
+	onde.replaceChildren(...montar());
+	if (onde.tagName === "SELECT" && [...onde.options].some((o) => o.value === valor)) onde.value = valor;
+	if (foco) (onde.querySelector(`[data-chave="${CSS.escape(foco)}"]`) ?? onde.querySelector("button, input"))?.focus();
+}
+
+const opcao = (l) => el("option", { value: l.n }, `${l.n}. ${nomeDe(l)}`);
+
+function mostrarEditor() {
+	const { lugares, caminhos } = dadosDoMapa;
+	// Não troca de lugar com alguém no meio de uma nota
+	if (seguindo && !$("ferramentas").contains(document.activeElement)) escolhido = dadosDoMapa.atual;
+	const l = lugarEscolhido() ?? lugares.find((x) => x.n === dadosDoMapa.atual) ?? lugares[0];
+	escolhido = l?.n ?? 0;
+	mapa.realcar(escolhido);
+	$("ferramentas").hidden = !l;
+	const resumo = lugares.map((x) => [x.n, nomeDe(x)]);
+	refazer($("lugar-mapa"), resumo, () => lugares.map(opcao));
+	if (!l) return;
+	$("lugar-mapa").value = l.n;
+	const nome = $("f-nome").querySelector("input");
+	if (document.activeElement !== nome) nome.value = l.apelido;
+	nome.placeholder = l.nome;
+	$("sem-nome").disabled = !l.apelido;
+	refazer($("notas-mapa"), l.notas, () => l.notas.map((n) => el("li", {}, el("span", {}, n.texto, el("small", {}, ` — ${n.autor}`)),
+		el("button", { "data-manda": `!apagar ${n.n}`, "data-chave": "nota" + n.n, "aria-label": `Apagar a nota: ${n.texto}` }, "Apagar"))));
+	refazer($("marcas-mapa"), [l.n, l.marcas], () => Object.entries(MARCAS).map(([id, [sinal, titulo]]) => {
+		const c = el("input", { type: "checkbox", checked: l.marcas.includes(id), "data-chave": id });
+		c.addEventListener("change", () => comando(`!${c.checked ? "marcar" : "desmarcar"} @${l.n} ${id}`));
+		return el("label", {}, c, ` ${sinal} ${titulo}`);
+	}));
+	const daqui = caminhos.filter((c) => c.de === l.n), nomes = new Map(lugares.map((x) => [x.n, nomeDe(x)]));
+	refazer($("caminhos-mapa"), [daqui, resumo], () => daqui.flatMap((c) => c.palavras.map((p) => el("li", {},
+		el("span", {}, `${p}: ${c.para}. ${nomes.get(c.para)}` + ({ esboco: " (a confirmar)", palpite: " (palpite)" }[c.tipo] ?? "")),
+		c.tipo === "esboco" && el("button", { "data-manda": `!ligar @${l.n} ${p} ${c.para}`, "data-chave": `ok${p}${c.para}`, "aria-label": `Confirmar ${p}` }, "Confirmar"),
+		el("button", { "data-manda": `!cortar @${l.n} ${p}`, "data-chave": `corta${p}${c.para}`, "aria-label": `Tirar ${p} do mapa` }, "Tirar")))));
+	refazer($("f-ligar").querySelector("select"), resumo, () => lugares.map(opcao));
+	// Só os que o jogo descreve do mesmo jeito, ou que se viram no escuro
+	const iguais = lugares.filter((x) => x !== l && (x.id === l.id || x.id === "escuridao" || l.id === "escuridao"));
+	refazer($("f-unir").querySelector("select"), iguais.map((x) => [x.n, nomeDe(x)]), () => iguais.map(opcao));
+	$("f-unir").hidden = !iguais.length;
+	refazer($("unidos-mapa"), l.unidos, () => l.unidos.map((n) => el("li", {}, `nº ${n}`,
+		el("button", { "data-manda": `!separar @${n}`, "data-chave": "sep" + n, "aria-label": `Separar o nº ${n}` }, "×"))));
+}
+
+function mostrarMapa(m) {
+	dadosDoMapa = m;
+	mapa.mostrar(m);
+	if (document.activeElement !== $("modo-mapa")) $("modo-mapa").value = m.modo;
+	mostrarEditor();
+}
+
 // ---- aparência ----
 
-let aparencia = null, mexendo = false, espera = 0;
+let aparencia = null, mexendo = false, espera = 0, versaoDaMidia = 0;
 
 function guardar() {
 	clearTimeout(espera);
@@ -200,8 +321,12 @@ function molde(nome, quadro) {
 function mostrarAparencia(a) {
 	if (mexendo) return;
 	aparencia = a;
-	document.documentElement.dataset.tema = a.tema;
+	vestirTema(a.tema, versaoDaMidia);
 	$("tema").value = a.tema;
+	for (const c of document.querySelectorAll("[data-som]")) {
+		c.value = a.som[c.dataset.som];
+		c.nextElementSibling.textContent = c.value + "%";
+	}
 	$("letra").value = a.letra;
 	$("letra-valor").textContent = a.letra + "%";
 	$("movimento").checked = a.movimento;
@@ -226,22 +351,38 @@ for (const [id, ler] of [["tema", (c) => c.value], ["letra", (c) => Number(c.val
 		guardar();
 	});
 
+for (const c of document.querySelectorAll("[data-som]"))
+	c.addEventListener("input", () => {
+		aparencia.som[c.dataset.som] = Number(c.value);
+		c.nextElementSibling.textContent = c.value + "%";
+		guardar();
+	});
+
+function mostrarArquivos(a) {
+	refazer($("tema"), a.temas, () => a.temas.map((t) => el("option", { value: t.id }, t.nome)));
+	if (aparencia) $("tema").value = aparencia.tema;
+	$("problema-midia").textContent = a.problema;
+}
+
+// A prévia não toca: o som já sai do HUD de verdade
 function mostrarPrevia() {
-	const src = $("aparencia").open ? "/hud" + ($("formato").value === "vertical" ? "?formato=vertical" : "") : "about:blank";
+	const src = $("aparencia").open ? "/hud?som=nao" + ($("formato").value === "vertical" ? "&formato=vertical" : "") : "about:blank";
 	const quadro = $("previa").querySelector("iframe");
 	if (quadro.getAttribute("src") !== src) quadro.setAttribute("src", src);
 }
 
 $("formato").addEventListener("change", () => { mostrarAparencia(aparencia); mostrarPrevia(); });
 $("aparencia").addEventListener("toggle", mostrarPrevia);
-$("recarregar").addEventListener("click", async () => problema(await mandar("imagens", {})));
 
 // ---- ligação ----
 
 if (!chave) {
 	problema("Falta a chave. Abra o endereço do painel que aparece no terminal do jogo.");
 } else {
-	ouvirComChave(chave, { estado: mostrarEstado, painel: mostrarPainel, aparencia: mostrarAparencia }, (ligado, motivo) => {
+	ouvirComChave(chave, {
+		estado: mostrarEstado, painel: mostrarPainel, aparencia: mostrarAparencia, mapa: mostrarMapa, arquivos: mostrarArquivos,
+		midia: (m) => { versaoDaMidia = m.versao; if (aparencia) vestirTema(aparencia.tema, versaoDaMidia); },
+	}, (ligado, motivo) => {
 		$("painel").hidden = !ligado && $("painel").hidden;
 		if (ligado) problema("");
 		else if (motivo === "chave") {

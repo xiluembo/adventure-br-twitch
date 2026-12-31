@@ -3,3 +3,4 @@ data/lang/** text eol=lf whitespace=-blank-at-eol
 legacy/*.txt whitespace=-blank-at-eol
 # As gravações são comparadas entre sistemas
 tests/partidas/*.txt text eol=lf
+*.wav binary

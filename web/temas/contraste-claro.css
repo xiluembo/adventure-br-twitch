@@ -1,0 +1,13 @@
+/* Alto contraste, claro */
+:root {
+	--fundo: #fff;
+	--texto: #000;
+	--apagado: #000;
+	--destaque: #00309c;
+	--perigo: #9c0000;
+	--linha: #000;
+	--papel: #fff;
+	--fio: 3px;
+	color-scheme: light;
+}
+:is(#lugar, #situacao li) { background: var(--fundo); border-radius: .3em; padding: .05em .4em; text-shadow: none; width: fit-content; max-width: 100%; }

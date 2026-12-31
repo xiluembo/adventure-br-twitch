@@ -1,4 +1,4 @@
-/* Cores e o desenho do mapa, em todas as páginas. Um tema é só um bloco como estes. */
+/* Cores e o desenho do mapa, em todas as páginas. Um tema de /temas muda estas variáveis. */
 :root {
 	--fundo: rgb(12 14 24 / .84);
 	--texto: #f4eddc;
@@ -13,26 +13,6 @@
 	--lisa: "Segoe UI", "Helvetica Neue", "Noto Sans", "DejaVu Sans", sans-serif;
 	color-scheme: dark;
 }
-[data-tema="pergaminho"] {
-	--fundo: rgb(243 231 203 / .94);
-	--texto: #2b2016;
-	--apagado: #6a5740;
-	--destaque: #96380f;
-	--perigo: #a31515;
-	--linha: rgb(90 60 20 / .35);
-	--papel: #f3e7cb;
-	color-scheme: light;
-}
-[data-tema="contraste"] {
-	--fundo: #000;
-	--texto: #fff;
-	--apagado: #fff;
-	--destaque: #ffe600;
-	--perigo: #ffe600;
-	--linha: #fff;
-	--papel: #000;
-	--fio: 3px;
-}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
@@ -41,6 +21,8 @@ h1, h2, h3, p { margin: 0; }
 .mapa { display: block; width: 100%; height: 100%; font-family: var(--lisa); }
 .mapa .caminhos path { fill: none; stroke: var(--apagado); stroke-width: 2; opacity: .65; }
 .mapa .caminhos .daqui { stroke: var(--destaque); stroke-width: 3; opacity: 1; }
+.mapa .caminhos .esboco { stroke-dasharray: 2 7; stroke-linecap: round; opacity: .55; }
+.mapa .caminhos .palpite { stroke-dasharray: 10 7; }
 .mapa .ponta { fill: context-stroke; }
 .mapa .rotulos text {
 	fill: var(--texto); font-size: 15px; text-anchor: middle;
@@ -50,6 +32,13 @@ h1, h2, h3, p { margin: 0; }
 .mapa .lugar rect { fill: var(--papel); stroke: var(--apagado); stroke-width: 1.5; }
 .mapa .lugar.talvez rect { stroke-dasharray: 7 5; }
 .mapa .lugar.atual rect { stroke: var(--destaque); stroke-width: 4; }
+.mapa .lugar.escolhido rect { stroke: var(--texto); stroke-width: 3; }
+.mapa .lugar.atual.escolhido rect { stroke: var(--destaque); stroke-width: 5; }
+.mapa :is(.numero, .sinais) {
+	fill: var(--apagado); font-size: 14px;
+	paint-order: stroke; stroke: var(--papel); stroke-width: 6px; stroke-linejoin: round;
+}
+.mapa .sinais { fill: var(--destaque); font-size: 17px; font-weight: 700; text-anchor: end; }
 .mapa .nome { fill: var(--texto); font-size: 17px; text-anchor: middle; }
 .mapa .nome.pequeno { font-size: 14px; }
 .mapa .lugar.atual .nome { font-weight: 700; }

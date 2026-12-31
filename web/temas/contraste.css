@@ -1,0 +1,13 @@
+/* Alto contraste */
+:root {
+	--fundo: #000;
+	--texto: #fff;
+	--apagado: #fff;
+	--destaque: #ffe600;
+	--perigo: #ffe600;
+	--linha: #fff;
+	--papel: #000;
+	--fio: 3px;
+}
+:is(#lugar, #situacao li) { background: var(--fundo); border-radius: .3em; padding: .05em .4em; text-shadow: none; width: fit-content; max-width: 100%; }
+#opcoes i { opacity: .4; }

@@ -1,4 +1,6 @@
 // O desenho do mapa, usado no HUD, no painel e na página própria.
+import { el, nomeDe } from "./ligacao.js";
+
 const NS = "http://www.w3.org/2000/svg";
 const PASSO_X = 272, PASSO_Y = 142, LARGURA = 168, ALTURA = 74;
 
@@ -21,12 +23,23 @@ function quebrar(nome, limite = 17) {
 
 const palavras = (lista) => lista.join(", ");
 
+export const MARCAS = {
+	perigo: ["⚠", "perigo"], tesouro: ["◆", "tesouro"], agua: ["≈", "água"], saida: ["⇱", "saída"],
+	magica: ["✦", "mágica"], voltar: ["↺", "voltar aqui"], duvida: ["?", "dúvida"],
+};
+const TIPOS = { esboco: "a confirmar", palpite: "palpite" };
+
 export class Mapa {
-	/** interativo: arrastar, aproximar, teclado e escolher um lugar */
-	constructor(caixa, { interativo = false, escolher = () => {} } = {}) {
+	/**
+	 * interativo: arrastar, aproximar, teclado e escolher um lugar.
+	 * mover: chamado com o lugar e a casa nova; sem ele, os lugares não se arrastam.
+	 */
+	constructor(caixa, { interativo = false, escolher = () => {}, mover = null } = {}) {
 		this.caixa = caixa;
 		this.interativo = interativo;
 		this.escolher = escolher;
+		this.mover = mover;
+		this.escolhido = 0;
 		this.dados = { lugares: [], caminhos: [], atual: 0 };
 		this.centro = [0, 0];
 		this.zoom = interativo ? 1 : 1.15;
@@ -38,12 +51,16 @@ export class Mapa {
 	}
 
 	mostrar(dados) {
+		if (this.levando) { // no meio de um arrasto, espera
+			this.dados = dados;
+			return;
+		}
 		this.dados = dados;
 		const lugar = new Map(dados.lugares.map((l) => [l.n, l]));
 		const atual = lugar.get(dados.atual);
 		const focado = document.activeElement?.dataset?.lugar;
 		this.svg.setAttribute("aria-label", atual
-			? `Mapa com ${dados.lugares.length} lugares. Agora: ${atual.nome}.`
+			? `Mapa com ${dados.lugares.length} lugares. Agora: ${nomeDe(atual)}.`
 			: `Mapa com ${dados.lugares.length} lugares.`);
 		this.svg.replaceChildren(this.seta());
 
@@ -52,6 +69,10 @@ export class Mapa {
 		for (const c of dados.caminhos) {
 			const a = lugar.get(c.de), b = lugar.get(c.para);
 			if (!a || !b) continue;
+			if (a === b) {
+				this.laco(a, c, caminhos, rotulos, dados);
+				continue;
+			}
 			const dupla = volta.has(`${c.de} ${c.para}`);
 			const [x1, y1] = [a.x * PASSO_X, a.y * PASSO_Y], [x2, y2] = [b.x * PASSO_X, b.y * PASSO_Y];
 			const d = Math.hypot(x2 - x1, y2 - y1) || 1;
@@ -63,7 +84,7 @@ export class Mapa {
 			const [fx, fy] = this.borda(x2, y2, mx, my), [ix, iy] = this.borda(x1, y1, mx, my);
 			caminhos.append(svg("path", {
 				d: `M${ix} ${iy}Q${mx} ${my} ${fx} ${fy}`, "marker-end": "url(#seta)",
-				class: c.de === dados.atual ? "daqui" : "",
+				class: `${c.tipo} ${c.de === dados.atual ? "daqui" : ""}`,
 			}));
 			const t = dupla ? 0.4 : 0.5; // cada sentido com o seu nome, do lado de onde sai
 			const px = (1 - t) ** 2 * ix + 2 * t * (1 - t) * mx + t * t * fx;
@@ -71,27 +92,36 @@ export class Mapa {
 			// Os dois sentidos ficam em lados opostos: o nome acompanha o lado da sua linha
 			const [nx, ny] = dupla && !longe ? [-uy * 22, ux * 9] : [0, 0];
 			rotulos.append(svg("text", { x: px + nx, y: py + ny + 4, class: c.de === dados.atual ? "daqui" : "" },
-				palavras(c.palavras.slice(0, 2)) + (c.palavras.length > 2 ? "…" : "")));
+				this.rotulo(c)));
 		}
 		const lugares = svg("g");
 		for (const l of dados.lugares) {
 			const g = svg("g", {
-				class: "lugar" + (l.talvez ? " talvez" : "") + (l.n === dados.atual ? " atual" : ""),
+				class: "lugar" + (l.talvez ? " talvez" : "") + (l.n === dados.atual ? " atual" : "") +
+					(l.n === this.escolhido ? " escolhido" : ""),
 				transform: `translate(${l.x * PASSO_X} ${l.y * PASSO_Y})`,
 			});
 			g.append(svg("rect", { x: -LARGURA / 2, y: -ALTURA / 2, width: LARGURA, height: ALTURA, rx: 12 }));
-			const linhas = quebrar(l.nome + (l.talvez ? " (talvez)" : ""));
+			const linhas = quebrar(nomeDe(l) + (l.talvez && !l.unidos.length ? " (talvez)" : ""));
 			const t = svg("text", { class: "nome" + (linhas.length > 2 ? " pequeno" : "") });
 			const passo = linhas.length > 2 ? 17 : 20;
 			linhas.forEach((linha, i) =>
 				t.append(svg("tspan", { x: 0, y: (i - (linhas.length - 1) / 2) * passo + 6 }, linha)));
 			g.append(t);
+			// Nas bordas: o número, que os comandos usam, e o que se escreveu ali
+			const sinais = l.marcas.map((m) => MARCAS[m]?.[0] ?? "").join(" ") + (l.notas.length ? ` ✎${l.notas.length}` : "");
+			g.append(svg("text", { class: "numero", x: -LARGURA / 2 + 8, y: -ALTURA / 2 + 5 }, String(l.n)));
+			if (sinais.trim())
+				g.append(svg("text", { class: "sinais", x: LARGURA / 2 - 8, y: -ALTURA / 2 + 6 }, sinais.trim()));
 			if (this.interativo) {
 				g.setAttribute("tabindex", "0");
 				g.setAttribute("role", "button");
-				g.setAttribute("aria-label", l.nome + (l.talvez ? ", talvez já visto" : "") +
+				g.setAttribute("aria-label", `${l.n}, ${nomeDe(l)}` + (l.talvez ? ", talvez já visto" : "") +
+					l.marcas.map((m) => ", " + (MARCAS[m]?.[1] ?? m)).join("") +
+					(l.notas.length ? `, ${l.notas.length} ${l.notas.length === 1 ? "nota" : "notas"}` : "") +
 					(l.n === dados.atual ? ", lugar atual" : ""));
 				g.dataset.lugar = l.n;
+				if (this.mover) g.addEventListener("pointerdown", (e) => this.levar(e, l, g));
 				g.addEventListener("click", () => this.escolher(l, dados));
 				g.addEventListener("keydown", (e) => {
 					if (e.key === "Enter" || e.key === " ") {
@@ -106,6 +136,52 @@ export class Mapa {
 		if (focado) this.svg.querySelector(`[data-lugar="${CSS.escape(focado)}"]`)?.focus();
 		if (atual && this.seguir) this.centro = [atual.x * PASSO_X, atual.y * PASSO_Y];
 		this.enquadrar();
+	}
+
+	rotulo(c) {
+		return palavras(c.palavras.slice(0, 2)) + (c.palavras.length > 2 ? "…" : "") + (c.tipo === "palpite" ? " ?" : "");
+	}
+
+	// Uma saída que volta para o mesmo lugar
+	laco(l, c, caminhos, rotulos, dados) {
+		const [x, y] = [l.x * PASSO_X, l.y * PASSO_Y + ALTURA / 2 + 4];
+		const classe = `${c.tipo} ${l.n === dados.atual ? "daqui" : ""}`;
+		caminhos.append(svg("path", { d: `M${x - 26} ${y}C${x - 60} ${y + 42} ${x + 60} ${y + 42} ${x + 26} ${y}`,
+			"marker-end": "url(#seta)", class: classe }));
+		rotulos.append(svg("text", { x, y: y + 27, class: classe }, this.rotulo(c)));
+	}
+
+	/** Realça um lugar, sem mover o mapa. */
+	realcar(n) {
+		this.escolhido = n;
+		for (const g of this.svg.querySelectorAll(".lugar"))
+			g.classList.toggle("escolhido", Number(g.dataset.lugar) === n);
+	}
+
+	levar(e, l, g) {
+		const [x0, y0] = [e.clientX, e.clientY];
+		e.stopPropagation();
+		const casa = (p) => [Math.round(l.x + (p.clientX - x0) / this.escala / PASSO_X),
+			Math.round(l.y + (p.clientY - y0) / this.escala / PASSO_Y)];
+		const andar = (p) => {
+			if (!this.levando && Math.hypot(p.clientX - x0, p.clientY - y0) < 6) return;
+			this.levando = true;
+			g.setAttribute("transform", `translate(${l.x * PASSO_X + (p.clientX - x0) / this.escala} ` +
+				`${l.y * PASSO_Y + (p.clientY - y0) / this.escala})`);
+		};
+		const soltar = (p) => {
+			removeEventListener("pointermove", andar);
+			removeEventListener("pointerup", soltar);
+			removeEventListener("pointercancel", soltar);
+			if (!this.levando) return;
+			this.levando = false;
+			const [x, y] = casa(p);
+			this.mostrar(this.dados);
+			if (p.type === "pointerup" && (x !== l.x || y !== l.y)) this.mover(l, x, y);
+		};
+		addEventListener("pointermove", andar);
+		addEventListener("pointerup", soltar);
+		addEventListener("pointercancel", soltar);
 	}
 
 	// Onde a linha que vem de (mx, my) encontra o retângulo do lugar
@@ -192,12 +268,29 @@ export class Mapa {
 	}
 }
 
-/** Em texto, o que o desenho mostra de um lugar. */
+/** Em texto, o que o desenho mostra das saídas de um lugar. */
 export function descrever(lugar, dados) {
-	const nome = new Map(dados.lugares.map((l) => [l.n, l.nome]));
-	const linhas = dados.caminhos.filter((c) => c.de === lugar.n)
-		.map((c) => `${palavras(c.palavras)}: ${nome.get(c.para)}`);
+	const nome = new Map(dados.lugares.map((l) => [l.n, `${nomeDe(l)} (nº ${l.n})`]));
+	const linhas = dados.caminhos.filter((c) => c.de === lugar.n).map((c) =>
+		`${palavras(c.palavras)}: ${c.para === c.de ? "volta para cá" : nome.get(c.para)}` +
+		(TIPOS[c.tipo] ? ` — ${TIPOS[c.tipo]}` : ""));
 	if (lugar.sem_saida.length) linhas.push(`sem saída: ${palavras(lugar.sem_saida)}`);
-	if (lugar.talvez) linhas.push("O texto deste lugar serve para mais de um. Pode ser um já visto.");
 	return linhas.length ? linhas : ["Nenhuma saída usada ainda."];
+}
+
+/** Tudo o que se sabe de um lugar, em elementos que um leitor de tela lê em ordem. */
+export function ficha(lugar, dados, lembrancas = {}, auxilios = {}) {
+	const mesmas = auxilios.salas?.find((s) => [lugar.n, ...lugar.unidos].some((n) => s.includes(n)));
+	const partes = [];
+	if (lugar.apelido) partes.push(el("p", { class: "nota" }, lugar.nome));
+	if (lugar.marcas.length) partes.push(el("p", {}, "Marcas: " + lugar.marcas.map((m) => MARCAS[m]?.[1] ?? m).join(", ")));
+	partes.push(el("h3", {}, "Saídas"), el("ul", { class: "saidas" }, ...descrever(lugar, dados).map((t) => el("li", {}, t))));
+	if (lugar.notas.length)
+		partes.push(el("h3", {}, "Notas"), el("ul", { class: "notas" },
+			...lugar.notas.map((n) => el("li", {}, `${n.texto} `, el("small", {}, `— ${n.autor}, nota ${n.n}`)))));
+	if (lembrancas[lugar.id]) partes.push(el("h3", {}, "O que o jogo contou"), el("p", { class: "lembranca" }, lembrancas[lugar.id]));
+	if (lugar.unidos.length) partes.push(el("p", { class: "nota" }, `Unido pelos jogadores com: ${lugar.unidos.map((n) => "nº " + n).join(", ")}.`));
+	else if (lugar.talvez) partes.push(el("p", { class: "nota" }, "O texto deste lugar serve para mais de um. Pode ser um já visto."));
+	if (mesmas) partes.push(el("p", {}, `Auxílio: são o mesmo lugar os nº ${mesmas.join(", ")}.`));
+	return partes;
 }

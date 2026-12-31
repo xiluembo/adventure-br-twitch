@@ -124,10 +124,11 @@ void Expedition::remember()
 		past_.pop_front();
 }
 
-void Expedition::tell(Step::Kind kind, const std::string &label, std::size_t back)
+void Expedition::tell(Step::Kind kind, const std::string &label, std::size_t back,
+		      const json *line)
 {
 	if (options_.watch)
-		options_.watch({ kind, label, now_.reply, now_.game, back });
+		options_.watch({ kind, label, now_.reply, now_.game, back, line });
 }
 
 // O registro só guarda o que foi dito: o nome da ação sai dali, ao jogar e ao retomar
@@ -213,7 +214,8 @@ void Expedition::note(const std::string &type, const json &data)
 	json record = { { "t", type } };
 
 	record.update(data);
-	write(std::move(record));
+	write(record);
+	tell(Step::Kind::noted, "", 0, &record);
 }
 
 void Expedition::checkpoint()
@@ -253,6 +255,8 @@ bool Expedition::replay(const json &line)
 		tell(Step::Kind::undone, "", count);
 		return line.at("hash") == hash_text(now_.game);
 	}
+	if (type != "instantaneo")
+		tell(Step::Kind::noted, "", 0, &line);
 	return true;
 }
 

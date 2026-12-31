@@ -85,6 +85,14 @@ struct adv_text_error {
  */
 int adv_text_parse(struct adv_text *text, char *buf, struct adv_text_error *err);
 
+/*
+ * Os textos já vêm quebrados em linhas de até ADV_TEXT_WIDTH letras. Junta as linhas que só
+ * quebraram por falta de espaço, para leitores de tela lerem frases inteiras. As listas e
+ * os letreiros ficam como estão.
+ */
+#define ADV_TEXT_WIDTH 66
+void adv_unwrap(char *text);
+
 #ifdef __cplusplus
 }
 #endif

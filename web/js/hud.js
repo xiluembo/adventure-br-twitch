@@ -1,10 +1,13 @@
-import { FINS, Relogio, el, imagem, ouvir, paragrafos, tituloDosVotos } from "./ligacao.js";
-import { Mapa } from "./mapa.js";
+import { FINS, Relogio, el, imagem, ouvir, paragrafos, tituloDosVotos, vestirTema } from "./ligacao.js";
+import { MARCAS, Mapa } from "./mapa.js";
+import { Som } from "./som.js";
 
 const $ = (id) => document.getElementById(id);
-const formato = new URLSearchParams(location.search).get("formato") === "vertical" ? "vertical" : "horizontal";
+const pedido = new URLSearchParams(location.search);
+const formato = pedido.get("formato") === "vertical" ? "vertical" : "horizontal";
+const som = pedido.get("som") === "nao" ? null : new Som(); // para duas fontes não tocarem juntas
 const mapa = new Mapa($("mapa"));
-let estado = null, versao = 0, nomes = true, textoMostrado = null, parado = false;
+let estado = null, camadas = [], onde = null, auxilios = {}, aparencia = null, versao = 0, nomes = true, textoMostrado = null, parado = false;
 
 document.documentElement.dataset.formato = formato;
 
@@ -20,18 +23,28 @@ const coisa = (c) => el("li", {}, icone(c), el("span", {}, c.nome));
 
 let cenaMostrada = "";
 
-function mostrarCena(lugar) {
-	const src = lugar ? imagem("locais", lugar.id, versao) : "";
-	if (src === cenaMostrada) return;
-	cenaMostrada = src;
+/** As camadas de uma cena são uma pilha só, que surge por cima da anterior quando está inteira. */
+async function mostrarCena() {
+	const assinatura = JSON.stringify([camadas, versao]);
+	if (assinatura === cenaMostrada) return;
+	cenaMostrada = assinatura;
+	const pilha = el("div", { class: "pilha" });
+	await Promise.all(camadas.map((c) => new Promise((pronta) => {
+		const [tipo, id] = c.arquivo.split("/");
+		const i = el("img", { src: imagem(tipo, id, versao), alt: "", "data-camada": c.camada });
+		i.style.opacity = c.opacidade / 100;
+		if (c.l < 100) {
+			i.classList.add("solta");
+			Object.assign(i.style, { left: c.x + "%", top: c.y + "%", width: c.l + "%" });
+		}
+		i.addEventListener("load", pronta);
+		i.addEventListener("error", () => { i.remove(); pronta(); }); // se faltar o arquivo, fica sem ele
+		pilha.append(i);
+	})));
+	if (assinatura !== cenaMostrada) return; // mudou de novo enquanto carregava
 	const antigas = [...$("fotos").children];
-	const tirar = () => setTimeout(() => antigas.forEach((a) => a.remove()), parado ? 0 : 700);
-	if (!src) return tirar();
-	const nova = el("img", { src, alt: "" });
-	// Só some a antiga quando a nova estiver pronta; se faltar o arquivo, fica o fundo liso
-	nova.addEventListener("load", tirar);
-	nova.addEventListener("error", () => { nova.remove(); tirar(); });
-	$("fotos").append(nova);
+	$("fotos").append(pilha);
+	setTimeout(() => antigas.forEach((a) => a.remove()), parado ? 0 : 700);
 }
 
 // ---- texto ----
@@ -90,6 +103,8 @@ function mostrarSituacao(e) {
 	if (e.anoes) itens.push(el("li", { class: "perigo" }, e.anoes === 1 ? "Anão por perto!" : `${e.anoes} anões por perto!`));
 	if (e.fechando) itens.push(el("li", { class: "perigo" }, "A caverna está fechando"));
 	if (e.tesouros.length) itens.push(el("li", {}, `Tesouros vistos: ${e.tesouros.length}`));
+	if (auxilios.valores) itens.push(el("li", {}, `Lâmpada: ${auxilios.valores.lampada} turnos · Agora: ${auxilios.valores.pontos} pontos`));
+	if (auxilios.saidas?.length) itens.push(el("li", {}, `Por tentar: ${auxilios.saidas.join(", ")}`));
 	if (e.pontos) itens.push(el("li", {}, `Pontos: ${e.pontos.valor} de ${e.pontos.maximo}`));
 	itens.push(el("li", { class: "discreto" }, `Expedição ${e.expedicao}`));
 	$("situacao").replaceChildren(el("ul", {}, ...itens));
@@ -121,12 +136,28 @@ function mostrarVotos(e) {
 	$("recado").textContent = recado;
 }
 
+function mostrarNotas() {
+	const itens = onde ? [
+		...onde.marcas.map((m) => el("li", { class: "marca" }, `${MARCAS[m]?.[0] ?? ""} ${MARCAS[m]?.[1] ?? m}`)),
+		...onde.notas.slice(-3).map((n) => el("li", {}, n.texto, nomes && el("small", {}, ` — ${n.autor}`))),
+	] : [];
+	$("notas").replaceChildren(...itens);
+}
+
+function legendar(legenda) {
+	if (!legenda) return;
+	const li = el("li", {}, legenda);
+	$("legendas").append(li);
+	while ($("legendas").children.length > 3) $("legendas").firstChild.remove();
+	setTimeout(() => li.remove(), 4500);
+}
+
 function mostrar() {
 	const e = estado;
 	if (!e) return;
 	document.body.dataset.pronto = "sim";
-	mostrarCena(e.lugar);
-	$("lugar").textContent = e.lugar?.nome ?? "";
+	mostrarCena();
+	$("lugar").replaceChildren(e.lugar?.nome ?? "", ...(e.lugar && onde?.apelido ? [el("span", {}, ` “${onde.apelido}”`)] : []));
 	$("lugar").hidden = !e.lugar;
 	$("objetos").replaceChildren(...e.objetos.map(coisa));
 	$("itens").replaceChildren(...(e.inventario.length ? e.inventario.map(coisa) : [el("li", { class: "discreto" }, "Nada nas mãos")]));
@@ -134,7 +165,8 @@ function mostrar() {
 	mostrarTexto(e);
 	mostrarSituacao(e);
 	mostrarVotos(e);
-	["q-inventario", "q-votos", "q-avisos"].forEach(caber);
+	mostrarNotas();
+	["q-inventario", "q-votos", "q-avisos", "q-notas"].forEach(caber);
 }
 
 const relogio = new Relogio((falta, parte) => {
@@ -144,7 +176,9 @@ const relogio = new Relogio((falta, parte) => {
 
 function vestir(a) {
 	const raiz = document.documentElement;
-	raiz.dataset.tema = a.tema;
+	aparencia = a;
+	vestirTema(a.tema, versao, mostrar); // outras letras ocupam outro espaço
+	som?.regular(a.som);
 	parado = !a.movimento || matchMedia("(prefers-reduced-motion: reduce)").matches;
 	raiz.dataset.movimento = parado ? "nao" : "sim";
 	raiz.style.setProperty("--letra", a.letra / 100);
@@ -160,10 +194,30 @@ function vestir(a) {
 	ajustarTexto();
 }
 
+let ambiente = null, efeitos = null;
+
 ouvir({
 	estado: (e, idade) => { estado = e; mostrar(); relogio.acertar(e, idade); },
-	mapa: (m) => mapa.mostrar(m),
+	mapa: (m) => {
+		mapa.mostrar(m);
+		onde = m.lugares.find((l) => l.n === m.atual) ?? null;
+		mostrar();
+	},
 	aparencia: vestir,
-	imagens: (i) => { versao = i.versao; mostrar(); },
+	auxilios: (a) => { auxilios = a; mostrar(); },
+	cena: (c) => { camadas = c; mostrar(); },
+	som: (s, idade) => {
+		const novos = efeitos !== null && s.n !== efeitos && idade < 3000; // ao abrir, não repete os antigos
+		efeitos = s.n;
+		som?.mostrar(s, novos);
+		if (novos) s.efeitos.forEach((e) => legendar(e.legenda));
+		if (s.ambiente?.legenda !== ambiente) legendar(ambiente = s.ambiente?.legenda);
+	},
+	midia: (m) => {
+		versao = m.versao;
+		som?.trocar(versao);
+		if (aparencia) vestirTema(aparencia.tema, versao, mostrar);
+		mostrar();
+	},
 });
 new ResizeObserver(ajustarTexto).observe($("texto"));

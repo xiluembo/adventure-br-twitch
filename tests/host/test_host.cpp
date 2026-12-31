@@ -4,6 +4,7 @@
 #include <cstring>
 #include <fstream>
 #include <random>
+#include <set>
 #include <sstream>
 
 #ifndef _WIN32
@@ -632,7 +633,13 @@ struct Chaos {
 			"!modo sorteio", "!modo streamer", "!modo x", "!tempo 5", "!tempo x",
 			"!escolher 1", "!escolher 2", "!escolher", "!forçar norte", "!forçar sim",
 			"!forçar", "!desfazer", "!desfazer 3", "!reiniciar", "!votar", "!confirmar",
-			"!recusar", "!", "! ", "!nada",
+			"!recusar", "!", "! ", "!nada", "!nome Sala do Eco", "!nome", "!nome @2 Casa",
+			"!nota eco aqui", "!nota @3 outra", "!nota", "!marcar perigo", "!marcar x",
+			"!desmarcar perigo", "!lembrar", "!lembrar casa", "!lembrar 2", "!apagar 1",
+			"!apagar 2", "!apagar nome", "!desenhar", "!ligar", "!ligar norte 2",
+			"!ligar @1 sul 3", "!cortar norte", "!unir 2", "!unir @5 4", "!separar",
+			"!separar @4", "!mover @2 5 -5", "!mapa manual", "!mapa assistido",
+			"!mapa automatico", "!auxilio valores", "!auxilio salas",
 		};
 		std::size_t who = below(8);
 		Message m;
@@ -700,6 +707,21 @@ std::string core_hash(const fs::path &path)
 	return hash_text(g);
 }
 
+// O desenho não se contradiz: tudo aponta para lugares que existem, um em cada casa
+void check_map(const json &map)
+{
+	std::set<int> ids;
+	std::set<std::pair<int, int>> cells;
+
+	for (const auto &l : map["lugares"]) {
+		CHECK(ids.insert(l["n"].get<int>()).second);
+		CHECK(cells.insert({ l["x"].get<int>(), l["y"].get<int>() }).second);
+	}
+	for (const auto &c : map["caminhos"])
+		CHECK(ids.count(c["de"]) && ids.count(c["para"]) && !c["palavras"].empty());
+	CHECK(map["atual"] == 0 || ids.count(map["atual"]));
+}
+
 // Votos, conversa, "!" e tempo nunca mudam a partida: só o que está no registro muda
 void run_isolation(unsigned first, unsigned last)
 {
@@ -723,6 +745,7 @@ void run_isolation(unsigned first, unsigned last)
 		session->start(now);
 		for (int step = 0; step < 400; ++step) {
 			std::string hash = hash_text(session->expedition().game());
+			const json map = session->history().map(), scene = session->history().now().state();
 			auto size = size_of(file());
 			int number = session->expedition().number();
 
@@ -733,8 +756,11 @@ void run_isolation(unsigned first, unsigned last)
 				session->start(now);
 				CHECK(session->expedition().number() == number);
 				if (session->expedition().game().pending != ADV_WAIT_MORE &&
-				    size_of(file()) == size)
+				    size_of(file()) == size) {
 					CHECK(hash_text(session->expedition().game()) == hash);
+					CHECK(session->history().map() == map);
+					CHECK(session->history().now().state() == scene);
+				}
 				++crashes;
 				continue;
 			case 1:
@@ -753,6 +779,7 @@ void run_isolation(unsigned first, unsigned last)
 			if (session->expedition().number() == number && size_of(file()) == size)
 				CHECK(hash_text(session->expedition().game()) == hash);
 			CHECK(session->expedition().game().pending != ADV_WAIT_MORE);
+			check_map(session->history().map());
 			CHECK(!session->deadline() || *session->deadline() > now);
 			View view = session->view();
 			bool over = session->expedition().game().pending == ADV_OVER;
@@ -1069,6 +1096,288 @@ void run_documented(const char *file)
 	}
 }
 
+// ---- o mapa escrito pelos jogadores --------------------------------------------
+
+struct Chat {
+	Session session;
+	Millis now = 0;
+	int count = 0;
+
+	Chat(const Settings &settings, const fs::path &dir)
+		: session(settings, dir, counting_hooks())
+	{
+		session.start(0);
+		session.take_output();
+	}
+
+	// O que a sessão disse, depois de tempo bastante para não calar avisos repetidos
+	std::string say(const std::string &user, const std::string &text, Role role = Role::everyone)
+	{
+		Message m;
+		std::string said;
+
+		m.id = "m" + std::to_string(++count);
+		m.user = "id-" + user;
+		m.login = m.name = user;
+		m.role = role;
+		m.text = text;
+		session.message(now += 6'000, m);
+		for (const auto &out : session.take_output())
+			said += out.text + "\n";
+		return said;
+	}
+	std::string boss(const std::string &text) { return say("dono", text, Role::streamer); }
+	void play(const std::vector<std::string> &lines)
+	{
+		for (const auto &line : lines)
+			boss("!forcar " + line);
+	}
+	json map() const { return session.history().map(); }
+	json here() const
+	{
+		json m = map();
+
+		for (const auto &l : m["lugares"])
+			if (l["n"] == m["atual"])
+				return l;
+		return nullptr;
+	}
+	json place(int n) const
+	{
+		const json m = map();
+
+		for (const auto &l : m["lugares"])
+			if (l["n"] == n)
+				return l;
+		return nullptr;
+	}
+	json way(int from, const std::string &word) const // para onde e de que tipo
+	{
+		const json m = map();
+		json found = json::array();
+
+		for (const auto &c : m["caminhos"])
+			for (const auto &w : c["palavras"])
+				if (c["de"] == from && w == word)
+					found.push_back({ c["para"], c["tipo"] });
+		return found;
+	}
+};
+
+void run_map()
+{
+	const fs::path dir = clean_directory("mapa");
+	Settings settings;
+	json map;
+	std::string hash;
+
+	settings.banned_text = { "Palavrão" };
+	settings.round = 3'600'000;
+	{
+		Chat c(settings, dir);
+		auto turns = [&] { return hash_text(c.session.expedition().game()); };
+
+		c.play({ "não", "casa" });
+		hash = turns();
+
+		// Nomes e notas, com quem escreveu
+		CHECK(c.say("ana", "!nome Quartel").find("Quartel") != std::string::npos);
+		CHECK(c.here()["apelido"] == "Quartel" && c.here()["nome"] == "Dentro da casa");
+		c.say("bia", "!nome Outro");
+		CHECK(c.here()["apelido"] == "Quartel");
+		c.say("ana", "!nome Quartel General");
+		CHECK(c.here()["apelido"] == "Quartel General");
+		c.say("bia", "!nota  a lâmpada\t está aqui \xe2\x80\xae ok\xff");
+		CHECK(c.here()["notas"][0]["texto"] == "a lâmpada está aqui ok");
+		CHECK(c.here()["notas"][0]["autor"] == "bia");
+		c.say("bia", "!nota visite www.exemplo.com");
+		c.say("bia", "!nota isto é um PALAVRAO feio");
+		c.say("bia", "!nota " + std::string(121, 'x'));
+		CHECK(c.here()["notas"].size() == 1);
+		CHECK(c.say("bia", "!nota " + std::string(100, 'x')).find("Nota 2") != std::string::npos);
+
+		// Só quem escreveu, ou um moderador, apaga
+		c.say("caio", "!apagar 2");
+		CHECK(c.here()["notas"].size() == 2);
+		c.say("bia", "!apagar #2");
+		CHECK(c.here()["notas"].size() == 1);
+		c.say("caio", "!apagar nome");
+		CHECK(c.here()["apelido"] == "Quartel General");
+		CHECK(c.boss("!apagar 99").find("Não há nota") != std::string::npos);
+		CHECK(c.boss("!nota @99 oi").find("Não há lugar") != std::string::npos);
+
+		// Marcas
+		c.say("caio", "!marcar Água");
+		c.say("caio", "!marcar água");
+		CHECK(c.here()["marcas"] == json::array({ "agua" }));
+		CHECK(c.say("caio", "!marcar banana").find("Marcas:") != std::string::npos);
+		c.say("ana", "!desmarcar agua");
+		CHECK(c.here()["marcas"].empty());
+
+		// Lembrar de longe, sem sair do lugar
+		std::string memory = c.say("ana", "!lembrar fim da estrada");
+
+		CHECK(memory.find("fim de uma estrada") != std::string::npos);
+		CHECK(c.say("ana", "!lembrar quartel").find("Notas: a lâmpada") != std::string::npos);
+		CHECK(c.say("ana", "!lembrar sala do gigante").find("Não encontrei") != std::string::npos);
+
+		// Moderação: apagar a mensagem, expulsar e bloquear tiram do mapa
+		c.say("davi", "!nota ofensa");
+		c.say("davi", "!marcar perigo");
+		CHECK(c.here()["notas"].size() == 2);
+		c.session.message_deleted(c.now, "m" + std::to_string(c.count - 1));
+		CHECK(c.here()["notas"].size() == 1);
+		c.say("davi", "!nota de novo");
+		c.session.user_removed(c.now, "id-davi");
+		CHECK(c.here()["notas"].size() == 1 && c.here()["marcas"].empty());
+		c.say("davi", "!nota e de novo");
+		c.boss("!bloquear davi");
+		CHECK(c.here()["notas"].size() == 1);
+		CHECK(turns() == hash); // nada disso é um turno
+		map = c.map();
+	}
+	{
+		Chat c(settings, dir); // depois de uma queda
+
+		CHECK(c.map() == map && hash_text(c.session.expedition().game()) == hash);
+
+		// Desfazer leva junto o que se escreveu em um lugar que deixou de ser visto
+		c.play({ "sair", "sul" });
+		c.say("ana", "!nota no vale");
+		CHECK(c.here()["notas"].size() == 1);
+
+		const int valley = c.map()["atual"];
+
+		c.boss("!desfazer");
+		CHECK(c.place(valley).is_null());
+		c.play({ "oeste" });
+		CHECK(c.here()["notas"].empty());
+		CHECK(c.place(2)["apelido"] == "Quartel General");
+	}
+
+	// O labirinto igual: unir vale para os caminhos seguintes
+	{
+		Chat c(settings, clean_directory("mapa-labirinto"));
+
+		c.play({ "não", "casa", "pegar lâmpada", "xazzu", "acender lâmpada", "pegar vara",
+			 "oeste", "oeste", "oeste", "descer", "oeste", "balançar vara", "sobre", "oeste",
+			 "sul" });
+		CHECK(c.here()["id"] == "labirinto-igual");
+
+		const int first = c.map()["atual"];
+
+		c.play({ "leste" });
+
+		const int second = c.map()["atual"];
+
+		CHECK(second != first && c.here()["talvez"] == true);
+		CHECK(c.boss("!unir 1").find("jeitos diferentes") != std::string::npos);
+		c.say("ana", "!nome @" + std::to_string(first) + " Esquina");
+		c.say("ana", "!nota aqui também");
+		c.say("ana", "!unir " + std::to_string(first));
+		CHECK(c.map()["atual"] == first && c.here()["unidos"] == json::array({ second }));
+		CHECK(c.here()["apelido"] == "Esquina" && c.here()["notas"].size() == 1);
+		CHECK(c.way(first, "leste") == json::array({ json({ first, "visto" }) })); // um laço
+
+		// Daqui, leste já deu na própria sala: o mapa acredita nos jogadores
+		c.play({ "leste" });
+		CHECK(c.map()["atual"] == first);
+		CHECK(c.say("ana", "!separar") == "" && c.place(second).is_null());
+		c.boss("!separar @" + std::to_string(second));
+		CHECK(!c.place(second).is_null() && !c.place(first).is_null());
+		CHECK(c.boss("!separar @" + std::to_string(second)).find("não foi unido") != std::string::npos);
+	}
+
+	// Assistido e manual
+	{
+		Chat c(settings, clean_directory("mapa-manual"));
+
+		c.play({ "não", "casa" });
+		CHECK(c.say("ana", "!mapa manual") == "" && c.map()["modo"] == "automatico");
+		c.boss("!mapa assistida");
+		CHECK(c.map()["lugares"].size() == 2 && c.way(1, "casa") == json::array({ json({ 2, "esboco" }) }));
+		c.say("ana", "!ligar");
+		CHECK(c.way(1, "casa") == json::array({ json({ 2, "visto" }) }));
+		c.boss("!cortar @1 casa");
+		CHECK(c.way(1, "casa").empty());
+		c.boss("!mapa manual");
+		CHECK(c.map()["lugares"].empty() && c.map()["atual"] == 0);
+		c.say("ana", "!desenhar");
+		CHECK(c.map()["lugares"].size() == 1 && c.map()["atual"] == 2);
+		c.say("ana", "!ligar sair 1");
+		CHECK(c.way(2, "sair") == json::array({ json({ 1, "palpite" }) }) && c.map()["lugares"].size() == 2);
+		c.play({ "sair" });
+		CHECK(c.way(2, "sair") == json::array({ json({ 1, "visto" }) }));
+		CHECK(c.say("ana", "!ligar pegar 1").find("Use !ligar") != std::string::npos);
+		CHECK(c.say("ana", "!ligar ofensa 1").find("Use !ligar") != std::string::npos);
+
+		// Mover: quem foi arrastado fica, e os outros dão lugar
+		c.boss("!mover @2 0 0");
+		CHECK(c.place(2)["x"] == 0 && c.place(2)["y"] == 0);
+		check_map(c.map());
+		CHECK(c.boss("!mover @2 9999 0").find("Longe") != std::string::npos);
+
+		// O modo vale para a próxima expedição também
+		c.boss("!reiniciar");
+		c.boss("!reiniciar");
+		CHECK(c.session.expedition().number() == 2 && c.map()["modo"] == "manual");
+	}
+
+	// Limites
+	{
+		Chat c(settings, clean_directory("mapa-limites"));
+
+		c.play({ "não" });
+		for (int i = 0; i < 12; ++i)
+			c.say("ana", "!nota " + std::to_string(i));
+		CHECK(c.here()["notas"].size() == Chart::max_notes_here);
+	}
+
+	// Auxílios: desligados até o streamer ligar, e sem mexer na partida
+	{
+		const fs::path aids = clean_directory("mapa-auxilios");
+		auto show = [](const Chat &c) {
+			return c.session.history().aids().show(c.session.settings().aids,
+							       c.session.history().now().map(),
+							       c.session.expedition().game());
+		};
+
+		{
+			Chat c(settings, aids);
+
+			c.play({ "não" });
+			CHECK(show(c) == json::object());
+			c.say("ana", "!auxilio valores");
+			CHECK(show(c) == json::object());
+
+			std::string before = hash_text(c.session.expedition().game());
+
+			for (const char *a : { "!auxílio valores", "!auxilio saídas", "!auxilio salas" })
+				c.boss(a);
+			CHECK(hash_text(c.session.expedition().game()) == before);
+			CHECK(show(c)["valores"] == json({ { "lampada", 330 }, { "pontos", 36 } }));
+
+			json exits = show(c)["saidas"];
+
+			CHECK(std::find(exits.begin(), exits.end(), "oeste") != exits.end());
+			c.play({ "oeste", "leste" });
+			exits = show(c)["saidas"];
+			CHECK(std::find(exits.begin(), exits.end(), "oeste") == exits.end());
+
+			// O número que "pontos" mostraria
+			int points = show(c)["valores"]["pontos"];
+
+			c.play({ "pontos" });
+			CHECK(c.session.history().now().state()["pontos"]["valor"] == points);
+		}
+		Chat c(settings, aids);
+
+		CHECK(show(c).size() == 3); // continua ligado depois de fechar
+		c.boss("!auxilio valores");
+		CHECK(show(c).size() == 2);
+	}
+}
+
 // ---- configuração -------------------------------------------------------------
 
 void run_settings()
@@ -1151,6 +1460,8 @@ int main(int argc, char **argv)
 		run_killed();
 	else if (test == "visao")
 		run_view();
+	else if (test == "mapa")
+		run_map();
 	else if (test == "documentado" && argc > 2)
 		run_documented(argv[2]);
 	else if (test == "vitoria" && argc > 2)

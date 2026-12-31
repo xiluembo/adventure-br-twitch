@@ -3,6 +3,8 @@
 #include <cmath>
 #include <vector>
 
+#include "advent/host/intent.hpp"
+
 namespace advent {
 
 using nlohmann::json;
@@ -63,6 +65,20 @@ const std::vector<OrderInfo> orders = {
 	{ Order::call_vote, "votar", Role::streamer },
 	{ Order::confirm, "confirmar", Role::streamer },
 	{ Order::refuse, "recusar", Role::streamer },
+	{ Order::name_place, "nome", Role::everyone },
+	{ Order::note, "nota", Role::everyone },
+	{ Order::mark, "marcar", Role::everyone },
+	{ Order::unmark, "desmarcar", Role::everyone },
+	{ Order::remember, "lembrar", Role::everyone },
+	{ Order::erase, "apagar", Role::everyone },
+	{ Order::sketch, "desenhar", Role::everyone },
+	{ Order::link, "ligar", Role::everyone },
+	{ Order::unite, "unir", Role::everyone },
+	{ Order::cut, "cortar", Role::moderator },
+	{ Order::separate, "separar", Role::moderator },
+	{ Order::move, "mover", Role::moderator },
+	{ Order::charting, "mapa", Role::streamer },
+	{ Order::aid, "auxilio", Role::streamer },
 };
 
 template <class T> const char *find_name(const std::vector<Name<T>> &names, T value)
@@ -145,6 +161,7 @@ struct IntField {
 const std::vector<IntField> ints = {
 	{ "votos_minimos", &Settings::min_votes, 1, 1000 },
 	{ "tamanho_maximo", &Settings::max_length, 10, 500 },
+	{ "tamanho_da_nota", &Settings::max_note, 10, 300 },
 	{ "dias_de_conta", &Settings::min_account_days, 0, 3650 },
 	{ "instantaneo_a_cada", &Settings::checkpoint_every, 1, 1000 },
 };
@@ -206,6 +223,11 @@ json Settings::to_json() const
 		j[i.name] = this->*i.field;
 	j["prefixo"] = prefix;
 	j["lista_de_palavras"] = word_list;
+	j["mapa"] = advent::name_of(charting);
+	j["auxilios"] = json::array();
+	for (Aid aid : aids)
+		j["auxilios"].push_back(advent::name_of(aid));
+	j["textos_vetados"] = banned_text;
 	for (const auto &o : orders)
 		j["permissoes"][o.name] = name_of(role_for(o.order));
 	return j;
@@ -253,6 +275,27 @@ Settings Settings::from_json(const json &j)
 			if (!v.is_boolean())
 				bad(key, "use true ou false");
 			s.word_list = v.get<bool>();
+		} else if (key == "mapa") {
+			if (!v.is_string() || !parse_charting(fold(v.get<std::string>()), s.charting))
+				bad(key, "use um destes: automatico, assistido, manual");
+		} else if (key == "auxilios") {
+			if (!v.is_array())
+				bad(key, "use uma lista, como [\"valores\"]");
+			for (const auto &item : v) {
+				Aid aid;
+
+				if (!item.is_string() || !parse_aid(fold(item.get<std::string>()), aid))
+					bad(key, "use estes: valores, salas, saidas");
+				s.aids.insert(aid);
+			}
+		} else if (key == "textos_vetados") {
+			if (!v.is_array())
+				bad(key, "use uma lista de textos");
+			for (const auto &item : v) {
+				if (!item.is_string() || fold(item.get<std::string>()).empty())
+					bad(key, "use uma lista de textos");
+				s.banned_text.push_back(item.get<std::string>());
+			}
 		} else if (key == "permissoes") {
 			if (!v.is_object())
 				bad(key, "use um objeto, como {\"pausar\": \"vip\"}");

@@ -13,7 +13,9 @@
 #define ADVENT_HUD_USAGE \
 	"  --hud                  mostra o jogo em páginas para o OBS, e abre o painel\\n" \
 	"  --porta <n>            porta das páginas (padrão: 9134)\\n" \
-	"  --imagens <pasta>      suas imagens, em locais/ e objetos/\\n" \
+	"  --imagens <pasta>      suas imagens, em locais/, objetos/ e camadas/\\n" \
+	"  --sons <pasta>         seus sons\\n" \
+	"  --temas <pasta>        seus temas, em .css\\n" \
 	"  --web <pasta>          outra cópia das páginas\\n"
 
 #ifdef ADVENT_HAS_HUD
@@ -35,7 +37,8 @@ public:
 			wanted = true;
 			return true;
 		}
-		if (arg != "--porta" && arg != "--imagens" && arg != "--web")
+		if (arg != "--porta" && arg != "--imagens" && arg != "--sons" && arg != "--temas" &&
+		    arg != "--web")
 			return false;
 		if (++i >= argc)
 			throw std::runtime_error(arg + ": falta o valor");
@@ -44,6 +47,10 @@ public:
 
 		if (arg == "--imagens") {
 			pictures_ = argv[i];
+		} else if (arg == "--sons") {
+			sounds_ = argv[i];
+		} else if (arg == "--temas") {
+			themes_ = argv[i];
 		} else if (arg == "--web") {
 			web_ = argv[i];
 		} else {
@@ -57,14 +64,6 @@ public:
 	}
 
 #ifdef ADVENT_HAS_HUD
-	void watch(Session::Hooks &hooks)
-	{
-		hooks.watch = [this](const Step &step) {
-			if (hud_)
-				hud_->step(step);
-		};
-	}
-
 	void open(const std::filesystem::path &directory, std::function<void(std::string)> command)
 	{
 		hud::Options o;
@@ -74,6 +73,8 @@ public:
 		o.port = port_;
 		o.web = web_;
 		o.pictures = pictures_;
+		o.sounds = sounds_;
+		o.themes = themes_;
 		o.directory = directory;
 		o.command = std::move(command);
 		hud_ = std::make_unique<hud::Hud>(std::move(o));
@@ -89,7 +90,6 @@ public:
 
 	hud::Hud *get() { return hud_.get(); }
 #else
-	void watch(Session::Hooks &) {}
 	void open(const std::filesystem::path &, std::function<void(std::string)>)
 	{
 		if (wanted)
@@ -100,7 +100,7 @@ public:
 
 private:
 	int port_ = 9134;
-	std::filesystem::path pictures_, web_;
+	std::filesystem::path pictures_, sounds_, themes_, web_;
 #ifdef ADVENT_HAS_HUD
 	std::unique_ptr<hud::Hud> hud_;
 #endif

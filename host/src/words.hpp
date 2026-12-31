@@ -19,6 +19,9 @@ inline std::string trim(const std::string &s)
 					 : s.substr(from, s.find_last_not_of(" \t\r\n") - from + 1);
 }
 
+std::string clean_text(const std::string &s);
+std::size_t letters(const std::string &s);
+
 inline std::string seconds(Millis t)
 {
 	Millis s = (t + 999) / 1000;

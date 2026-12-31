@@ -25,9 +25,43 @@ static struct recording tape; /* fp é NULL quando não grava */
 
 /* ---- saída --------------------------------------------------------------- */
 
+/* Com --linear, o texto espera aqui até o próximo pedido, para juntar as linhas */
+static struct {
+	int    on;
+	char  *s;
+	size_t len, size;
+} held;
+
+static void release(void)
+{
+	if (!held.len)
+		return;
+	adv_unwrap(held.s);
+	fwrite(held.s, 1, held.len, stdout);
+	held.len = 0;
+}
+
 static void put(void *ctx, const char *s, size_t len)
 {
-	fwrite(s, 1, len, ctx);
+	if (held.on && held.len + len >= held.size) {
+		size_t size = 2 * (held.len + len) + 4096;
+		char *more = realloc(held.s, size);
+
+		if (!more) { /* sem memória, melhor com as quebras que sem o texto */
+			release();
+			held.on = 0;
+		} else {
+			held.s = more;
+			held.size = size;
+		}
+	}
+	if (!held.on) {
+		fwrite(s, 1, len, ctx);
+		return;
+	}
+	memcpy(held.s + held.len, s, len);
+	held.len += len;
+	held.s[held.len] = '\0';
 }
 
 static void say(void *ctx, const struct adv_speech *s)
@@ -89,6 +123,7 @@ static void complain(enum adv_phrase id, const char *path, int error)
 	struct line l;
 
 	phrase_line(&l, id, path);
+	release();
 	fflush(stdout);
 	if (error)
 		fprintf(stderr, "%s: %s: %s\n", program, l.s, strerror(error));
@@ -110,6 +145,7 @@ static void save_path(int saving, char *path, size_t len)
 	struct line l;
 
 	phrase_line(&l, saving ? ADV_PHRASE_SAVE_NAME : ADV_PHRASE_LOAD_NAME, NULL);
+	release();
 	printf("%s ", l.s);
 	fflush(stdout);
 	if (!fgets(name, sizeof(name), stdin)) {
@@ -324,6 +360,7 @@ static int replay(const char *path)
 			break;
 		}
 		if (e == RECORD_LINE) {
+			release();
 			printf("> %s\n", in.line);
 			adv_submit(&g, out(), in.line);
 		} else {
@@ -333,6 +370,7 @@ static int replay(const char *path)
 		ok = record_check(&r, &g);
 		++count;
 	}
+	release();
 	fflush(stdout);
 	if (ok)
 		fprintf(stderr, "%s: %d entradas, tudo igual\n", path, count);
@@ -423,6 +461,10 @@ int main(int argc, char *argv[])
 			lang = value;
 			continue;
 		}
+		if (strcmp(*argv, "--linear") == 0) {
+			held.on = 1;
+			continue;
+		}
 		flag[0] = argv[0][1];
 		if (flag[0] == 'r' || flag[0] == 'R')
 			restore = 1;
@@ -434,6 +476,7 @@ int main(int argc, char *argv[])
 	if (!open_language(lang))
 		return 2;
 	console_open();
+	atexit(release); /* o que se disse antes de sair */
 	for (i = 0; i < unknowns; ++i) {
 		char flag[2] = { 0, 0 };
 
@@ -466,7 +509,8 @@ int main(int argc, char *argv[])
 		if (g.pending == ADV_WAIT_MORE)
 			tell(ADV_PHRASE_MORE, NULL);
 		else
-			fputs("> ", stdout);
+			put(stdout, "> ", 2);
+		release();
 		fflush(stdout);
 		line = read_line(&g);
 		if (!line)

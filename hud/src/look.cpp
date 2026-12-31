@@ -1,6 +1,5 @@
 #include "advent/hud/look.hpp"
 
-#include <algorithm>
 #include <stdexcept>
 
 namespace advent::hud {
@@ -54,6 +53,7 @@ json default_look()
 		 { "letra", 100 },
 		 { "movimento", true },
 		 { "nomes", true },
+		 { "som", { { "efeitos", 70 }, { "ambiente", 40 }, { "musica", 25 } } },
 		 { "horizontal",
 		   { { "cena", box(0, 0, 100, 100) },
 		     { "lugar", box(2, 3, 62, 8) },
@@ -62,7 +62,9 @@ json default_look()
 		     { "texto", box(2, 62, 62, 35) },
 		     { "mapa", box(66, 3, 32, 40) },
 		     { "votos", box(66, 45, 32, 28) },
-		     { "inventario", box(66, 75, 32, 22) } } },
+		     { "inventario", box(66, 75, 32, 22) },
+		     { "notas", box(40, 19, 24, 18) },
+		     { "legendas", box(2, 38, 40, 6) } } },
 		 { "vertical",
 		   { { "cena", box(0, 0, 100, 40) },
 		     { "lugar", box(3, 2, 94, 5) },
@@ -71,21 +73,30 @@ json default_look()
 		     { "votos", box(3, 63, 45, 18) },
 		     { "mapa", box(50, 63, 47, 18) },
 		     { "inventario", box(3, 82, 45, 16) },
-		     { "avisos", box(50, 82, 47, 16) } } } };
+		     { "avisos", box(50, 82, 47, 16) },
+		     { "notas", box(50, 19, 47, 14) },
+		     { "legendas", box(3, 28, 46, 5) } } } };
 }
 
-json check_look(const json &wanted)
+json check_look(const json &wanted, const std::function<bool(const std::string &)> &has_theme)
 {
-	static const char *const themes[] = { "noite", "pergaminho", "contraste" };
 	json look = default_look();
 
 	if (!wanted.is_object())
 		refuse("a aparência precisa ser um objeto");
 	for (const auto &[key, value] : wanted.items()) {
 		if (key == "tema") {
-			if (std::find(std::begin(themes), std::end(themes), value) == std::end(themes))
-				refuse("tema: use noite, pergaminho ou contraste");
+			if (!value.is_string() || !has_theme(value))
+				refuse("tema: não existe " + value.dump());
 			look[key] = value;
+		} else if (key == "som") {
+			if (!value.is_object())
+				refuse("som: não é uma lista de volumes");
+			for (const auto &[name, volume] : value.items()) {
+				if (!look[key].contains(name))
+					refuse("som." + name + ": não existe");
+				look[key][name] = number(volume, "som." + name, 0, 100);
+			}
 		} else if (key == "letra") {
 			look[key] = number(value, key, 50, 250);
 		} else if (key == "movimento" || key == "nomes") {

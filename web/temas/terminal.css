@@ -1,0 +1,14 @@
+/* Terminal verde */
+:root {
+	--fundo: rgb(2 14 6 / .92);
+	--texto: #9dffb0;
+	--apagado: #6fcf86;
+	--destaque: #e2ff7a;
+	--perigo: #ffb347;
+	--linha: rgb(120 255 150 / .35);
+	--papel: #03130a;
+	--serifa: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+	--lisa: var(--serifa);
+}
+:is(#lugar, #situacao li) { background: var(--fundo); border-radius: .3em; padding: .05em .4em; text-shadow: none; width: fit-content; max-width: 100%; }
+#texto { font-size: calc(1.12em * var(--ajuste)); }

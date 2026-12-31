@@ -1,0 +1,18 @@
+{
+	"camadas": [
+		{ "camada": "fundo", "arquivo": "locais/{lugar}" },
+
+		{ "camada": "estado", "arquivo": "camadas/luz-da-lampada", "opacidade": 70, "quando": { "lampada": ["acesa"] } },
+		{ "camada": "estado", "arquivo": "camadas/poeira", "opacidade": 60, "quando": { "fechando": true } },
+
+		{ "camada": "objetos", "arquivo": "objetos/cobra", "x": 31, "y": 31, "l": 15, "quando": { "objetos": ["cobra"] } },
+		{ "camada": "objetos", "arquivo": "objetos/dragao", "x": 31, "y": 31, "l": 15, "quando": { "objetos": ["dragao"] } },
+		{ "camada": "objetos", "arquivo": "objetos/dragao-morto", "x": 31, "y": 31, "l": 15, "quando": { "objetos": ["dragao-morto"] } },
+		{ "camada": "objetos", "arquivo": "objetos/troll", "x": 31, "y": 31, "l": 15, "quando": { "objetos": ["troll"] } },
+		{ "camada": "objetos", "arquivo": "objetos/urso-feroz", "x": 31, "y": 31, "l": 15, "quando": { "objetos": ["urso-feroz"] } },
+		{ "camada": "objetos", "arquivo": "objetos/urso-manso", "x": 31, "y": 31, "l": 15, "quando": { "objetos": ["urso-manso", "urso-solto"] } },
+		{ "camada": "objetos", "arquivo": "objetos/pe-de-feijao-gigante", "x": 31, "y": 31, "l": 15, "quando": { "objetos": ["pe-de-feijao-gigante"] } },
+
+		{ "camada": "escuridao", "arquivo": "camadas/penumbra", "quando": { "lampada": ["fraca"] } }
+	]
+}

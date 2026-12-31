@@ -38,13 +38,15 @@ struct Step {
 		began,    // reply é o começo do jogo
 		played,
 		undone,   // reply é a resposta de antes das ações desfeitas
-		restored  // continuou de um instantâneo: não se sabe o que veio antes
+		restored, // continuou de um instantâneo: não se sabe o que veio antes
+		noted     // uma linha que não é da partida: o mapa, um nome, um sorteio
 	};
 	Kind kind;
 	std::string label;    // a ação, nas formas principais; "" se foi automática
 	const Reply &reply;
 	const adv_game &game; // tem o que o público não pode saber
 	std::size_t back = 0; // ações desfeitas
+	const nlohmann::json *line = nullptr; // em noted, a do registro
 };
 
 class Expedition {
@@ -109,7 +111,8 @@ private:
 
 	void write(nlohmann::json line);
 	void remember();
-	void tell(Step::Kind kind, const std::string &label = "", std::size_t back = 0);
+	void tell(Step::Kind kind, const std::string &label = "", std::size_t back = 0,
+		  const nlohmann::json *line = nullptr);
 	std::string label_of(const std::string &line, const std::string &said) const;
 	bool replay(const nlohmann::json &line);
 };

@@ -46,9 +46,9 @@ void keep(std::deque<json> &list, json item, std::size_t limit)
 
 } // namespace
 
-void Hud::publish(json state)
+void Hud::publish(const History &history, json state, const json &aids)
 {
-	state.update(history_.now().state());
+	state.update(history.now().state());
 	state["avisos"] = notices_;
 
 	// O tempo que falta muda sozinho: só conta como novidade se o prazo mudou
@@ -69,7 +69,18 @@ void Hud::publish(json state)
 		last_ = std::move(compared);
 		server_.publish("estado", state);
 	}
-	server_.publish("mapa", history_.now().map());
+	server_.publish("mapa", history.map());
+	server_.publish("lembrancas", history.descriptions());
+	server_.publish("auxilios", aids);
+
+	// O que veio antes de abrir a página, ou de uma expedição anterior, não toca
+	const int heard = history.heard();
+
+	if (heard_ && heard < *heard_)
+		heard_ = 0;
+	server_.show(state, heard_ && heard > *heard_ ? history.now().sounds()
+						      : std::vector<std::string>());
+	heard_ = heard;
 }
 
 void Hud::update(const Session &session, const std::vector<Output> &said, bool running)
@@ -102,20 +113,22 @@ void Hud::update(const Session &session, const std::vector<Output> &said, bool r
 	}
 	if (view.left)
 		state["restam"] = *view.left;
-	publish(std::move(state));
+	publish(session.history(), std::move(state),
+		session.history().aids().show(session.settings().aids, session.history().now().map(), game));
 
 	server_.publish("painel",
 			{ { "bloqueados", session.blocked() },
 			  { "proibidas", session.forbidden() },
+			  { "auxilios", session.settings().to_json()["auxilios"] },
 			  { "rodada", session.settings().round / 1000 },
 			  { "desfazer", session.expedition().undoable() },
 			  { "registro", log_ } },
 			true);
 }
 
-void Hud::show(int expedition, bool over)
+void Hud::show(const History &history, int expedition, bool over)
 {
-	publish({ { "expedicao", expedition },
+	publish(history, { { "expedicao", expedition },
 		  { "fase", over ? "fim" : "jogando" },
 		  { "modo", "reproducao" },
 		  { "vez", "" },
@@ -123,7 +136,8 @@ void Hud::show(int expedition, bool over)
 		  { "votos", json::array() },
 		  { "restam", nullptr },
 		  { "parado", false },
-		  { "fim", nullptr } });
+		  { "fim", nullptr } },
+		json::object());
 }
 
 std::string Hud::greeting() const
@@ -131,6 +145,7 @@ std::string Hud::greeting() const
 	return "HUD para o OBS:  " + address() + "/hud\n" + //
 	       "HUD vertical:    " + address() + "/hud?formato=vertical\n" + //
 	       "Mapa:            " + address() + "/mapa\n" + //
+	       "Só texto:        " + address() + "/texto\n" + //
 	       "Painel:          " + address() + "/painel#" + server_.key() + "\n" + //
 	       "O endereço do painel tem uma chave: não o mostre na transmissão.";
 }
