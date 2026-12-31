@@ -112,7 +112,8 @@ This fork is being turned into a Brazilian Portuguese version of the game that a
 Twitch chat can play. The game is translated, and tested command by command against
 the frozen original in `legacy/`. Voting, moderation and recovery work with a chat
 simulator or on Twitch. Web pages show the game on OBS, with sounds and a map the
-chat can write on, and give the streamer a control panel. A text only page and
+chat can write on, and give the streamer a control panel. Campaigns keep a journal,
+achievements, and messages left by expeditions that ended badly. A text only page and
 `--linear` are for screen readers.
 
 By default, the defects found in the original are corrected, and luck changes from
@@ -129,7 +130,8 @@ advent --rules legado
  - [Arquitetura e testes](docs/ARQUITETURA.md)
  - [Sessão: o chat jogando](docs/SESSAO.md), com o simulador de chat
  - [O jogo no chat da Twitch](docs/TWITCH.md)
- - [HUD para o OBS, mapa e painel](docs/HUD.md)
+ - [HUD para o OBS, mapa, diário e painel](docs/HUD.md)
+ - [Conquistas](docs/CONQUISTAS.md), com revelações sobre o jogo
  - [Vocabulário](docs/VOCABULARIO.md) e [glossário da tradução](data/lang/pt_BR/glossario.md),
    com revelações sobre o jogo
 

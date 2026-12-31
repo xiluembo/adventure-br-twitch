@@ -13,6 +13,7 @@
 
 #include "advent/host/ballot.hpp"
 #include "advent/host/expedition.hpp"
+#include "advent/host/memory.hpp"
 #include "advent/host/scene.hpp"
 #include "advent/host/settings.hpp"
 
@@ -56,6 +57,13 @@ struct View {
 	std::vector<std::string> queue;
 };
 
+// Uma história separada das outras, com as próprias expedições, conquistas e vestígios
+struct Campaign {
+	int id = 0; // 0 é a principal
+	std::string name;
+	std::filesystem::path directory;
+};
+
 class Session {
 public:
 	struct Hooks {
@@ -64,14 +72,16 @@ public:
 		bool sync = true;                     // esperar o disco
 	};
 
-	// directory guarda uma expedição por arquivo, e o estado da sessão
+	// directory guarda o estado da sessão, as expedições da campanha principal, uma por
+	// arquivo, e as outras campanhas em pastas
 	Session(Settings settings, std::filesystem::path directory, Hooks hooks);
 	Session(const Session &) = delete; // a expedição avisa esta sessão a cada passo
 	Session &operator=(const Session &) = delete;
 
 	// Retoma a última expedição, ou começa uma. fresh: começa outra de qualquer jeito.
-	// Lança FileError ou JournalError.
-	void start(Millis now, bool fresh = false);
+	// campaign: o nome da campanha, criada se não existir; vazio, a última usada.
+	// Lança FileError, JournalError ou RuleError.
+	void start(Millis now, bool fresh = false, const std::string &campaign = "");
 
 	void message(Millis now, const Message &message);
 	void message_deleted(Millis now, const std::string &id);
@@ -88,6 +98,9 @@ public:
 
 	const Expedition &expedition() const { return *expedition_; }
 	const History &history() const { return history_; } // a cena e o mapa
+	const Memory &memory() const { return *memory_; }
+	const Campaign &campaign() const { return campaign_; }
+	std::vector<Campaign> campaigns() const;
 	const Settings &settings() const { return settings_; }
 	std::vector<std::string> blocked() const;   // nomes
 	std::vector<std::string> forbidden() const; // palavras
@@ -103,7 +116,10 @@ private:
 	Settings settings_;
 	std::filesystem::path directory_;
 	Hooks hooks_;
+	Campaign campaign_;
+	std::shared_ptr<const Rules> rules_;
 	History history_;
+	std::optional<Memory> memory_;
 	std::optional<Expedition> expedition_;
 	std::vector<Output> output_;
 	std::uint64_t random_ = 0;
@@ -124,6 +140,7 @@ private:
 	Millis configured_round_;
 	Charting configured_charting_;
 	std::set<Aid> configured_aids_;
+	bool configured_relics_;
 
 	Ballot ballot_;
 	Timer round_end_;
@@ -183,6 +200,7 @@ private:
 	void ended();
 	void answer_confirm(bool yes, const std::string &user);
 
+	void open(bool fresh); // a última expedição da campanha, ou outra
 	void begin_expedition(int number);
 	void ask_restart();
 	void resolve_restart();
@@ -211,6 +229,31 @@ private:
 	void erase_writings(const std::string &user);
 	void note_safely(const std::string &type, const nlohmann::json &data);
 	void settle_charting();
+
+	// A memória da comunidade: em remembering.cpp
+	std::map<std::string, std::pair<int, int>> carved_; // mensagem → vestígio
+	std::map<std::string, Millis> forget_asked_;
+	std::vector<std::string> forgetting_; // pedidos que ainda não terminaram
+
+	std::vector<int> numbers_in(const std::filesystem::path &directory) const;
+	void load_memory(int before); // as expedições anteriores a esta
+	void remember_order(Order order, const Message &m, const std::string &rest);
+	void do_remember_order(Order order, const Message &m, const std::string &rest);
+	void celebrate(bool old = false); // grava e anuncia o que se ganhou
+	void show_recap(int number);
+	void carve(const Message &m, const std::string &rest);
+	void judge(bool approve, const std::string &rest);
+	void bury(int expedition, int n);
+	void mark_end(); // a inscrição do programa, quando a expedição acabou mal
+	void find_relic();
+	void ask_last_words();
+	void choose_campaign(const Message &m, const std::string &rest);
+	int find_campaign(const std::string &name) const; // -1 se não existe
+	int create_campaign(const std::string &name);
+	void enter_campaign(int id);
+	void ask_forget(const Message &m, const std::string &rest);
+	void forget();
+	void forget_old_names();
 };
 
 } // namespace advent

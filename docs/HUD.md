@@ -24,6 +24,7 @@ Os programas ficam em `build/dev/bin/`. Ao abrir, eles mostram os endereços:
 | HUD vertical, 9:16 | `http://localhost:9134/hud?formato=vertical` |
 | Mapa, com zoom e lista | `http://localhost:9134/mapa` |
 | Só texto, para leitores de tela | `http://localhost:9134/texto` |
+| Diário e conquistas | `http://localhost:9134/diario` |
 | Painel | O que aparece no terminal, que termina com `#` e uma chave |
 
 **Não mostre o endereço do painel na transmissão:** quem o tiver neste computador controla o
@@ -37,7 +38,7 @@ jogo. O painel tira a chave da barra de endereço assim que abre.
 | `--temas <pasta>` | Seus temas, em `.css` |
 | `--web <pasta>` | Outra cópia das páginas, para mudar o visual |
 
-`advent-hud` também tem `--pasta`, `--nova`, `--reproduzir`, `--ritmo <segundos>` e `--linear`.
+`advent-hud` também tem `--pasta`, `--nova`, `--campanha`, `--reproduzir`, `--ritmo <segundos>` e `--linear`.
 Nele, tudo o que você escreve vale na hora, sem votação.
 
 ## No OBS
@@ -58,6 +59,7 @@ O painel também pode ficar dentro do OBS, em Painéis > Painéis de navegador p
 - **Votação:** apurar, cancelar a rodada, vetar, escolher no desempate, confirmar a desistência.
 - **Partida:** pausar, desfazer, recomeçar, trocar o modo e o tempo da rodada.
 - **Moderação:** bloquear pessoas e proibir palavras, e desfazer os dois.
+- **Memória:** a campanha, aprovar ou apagar inscrições, e esquecer uma pessoa.
 - **Mapa:** o modo, os auxílios, e um editor para nomes, notas, marcas, caminhos e lugares
   iguais. Arraste um lugar para mudar a posição, ou use os botões de seta.
 - **Aparência:** tema, volume dos sons, tamanho das letras, animações, nomes de quem votou, e a posição de cada
@@ -79,6 +81,18 @@ Os outros modos e os comandos do chat estão em [SESSAO.md](SESSAO.md#o-mapa).
   "(talvez)". Cada chegada vira um lugar novo, porque o jogo não diz se é o mesmo.
 - Depois de uma morte ou de uma palavra mágica sem caminho, o mapa continua em outro pedaço.
 - `!desfazer` volta o mapa também. Se o programa cair, ele é refeito a partir do registro.
+
+## O diário
+
+`/diario` mostra as expedições da campanha: cada ação com a hora, quem pediu e os votos, e o que
+veio dela, como lugares, tesouros, mortes e conquistas. A de agora se atualiza sozinha. "Só os
+acontecimentos" esconde as ações em que nada mudou.
+
+As conquistas estão no mesmo endereço, com `#conquistas`. As secretas só são contadas até alguém
+obtê-las. No HUD, cada uma nova aparece por alguns segundos, com um som. O quadro
+"Conquistas" fica vazio no resto do tempo, e pode ser movido ou desligado no painel.
+
+O diário é público como o HUD: não tem identificadores, nem inscrições que esperam aprovação.
 
 ## Trocar as imagens
 

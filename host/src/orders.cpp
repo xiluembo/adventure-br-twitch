@@ -140,7 +140,7 @@ void Session::order(const Message &m, const std::string &text)
 	if (!parse_order(fold(text.substr(0, space)), order))
 		return;
 
-	const bool writes = order == Order::note || order == Order::name_place;
+	const bool writes = order == Order::note || order == Order::name_place || order == Order::epitaph;
 
 	if (m.role < settings_.role_for(order) ||
 	    !may_speak(m, writes ? std::max(settings_.max_length, settings_.max_note + 12) : 0))
@@ -359,6 +359,16 @@ void Session::run_order(Order order, const Message &m, const std::string &rest)
 	case Order::charting:
 	case Order::aid:
 		write_map(order, m, rest);
+		break;
+	case Order::achievements:
+	case Order::recap:
+	case Order::epitaph:
+	case Order::approve:
+	case Order::reject:
+	case Order::relics:
+	case Order::campaign:
+	case Order::forget:
+		remember_order(order, m, rest);
 		break;
 	}
 }

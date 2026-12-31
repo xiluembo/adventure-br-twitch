@@ -19,6 +19,7 @@ const char usage[] =
 	"\n"
 	"  --pasta <pasta>        onde ficam as expedições (padrão: expedicoes)\n"
 	"  --nova                 começa outra expedição em vez de retomar a última\n"
+	"  --campanha <nome>      outra campanha, criada se não existir (padrão: a última)\n"
 	"  --reproduzir <arquivo> mostra uma expedição gravada, sem mexer nela. Enter avança\n"
 	"  --ritmo <segundos>     entre uma ação e outra, ao reproduzir (padrão: 5)\n"
 	"  --porta <n>            porta das páginas (padrão: 9134)\n"
@@ -107,7 +108,8 @@ void print_map(const History &history)
 				    l["talvez"].get<bool>() ? ", talvez já visto" : "");
 }
 
-int play(const std::filesystem::path &directory, bool fresh, HudOptions &hud, Inbox &inbox)
+int play(const std::filesystem::path &directory, const std::string &campaign, bool fresh, HudOptions &hud,
+	 Inbox &inbox)
 {
 	Settings settings;
 	Session::Hooks hooks;
@@ -144,7 +146,7 @@ int play(const std::filesystem::path &directory, bool fresh, HudOptions &hud, In
 	m.user = m.login = "jogador";
 	m.name = "Jogador";
 	m.role = Role::streamer;
-	session.start(0, fresh);
+	session.start(0, fresh, campaign);
 	show();
 	std::thread([&] { inbox.listen(); }).detach();
 	for (int i = 1;; ++i) {
@@ -190,41 +192,29 @@ struct Saved {
 int replay(const std::filesystem::path &file, long long pace, HudOptions &hud, Inbox &inbox)
 {
 	std::vector<Saved> steps;
-	std::random_device random;
-	auto copy = std::filesystem::temp_directory_path() /
-		    ("advent-hud-" + std::to_string(random()) + ".jsonl");
 	Expedition::Options options;
 	Expedition::Recovery info;
 	History history;
-	int number = 0;
+	Memory memory(Rules::make());
 	bool over = false;
 
-	// Retomar pode cortar uma linha partida: que seja na cópia
-	replace_file(copy, read_file(file));
 	options.watch = [&](const Step &s) {
 		steps.push_back({ s.kind, s.label, s.reply, s.game, s.back,
 				  s.line ? *s.line : nlohmann::json() });
 	};
-	try {
-		auto expedition = Expedition::recover(copy, options, info);
-
-		if (expedition) {
-			number = expedition->number();
-			over = expedition->game().pending == ADV_OVER;
-		}
-	} catch (...) {
-		std::filesystem::remove(copy);
-		throw;
-	}
-	std::filesystem::remove(copy);
+	if (const auto expedition = Expedition::look(file, options, info))
+		over = expedition->game().pending == ADV_OVER;
 	if (steps.empty())
 		throw JournalError("o registro está vazio");
 	std::thread([&] { inbox.listen(); }).detach();
 	for (std::size_t i = 0; i < steps.size(); ++i) {
 		const Saved &s = steps[i];
 
-		history.step({ s.kind, s.label, s.reply, s.game, s.back, &s.line });
-		hud.get()->show(history, number, over && i + 1 == steps.size());
+		const Step step = { s.kind, s.label, s.reply, s.game, s.back, &s.line };
+
+		history.step(step);
+		memory.step(step);
+		hud.get()->show(history, memory, over && i + 1 == steps.size());
 		if (s.kind == Step::Kind::noted)
 			continue;
 		if (s.kind == Step::Kind::undone)
@@ -249,6 +239,7 @@ int replay(const std::filesystem::path &file, long long pace, HudOptions &hud, I
 int run(int argc, char **argv)
 {
 	std::filesystem::path directory = "expedicoes", recorded;
+	std::string campaign;
 	static HudOptions hud; // o teclado pode ficar lendo depois do fim
 	static Inbox inbox;
 	long long pace = 5000;
@@ -268,7 +259,8 @@ int run(int argc, char **argv)
 			fresh = true;
 			continue;
 		}
-		if (arg != "--pasta" && arg != "--reproduzir" && arg != "--ritmo") {
+		if (arg != "--pasta" && arg != "--reproduzir" && arg != "--ritmo" &&
+		    arg != "--campanha") {
 			std::fputs(usage, arg == "--help" || arg == "-h" ? stdout : stderr);
 			return arg == "--help" || arg == "-h" ? 0 : 2;
 		}
@@ -278,6 +270,8 @@ int run(int argc, char **argv)
 		}
 		if (arg == "--pasta") {
 			directory = argv[i];
+		} else if (arg == "--campanha") {
+			campaign = argv[i];
 		} else if (arg == "--reproduzir") {
 			recorded = argv[i];
 		} else {
@@ -292,7 +286,7 @@ int run(int argc, char **argv)
 		}
 	}
 	hud.open(directory, [](std::string line) { inbox.push(std::move(line)); });
-	return recorded.empty() ? play(directory, fresh, hud, inbox)
+	return recorded.empty() ? play(directory, campaign, fresh, hud, inbox)
 				: replay(recorded, pace, hud, inbox);
 }
 

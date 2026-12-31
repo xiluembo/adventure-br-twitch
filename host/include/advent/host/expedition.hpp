@@ -46,7 +46,7 @@ struct Step {
 	const Reply &reply;
 	const adv_game &game; // tem o que o público não pode saber
 	std::size_t back = 0; // ações desfeitas
-	const nlohmann::json *line = nullptr; // em noted, a do registro
+	const nlohmann::json *line = nullptr; // a do registro; falta só em restored
 };
 
 class Expedition {
@@ -75,6 +75,11 @@ public:
 	// o resto, do registro. Erros são FileError ou JournalError.
 	static std::optional<Expedition> recover(const std::filesystem::path &path,
 						 const Options &options, Recovery &info);
+
+	// Só para ver: conta os passos a options.watch, sem mexer no arquivo nem prendê-lo. O
+	// que volta não pode receber ações.
+	static std::optional<Expedition> look(const std::filesystem::path &path,
+					      const Options &options, Recovery &info);
 
 	// Entrega uma linha ao jogo. extra vai junto no registro. Se não conseguir gravar,
 	// lança FileError e a partida fica como estava.
@@ -109,7 +114,9 @@ private:
 	Moment now_;
 	std::deque<Moment> past_;
 
-	void write(nlohmann::json line);
+	void write(nlohmann::json &line); // e põe a hora nela
+	// O registro inteiro, em memória. Devolve quantos bytes dele valem, ou 0.
+	std::size_t load(const std::string &data, const std::filesystem::path &path, Recovery &info);
 	void remember();
 	void tell(Step::Kind kind, const std::string &label = "", std::size_t back = 0,
 		  const nlohmann::json *line = nullptr);
@@ -118,5 +125,8 @@ private:
 };
 
 std::string hash_text(const adv_game &game);
+
+// Onde fica o registro da expedição de número number
+std::filesystem::path expedition_file(const std::filesystem::path &directory, int number);
 
 } // namespace advent

@@ -1,9 +1,24 @@
 # A sessão: o chat jogando, com votação e registro em disco. Sem rede.
 
+# As conquistas de fábrica vão dentro do programa: ele não depende de achar o arquivo
+set(rules "${PROJECT_SOURCE_DIR}/data/conquistas.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${rules}")
+file(READ "${rules}" bytes HEX)
+string(REGEX REPLACE "(..)" "0x\\1," bytes "${bytes}")
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/standard_achievements.cpp" @ONLY CONTENT
+"// Gerado de data/conquistas.json
+#include <cstddef>
+namespace advent {
+extern const unsigned char standard_achievements[] = { @bytes@ };
+extern const std::size_t standard_achievements_size = sizeof(standard_achievements);
+}
+")
+
 add_library(advent_host STATIC
-  src/aids.cpp src/ballot.cpp src/chart.cpp src/charting.cpp src/expedition.cpp src/file.cpp
-  src/intent.cpp src/map.cpp src/names.cpp src/orders.cpp src/scene.cpp src/session.cpp
-  src/settings.cpp src/voting.cpp)
+  src/achievements.cpp src/aids.cpp src/ballot.cpp src/chart.cpp src/charting.cpp
+  src/expedition.cpp src/facts.cpp src/file.cpp src/intent.cpp src/map.cpp src/memory.cpp
+  src/names.cpp src/orders.cpp src/privacy.cpp src/remembering.cpp src/scene.cpp src/session.cpp
+  src/settings.cpp src/voting.cpp "${CMAKE_CURRENT_BINARY_DIR}/standard_achievements.cpp")
 target_include_directories(advent_host PUBLIC include)
 target_link_libraries(advent_host
   PUBLIC advent_core nlohmann_json::nlohmann_json

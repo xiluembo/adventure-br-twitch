@@ -40,6 +40,15 @@ All relevant changes to the project are documented in this file.
  - Add picture layers, sounds with captions, and themes in CSS.  Files replaced
    while the program runs show up by themselves
  - Add a page with text only, and `--linear`, for screen readers
+ - Add campaigns, each with its own expeditions, and a summary when a game is
+   resumed or ends
+ - Add 38 achievements, for each player or for everyone, which do not change the
+   score.  They can be changed, disabled or added in a JSON file
+ - Add a web page with the journal of every expedition
+ - Add messages that players leave after a disaster, for other expeditions to
+   find.  Off by default, and each needs the approval of the streamer
+ - Add `!esquecer`, which removes a person from every journal, and an optional
+   limit in days for keeping names
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 

@@ -71,7 +71,24 @@
 	<section aria-labelledby="t-avisos">
 		<h2 id="t-avisos">Avisos</h2>
 		<ul id="avisos" aria-live="polite"></ul>
-		<details><summary>Problemas do programa (<span id="problemas">0</span>)</summary><ul id="registro"></ul></details>
+		<details><summary>Mensagens do programa (<span id="problemas">0</span>)</summary><ul id="registro"></ul></details>
+	</section>
+
+	<section aria-labelledby="t-memoria">
+		<h2 id="t-memoria">Memória</h2>
+		<div class="campos">
+			<label>Campanha <select id="campanhas"></select></label>
+			<a href="/diario" target="_blank" rel="noopener">Abrir o diário</a>
+		</div>
+		<form class="linha" data-ordem="!campanha nova"><label>Outra campanha <input maxlength="28" required></label><button>Criar e ir</button></form>
+		<label><input id="vestigios" type="checkbox"> Inscrições de expedições passadas</label>
+		<details><summary>Inscrições (<span id="esperam">0</span> esperando)</summary>
+			<button id="aprovar-tudo" data-manda="!aprovar tudo" hidden>Aprovar todas</button>
+			<ul id="inscricoes"></ul>
+		</details>
+		<form class="linha" data-ordem="!esquecer"><label>Esquecer pessoa <input maxlength="60" required></label><button>Esquecer</button></form>
+		<p class="nota">Esquecer troca o nome por "alguém" em todas as expedições. Não tem volta, e
+			precisa ser pedido duas vezes.</p>
 	</section>
 
 	<section class="cartografia" aria-labelledby="t-mapa">

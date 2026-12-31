@@ -30,7 +30,7 @@ Session::Session(Settings settings, std::filesystem::path directory, Hooks hooks
 	: settings_(std::move(settings)), directory_(std::move(directory)),
 	  hooks_(std::move(hooks)), configured_mode_(settings_.mode),
 	  configured_round_(settings_.round), configured_charting_(settings_.charting),
-	  configured_aids_(settings_.aids)
+	  configured_aids_(settings_.aids), configured_relics_(settings_.relics)
 {
 }
 
@@ -104,10 +104,7 @@ void Session::note_draw(const json &among, const std::string &drawn)
 
 std::filesystem::path Session::path_of(int number) const
 {
-	char file[32];
-
-	std::snprintf(file, sizeof(file), "expedicao-%04d.jsonl", number);
-	return directory_ / file;
+	return expedition_file(campaign_.directory, number);
 }
 
 Expedition::Options Session::options(int number)
@@ -119,7 +116,10 @@ Expedition::Options Session::options(int number)
 	o.checkpoint_every = settings_.checkpoint_every;
 	o.sync = hooks_.sync;
 	o.wall = hooks_.wall;
-	o.watch = [this](const Step &step) { history_.step(step); };
+	o.watch = [this](const Step &step) {
+		history_.step(step);
+		memory_->step(step);
+	};
 	return o;
 }
 
@@ -140,6 +140,11 @@ void Session::save_state() const
 	j["auxilios_configurados"] = json::array();
 	for (Aid aid : configured_aids_)
 		j["auxilios_configurados"].push_back(name_of(aid));
+	j["vestigios"] = settings_.relics;
+	j["vestigios_configurados"] = configured_relics_;
+	j["campanha"] = campaign_.id;
+	if (!forgetting_.empty())
+		j["esquecer"] = forgetting_;
 	j["bloqueados"] = blocked_;
 	j["proibidas"] = json::array();
 	for (const auto &f : forbidden_)
@@ -184,6 +189,14 @@ void Session::load_state()
 			if (read(j.at("auxilios_configurados")) == configured_aids_)
 				settings_.aids = read(j.at("auxilios"));
 		}
+		if (j.contains("campanha")) { // nem isto
+			if (j.at("vestigios_configurados") == configured_relics_)
+				settings_.relics = j.at("vestigios");
+			for (const Campaign &c : campaigns())
+				if (c.id == j.at("campanha"))
+					campaign_ = c;
+			forgetting_ = j.value("esquecer", forgetting_);
+		}
 		blocked_ = j.at("bloqueados").get<decltype(blocked_)>();
 		for (const auto &word : j.at("proibidas"))
 			if (auto f = Forbidden::word(word, settings_.fixes))
@@ -208,47 +221,73 @@ void Session::begin_expedition(int number)
 	settle_charting();
 	notice("Expedição nº " + std::to_string(number) + ".");
 	game_text(expedition_->last());
+	celebrate();
 	settle(false);
 }
 
-void Session::start(Millis now, bool fresh)
+void Session::start(Millis now, bool fresh, const std::string &campaign)
 {
-	int last = 0;
-	Expedition::Recovery info;
+	const std::filesystem::path changes = directory_ / "conquistas.json";
 
 	now_ = now;
 	random_ = hooks_.seed();
 	std::filesystem::create_directories(directory_);
-	load_state();
-	for (const auto &entry : std::filesystem::directory_iterator(directory_)) {
-		int n = 0;
-		std::string file = to_utf8(entry.path().filename());
-
-		if (std::sscanf(file.c_str(), "expedicao-%d.jsonl", &n) == 1 &&
-		    file == to_utf8(path_of(n).filename()))
-			last = std::max(last, n);
+	try {
+		rules_ = Rules::make(std::filesystem::exists(changes)
+					     ? json::parse(read_file(changes), nullptr, true, true)
+					     : json());
+	} catch (const std::exception &e) {
+		throw RuleError(to_utf8(changes) + ": " + e.what());
 	}
+	campaign_ = campaigns().front();
+	load_state();
+	if (!campaign.empty()) {
+		int id = find_campaign(campaign);
+
+		if (id < 0)
+			id = create_campaign(campaign);
+		for (const Campaign &c : campaigns())
+			if (c.id == id)
+				campaign_ = c;
+		save_state();
+	}
+	forget(); // o que uma queda interrompeu
+	forget_old_names();
+	open(fresh);
+	if (paused_)
+		notice("A partida está em pausa. !continuar retoma.");
+}
+
+void Session::open(bool fresh)
+{
+	const std::vector<int> numbers = numbers_in(campaign_.directory);
+	const int last = numbers.empty() ? 0 : numbers.back();
+	Expedition::Recovery info;
+
+	written_.clear();
+	noted_.clear();
+	load_memory(fresh ? last + 1 : last);
 	if (last && !fresh)
 		expedition_ = Expedition::recover(path_of(last), options(last), info);
 	if (!expedition_) {
 		begin_expedition(last + 1);
-	} else {
-		if (info.torn)
-			say(Output::Kind::log, "A última linha do registro estava pela metade, "
-					       "e foi descartada. Ela não chegou a ser mostrada.");
-		if (info.diverged)
-			say(Output::Kind::log,
-			    "As regras mudaram desde a gravação (linha " +
-				    std::to_string(info.diverged) +
-				    "). Continuei de um instantâneo posterior.");
-		settle_charting();
-		notice("Expedição nº " + std::to_string(expedition_->number()) + " retomada, com " +
-		       plural(static_cast<std::size_t>(expedition_->entries()), "ação.", "ações."));
-		game_text(expedition_->last());
-		settle(false);
+		return;
 	}
-	if (paused_)
-		notice("A partida está em pausa. !continuar retoma.");
+	if (info.torn)
+		say(Output::Kind::log, "A última linha do registro estava pela metade, "
+				       "e foi descartada. Ela não chegou a ser mostrada.");
+	if (info.diverged)
+		say(Output::Kind::log,
+		    "As regras mudaram desde a gravação (linha " + std::to_string(info.diverged) +
+			    "). Continuei de um instantâneo posterior.");
+	settle_charting();
+	notice("Expedição nº " + std::to_string(expedition_->number()) + " retomada, com " +
+	       plural(static_cast<std::size_t>(expedition_->entries()), "ação.", "ações."));
+	if (expedition_->entries() && game().pending != ADV_OVER)
+		show_recap(expedition_->number());
+	game_text(expedition_->last());
+	celebrate(true);
+	settle(false);
 }
 
 void Session::close()
@@ -342,6 +381,7 @@ void Session::message(Millis now, const Message &m)
 		order(m, text.substr(1));
 	else
 		play_text(m, text);
+	celebrate();
 }
 
 void Session::message_deleted(Millis now, const std::string &id)
@@ -489,6 +529,10 @@ bool Session::execute(const Intent &intent, const std::string &origin,
 			users.push_back(user);
 		}
 	}
+	if (auto switched = ballot_.switched(); !switched.empty())
+		extra["trocas"] = switched;
+	const bool fallen = memory_->fall().has_value();
+
 	try {
 		for (const auto &user : users)
 			introduce(user);
@@ -502,6 +546,10 @@ bool Session::execute(const Intent &intent, const std::string &origin,
 		stop(e);
 		return false;
 	}
+	find_relic();
+	celebrate();
+	if (!fallen)
+		ask_last_words();
 	settle(origin == "rodizio"); // uma ação forçada não gasta a vez de ninguém
 	return true;
 }
@@ -573,6 +621,7 @@ void Session::ended()
 		       " chegou ao melhor final, com " +
 		       plural(static_cast<std::size_t>(expedition_->entries()), "ação", "ações") +
 		       ". !reiniciar começa outra.");
+		show_recap(expedition_->number());
 		return;
 	case ADV_CLASS_NONE:
 		notice("O jogo parou por um erro interno. !desfazer volta à ação anterior.");
@@ -583,6 +632,8 @@ void Session::ended()
 	}
 
 	std::string text = "Fim da expedição nº " + std::to_string(expedition_->number()) + ". ";
+
+	show_recap(expedition_->number());
 
 	switch (settings_.restart) {
 	case Restart::streamer:

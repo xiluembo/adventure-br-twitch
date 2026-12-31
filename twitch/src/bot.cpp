@@ -293,7 +293,7 @@ void Bot::obey()
 			print_("Conectado ao chat.");
 			if (!started_) {
 				started_ = true;
-				session_.start(played_, fresh_);
+				session_.start(played_, fresh_, config_.campaign);
 			} else if (down_since_ && steady() - *down_since_ >= noticeable) {
 				outbox_.push("A conexão caiu por um momento, e o jogo esperou. "
 					     "Se o seu voto não contou, mande de novo.");

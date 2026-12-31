@@ -1,6 +1,7 @@
 #include "advent/host/expedition.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <utility>
 
 #include "advent/text_pt_BR.h"
@@ -108,7 +109,7 @@ std::string hash_text(const adv_game &game)
 	return s;
 }
 
-void Expedition::write(json line)
+void Expedition::write(json &line)
 {
 	if (options_.wall)
 		line["hora"] = options_.wall();
@@ -151,13 +152,16 @@ Expedition Expedition::begin(const std::filesystem::path &path, const Options &o
 	e.number_ = options.number;
 	e.now_.reply = start(e.now_.game, options.fixes, options.seed);
 	e.file_ = AppendFile::open(path, true);
-	e.write({ { "t", "inicio" },
-		  { "versao", journal_version },
-		  { "expedicao", options.number },
-		  { "correcoes", e.now_.game.fixes },
-		  { "semente", options.seed },
-		  { "hash", hash_text(e.now_.game) } });
-	e.tell(Step::Kind::began);
+
+	json line = { { "t", "inicio" },
+		      { "versao", journal_version },
+		      { "expedicao", options.number },
+		      { "correcoes", e.now_.game.fixes },
+		      { "semente", options.seed },
+		      { "hash", hash_text(e.now_.game) } };
+
+	e.write(line);
+	e.tell(Step::Kind::began, "", 0, &line);
 	return e;
 }
 
@@ -174,11 +178,11 @@ Reply Expedition::submit(const std::string &line, const std::string &said, const
 	record["dito"] = said;
 	record["hash"] = hash_text(next.game);
 	record.update(extra);
-	write(std::move(record));
+	write(record);
 
 	remember();
 	now_ = std::move(next);
-	tell(Step::Kind::played, label);
+	tell(Step::Kind::played, label, 0, &record);
 	if (++since_checkpoint_ >= options_.checkpoint_every) {
 		try {
 			checkpoint();
@@ -202,10 +206,10 @@ std::size_t Expedition::undo(std::size_t count, const json &extra)
 	record["voltas"] = count;
 	record["hash"] = hash_text(back.game);
 	record.update(extra);
-	write(std::move(record));
+	write(record);
 	now_ = back;
 	past_.resize(past_.size() - count);
-	tell(Step::Kind::undone, "", count);
+	tell(Step::Kind::undone, "", count, &record);
 	return count;
 }
 
@@ -223,10 +227,13 @@ void Expedition::checkpoint()
 	unsigned char data[ADV_SNAPSHOT_SIZE];
 
 	adv_snapshot(&now_.game, data);
-	write({ { "t", "instantaneo" },
-		{ "n", now_.entries },
-		{ "dados", to_hex(data, sizeof(data)) },
-		{ "texto", now_.reply.text } });
+
+	json line = { { "t", "instantaneo" },
+		      { "n", now_.entries },
+		      { "dados", to_hex(data, sizeof(data)) },
+		      { "texto", now_.reply.text } };
+
+	write(line);
 	since_checkpoint_ = 0;
 }
 
@@ -242,7 +249,7 @@ bool Expedition::replay(const json &line)
 		remember();
 		now_.reply = play(now_.game, typed, said);
 		now_.entries = line.at("n");
-		tell(Step::Kind::played, label);
+		tell(Step::Kind::played, label, 0, &line);
 		return line.at("hash") == hash_text(now_.game);
 	}
 	if (type == "desfazer") {
@@ -252,7 +259,7 @@ bool Expedition::replay(const json &line)
 			return false;
 		now_ = past_[past_.size() - count];
 		past_.resize(past_.size() - count);
-		tell(Step::Kind::undone, "", count);
+		tell(Step::Kind::undone, "", count, &line);
 		return line.at("hash") == hash_text(now_.game);
 	}
 	if (type != "instantaneo")
@@ -264,16 +271,38 @@ std::optional<Expedition> Expedition::recover(const std::filesystem::path &path,
 					      const Options &options, Recovery &info)
 {
 	Expedition e;
+
+	e.options_ = options;
+	e.file_ = AppendFile::open(path, false);
+
+	const std::string data = e.file_.read_all();
+	const std::size_t whole = e.load(data, path, info);
+
+	if (!whole)
+		return std::nullopt;
+	if (info.torn)
+		e.file_.truncate(whole);
+	return e;
+}
+
+std::optional<Expedition> Expedition::look(const std::filesystem::path &path,
+					   const Options &options, Recovery &info)
+{
+	Expedition e;
+
+	e.options_ = options;
+	return e.load(read_file(path), path, info) ? std::optional(std::move(e)) : std::nullopt;
+}
+
+std::size_t Expedition::load(const std::string &data, const std::filesystem::path &path,
+			     Recovery &info)
+{
 	std::vector<json> lines;
-	std::string data;
 	auto where = [&](std::size_t i) {
 		return to_utf8(path) + ":" + std::to_string(i + 1) + ": ";
 	};
 
 	info = {};
-	e.options_ = options;
-	e.file_ = AppendFile::open(path, false);
-	data = e.file_.read_all();
 
 	std::size_t whole = data.rfind('\n') + 1; // npos + 1 é 0
 
@@ -287,7 +316,7 @@ std::optional<Expedition> Expedition::recover(const std::filesystem::path &path,
 			throw JournalError(where(lines.size() - 1) + "linha estragada");
 	}
 	if (lines.empty())
-		return std::nullopt;
+		return 0;
 
 	std::size_t i = 0;
 
@@ -299,13 +328,13 @@ std::optional<Expedition> Expedition::recover(const std::filesystem::path &path,
 			throw JournalError(where(0) + "não é o registro de uma expedição");
 		if (first.at("versao").get<int>() > journal_version)
 			throw JournalError(where(0) + "gravado por uma versão mais nova do jogo");
-		e.number_ = first.at("expedicao");
-		e.now_.reply = start(e.now_.game, first.at("correcoes"), first.at("semente"));
-		same = first.at("hash") == hash_text(e.now_.game);
-		e.tell(Step::Kind::began);
+		number_ = first.at("expedicao");
+		now_.reply = start(now_.game, first.at("correcoes"), first.at("semente"));
+		same = first.at("hash") == hash_text(now_.game);
+		tell(Step::Kind::began, "", 0, &first);
 
 		for (i = 1; same && i < lines.size(); ++i)
-			same = e.replay(lines[i]);
+			same = replay(lines[i]);
 		while (!same) {
 			// As regras mudaram desde a gravação. O próximo instantâneo resolve.
 			unsigned char snapshot[ADV_SNAPSHOT_SIZE];
@@ -320,26 +349,31 @@ std::optional<Expedition> Expedition::recover(const std::filesystem::path &path,
 						   "esta versão do jogo não repete a partida gravada");
 			if (!from_hex(lines[i].at("dados").get<std::string>(), snapshot,
 				      sizeof(snapshot)) ||
-			    adv_restore(&e.now_.game, snapshot, sizeof(snapshot)) != ADV_RESTORE_OK)
+			    adv_restore(&now_.game, snapshot, sizeof(snapshot)) != ADV_RESTORE_OK)
 				throw JournalError(where(i) + "instantâneo inválido");
-			e.now_.reply = {};
-			e.now_.reply.text = lines[i].at("texto");
-			e.now_.entries = lines[i].at("n");
-			e.past_.clear();
-			e.tell(Step::Kind::restored);
+			now_.reply = {};
+			now_.reply.text = lines[i].at("texto");
+			now_.entries = lines[i].at("n");
+			past_.clear();
+			tell(Step::Kind::restored);
 			same = true;
 			for (++i; same && i < lines.size(); ++i)
-				same = e.replay(lines[i]);
+				same = replay(lines[i]);
 		}
 	} catch (const json::exception &) {
 		throw JournalError(where(std::min(i, lines.size() - 1)) + "linha estragada");
 	}
 
-	if (whole < data.size()) {
-		info.torn = true;
-		e.file_.truncate(whole);
-	}
-	return e;
+	info.torn = whole < data.size();
+	return whole;
+}
+
+std::filesystem::path expedition_file(const std::filesystem::path &directory, int number)
+{
+	char file[32];
+
+	std::snprintf(file, sizeof(file), "expedicao-%04d.jsonl", number);
+	return directory / file;
 }
 
 } // namespace advent

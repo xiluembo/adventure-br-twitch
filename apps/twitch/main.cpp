@@ -28,6 +28,7 @@ const char usage[] =
 	"  --pasta <pasta>        onde ficam as expedições (padrão: expedicoes)\n"
 	"  --config <arquivo>     configuração em JSON\n"
 	"  --nova                 começa outra expedição em vez de retomar a última\n"
+	"  --campanha <nome>      outra campanha, criada se não existir (padrão: a última)\n"
 	"  --esquecer-login       revoga e apaga o login gravado, e sai\n"
 	"  --credenciais <arquivo> onde guardar o login\n"
 	"  --cliente <id>         outro aplicativo da Twitch, do tipo Público\n"
@@ -69,7 +70,7 @@ int run(int argc, char **argv)
 			(arg == "--nova" ? fresh : forget) = true;
 			continue;
 		}
-		if (arg != "--canal" && arg != "--pasta" && arg != "--config" &&
+		if (arg != "--canal" && arg != "--pasta" && arg != "--config" && arg != "--campanha" &&
 		    arg != "--credenciais" && arg != "--cliente" && arg != "--servidor") {
 			std::fputs(usage, arg == "--help" || arg == "-h" ? stdout : stderr);
 			return arg == "--help" || arg == "-h" ? 0 : 2;
@@ -86,6 +87,8 @@ int run(int argc, char **argv)
 					c = static_cast<char>(c - 'A' + 'a');
 		} else if (arg == "--pasta") {
 			directory = value;
+		} else if (arg == "--campanha") {
+			config.campaign = value;
 		} else if (arg == "--config") {
 			settings = Settings::from_json(nlohmann::json::parse(
 				read_file(value), nullptr, true, true));

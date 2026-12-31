@@ -119,8 +119,13 @@ void Session::resolve_tie(std::vector<Ballot::Option> tied)
 {
 	std::string list;
 
-	for (std::size_t i = 0; i < tied.size(); ++i)
+	json among = json::array();
+
+	for (std::size_t i = 0; i < tied.size(); ++i) {
 		list += (i ? ", " : "") + std::to_string(i + 1) + ". " + tied[i].intent.label;
+		among.push_back(tied[i].intent.label);
+	}
+	note_safely("empate", { { "entre", among } });
 
 	switch (settings_.tie) {
 	case Tie::first:
@@ -207,6 +212,7 @@ void Session::resolve_restart()
 void Session::restart()
 {
 	reset_all();
+	mark_end();
 	try {
 		begin_expedition(expedition_->number() + 1);
 	} catch (const FileError &e) {

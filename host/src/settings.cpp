@@ -79,6 +79,14 @@ const std::vector<OrderInfo> orders = {
 	{ Order::move, "mover", Role::moderator },
 	{ Order::charting, "mapa", Role::streamer },
 	{ Order::aid, "auxilio", Role::streamer },
+	{ Order::achievements, "conquistas", Role::everyone },
+	{ Order::recap, "resumo", Role::everyone },
+	{ Order::epitaph, "epitafio", Role::everyone },
+	{ Order::approve, "aprovar", Role::streamer },
+	{ Order::reject, "rejeitar", Role::streamer },
+	{ Order::relics, "vestigios", Role::streamer },
+	{ Order::campaign, "campanha", Role::streamer },
+	{ Order::forget, "esquecer", Role::everyone },
 };
 
 template <class T> const char *find_name(const std::vector<Name<T>> &names, T value)
@@ -164,6 +172,8 @@ const std::vector<IntField> ints = {
 	{ "tamanho_da_nota", &Settings::max_note, 10, 300 },
 	{ "dias_de_conta", &Settings::min_account_days, 0, 3650 },
 	{ "instantaneo_a_cada", &Settings::checkpoint_every, 1, 1000 },
+	{ "chance_de_vestigio", &Settings::relic_chance, 1, 100 },
+	{ "dias_de_nomes", &Settings::keep_names_days, 0, 36500 },
 };
 
 } // namespace
@@ -223,6 +233,8 @@ json Settings::to_json() const
 		j[i.name] = this->*i.field;
 	j["prefixo"] = prefix;
 	j["lista_de_palavras"] = word_list;
+	j["conquistas"] = achievements;
+	j["vestigios"] = relics;
 	j["mapa"] = advent::name_of(charting);
 	j["auxilios"] = json::array();
 	for (Aid aid : aids)
@@ -271,10 +283,12 @@ Settings Settings::from_json(const json &j)
 			    v.get<std::string>().starts_with("!"))
 				bad(key, "use até 8 letras, sem começar com \"!\"");
 			s.prefix = v.get<std::string>();
-		} else if (key == "lista_de_palavras") {
+		} else if (key == "lista_de_palavras" || key == "conquistas" || key == "vestigios") {
 			if (!v.is_boolean())
 				bad(key, "use true ou false");
-			s.word_list = v.get<bool>();
+			(key == "conquistas"  ? s.achievements
+			 : key == "vestigios" ? s.relics
+					      : s.word_list) = v.get<bool>();
 		} else if (key == "mapa") {
 			if (!v.is_string() || !parse_charting(fold(v.get<std::string>()), s.charting))
 				bad(key, "use um destes: automatico, assistido, manual");

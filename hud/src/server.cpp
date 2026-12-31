@@ -307,7 +307,7 @@ void Server::routes()
 	});
 
 	s.Get("/", [](const httplib::Request &, httplib::Response &r) { r.set_redirect("/hud"); });
-	for (const char *page : { "hud", "painel", "mapa", "texto" })
+	for (const char *page : { "hud", "painel", "mapa", "texto", "diario" })
 		s.Get(std::string("/") + page, [=, this](const auto &q, auto &r) {
 			send_file(q, r, options_.web / (std::string(page) + ".html"));
 		});
@@ -319,6 +319,16 @@ void Server::routes()
 		send_file(q, r, options_.web / q.matches[1].str() /
 					(q.matches[2].str() + "." + q.matches[3].str()));
 	});
+	s.Get(R"(/diario/([0-9]{1,9})\.json)", [this](const auto &q, auto &r) {
+		const std::string diary = options_.diary ? options_.diary(std::stoi(q.matches[1])) : "";
+
+		r.set_header("Cache-Control", "no-store");
+		if (diary.empty())
+			r.status = 404;
+		else
+			r.set_content(diary, "application/json");
+	});
+
 	auto send = [](const auto &q, auto &r, const std::optional<fs::path> &path) {
 		if (path)
 			send_file(q, r, *path);

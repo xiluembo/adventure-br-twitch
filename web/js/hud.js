@@ -106,7 +106,7 @@ function mostrarSituacao(e) {
 	if (auxilios.valores) itens.push(el("li", {}, `Lâmpada: ${auxilios.valores.lampada} turnos · Agora: ${auxilios.valores.pontos} pontos`));
 	if (auxilios.saidas?.length) itens.push(el("li", {}, `Por tentar: ${auxilios.saidas.join(", ")}`));
 	if (e.pontos) itens.push(el("li", {}, `Pontos: ${e.pontos.valor} de ${e.pontos.maximo}`));
-	itens.push(el("li", { class: "discreto" }, `Expedição ${e.expedicao}`));
+	itens.push(el("li", { class: "discreto" }, `${e.campanha && e.campanha !== "Principal" ? `${e.campanha} · ` : ""}Expedição ${e.expedicao}`));
 	$("situacao").replaceChildren(el("ul", {}, ...itens));
 }
 
@@ -151,6 +151,30 @@ function legendar(legenda) {
 	const l = $("legendas"); // as antigas dão lugar às novas, sem cortar nenhuma
 	while (l.children.length > 1 && l.scrollWidth > l.clientWidth) l.firstChild.remove();
 	setTimeout(() => li.remove(), 4500);
+}
+
+// Uma de cada vez, e só as que chegam com a página aberta
+let premiada = null, campanha = null;
+const premios = [];
+
+function mostrarPremio() {
+	const p = premios[0];
+	if (!p) return $("conquistas").replaceChildren();
+	$("conquistas").replaceChildren(el("li", {}, el("b", {}, `🏆 ${p.nome}`), el("div", {}, p.texto),
+		nomes && p.quem.length ? el("small", {}, p.quem.slice(0, 5).join(", ") + (p.quem.length > 5 ? "…" : "")) : null));
+	caber("q-conquistas");
+	setTimeout(() => { premios.shift(); mostrarPremio(); }, 7000);
+}
+
+function premiar(c) {
+	const ultima = c.recentes.at(-1)?.n ?? 0;
+	const novas = premiada === null || c.campanha !== campanha ? [] : c.recentes.filter((p) => p.n > premiada);
+	const parada = !premios.length;
+	premiada = ultima;
+	campanha = c.campanha;
+	premios.push(...novas);
+	premios.splice(6); // muitas de uma vez: o resto fica no diário
+	if (parada && novas.length) mostrarPremio();
 }
 
 function mostrar() {
@@ -206,6 +230,7 @@ ouvir({
 	},
 	aparencia: vestir,
 	auxilios: (a) => { auxilios = a; mostrar(); },
+	conquistas: premiar,
 	cena: (c) => { camadas = c; mostrar(); },
 	som: (s, idade) => {
 		const novos = efeitos !== null && s.n !== efeitos && idade < 3000; // ao abrir, não repete os antigos

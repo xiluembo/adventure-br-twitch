@@ -21,3 +21,21 @@ foreach(script ${scripts})
       -P "${CMAKE_CURRENT_SOURCE_DIR}/roteiro.cmake")
   set_tests_properties(roteiro.${name} PROPERTIES LABELS sessao TIMEOUT 120)
 endforeach()
+
+add_executable(test_conquistas test_conquistas.cpp)
+target_link_libraries(test_conquistas PRIVATE advent_host advent_text_pt_BR advent_cxx_flags)
+add_test(NAME conquistas.regras COMMAND test_conquistas regras)
+add_test(NAME conquistas.arquivo COMMAND test_conquistas arquivo)
+add_test(NAME conquistas.vitoria
+  COMMAND test_conquistas vitoria "${PROJECT_SOURCE_DIR}/tests/idioma/partida-350.txt")
+add_test(NAME conquistas.documentado
+  COMMAND test_conquistas documentado "${PROJECT_SOURCE_DIR}/docs/CONQUISTAS.md")
+set_tests_properties(conquistas.regras conquistas.arquivo conquistas.vitoria conquistas.documentado
+  PROPERTIES LABELS sessao TIMEOUT 120)
+
+add_executable(test_memoria test_memoria.cpp)
+target_link_libraries(test_memoria PRIVATE advent_host advent_cxx_flags)
+foreach(t vestigios campanhas esquecer nomes anuncios registro)
+  add_test(NAME memoria.${t} COMMAND test_memoria ${t})
+  set_tests_properties(memoria.${t} PROPERTIES LABELS sessao TIMEOUT 120)
+endforeach()

@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const ROTULOS = {
 	cena: "Cena", lugar: "Lugar", situacao: "Situação", texto: "Texto", inventario: "Nas mãos",
 	mapa: "Mapa", votos: "Votação", avisos: "Avisos", notas: "Notas do lugar", legendas: "Legendas dos sons",
+	conquistas: "Conquistas",
 };
 
 // A chave vem depois de "#", que o navegador não manda para lugar nenhum. Sai da barra de
@@ -149,9 +150,37 @@ function mostrarPainel(p) {
 	const campo = $("rodada").querySelector("input");
 	if (document.activeElement !== campo) campo.value = p.rodada;
 	for (const c of document.querySelectorAll("[data-auxilio]")) c.checked = p.auxilios.includes(c.dataset.auxilio);
+	mostrarMemoria(p);
 	$("problemas").textContent = p.registro.length;
 	$("registro").replaceChildren(...p.registro.map((t) => el("li", {}, t)));
 }
+
+// ---- memória ----
+
+let inscricoesMostradas = "";
+
+function mostrarMemoria(p) {
+	const campo = $("campanhas");
+	if (document.activeElement !== campo) {
+		campo.replaceChildren(...p.campanhas.map((c) => el("option", { value: c }, c)));
+		campo.value = estado?.campanha ?? p.campanhas[0];
+	}
+	$("vestigios").checked = p.vestigios;
+	const assinatura = JSON.stringify(p.inscricoes);
+	if (assinatura === inscricoesMostradas) return;
+	inscricoesMostradas = assinatura;
+	const esperam = p.inscricoes.filter((i) => !i.aprovada), prontas = p.inscricoes.filter((i) => i.aprovada);
+	$("esperam").textContent = esperam.length;
+	$("aprovar-tudo").hidden = esperam.length < 2;
+	$("inscricoes").replaceChildren(...(p.inscricoes.length ? [...esperam, ...prontas].map((i) => el("li", {},
+		el("p", {}, `“${i.texto}”`, el("small", {}, `${i.codigo} · ${i.quem || "do programa"} · ${i.lugar}${i.aprovada ? " · aprovada" : ""}`)),
+		!i.aprovada && el("button", { "data-manda": `!aprovar ${i.codigo}`, "aria-label": `Aprovar ${i.codigo}` }, "Aprovar"),
+		el("button", { "data-manda": `!rejeitar ${i.codigo}`, "aria-label": `Apagar ${i.codigo}` }, i.aprovada ? "Apagar" : "Rejeitar")))
+		: [el("li", { class: "nota" }, "Nenhuma inscrição.")]));
+}
+
+$("vestigios").addEventListener("change", () => comando("!vestigios"));
+$("campanhas").addEventListener("change", () => comando("!campanha " + $("campanhas").value));
 
 // ---- mapa ----
 
