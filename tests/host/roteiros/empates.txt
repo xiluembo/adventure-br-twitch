@@ -14,6 +14,8 @@ eva: leste
 +10
 ? Nova votação só entre: 1. norte, 2. sul.
 ana: leste
+eva: leste
+fabi: leste
 +1
 ana: sul
 bia: sul
@@ -44,3 +46,24 @@ ana: leste
 bia: leste
 +10
 ? ▸ leste (2 de 2 votos)
+
+# opção vetada no desempate não vence nem sem votos
++1
+ana: norte
+bia: sul
++10
+? Nova votação
+streamer: !desfazer
+ana: norte
+bia: sul
++10
+? Nova votação
++1
+ana: norte
+bia: sul
++1
+streamer: !vetar norte
+? Vetado: norte.
+@apagar bia
++20
+?! ▸

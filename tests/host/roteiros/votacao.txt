@@ -54,6 +54,21 @@ bia: sul
 +20
 ?! ▸
 
+# sobrando algum voto, a rodada segue
+ana: norte
+bia: norte
++5
+@apagar ana
++4
+?! ▸
++1
+? ▸ norte (1 de 1 voto)
+streamer: !desfazer x
+? Diga quantas ações.
+streamer: !desfazer 0
+? Diga quantas ações.
+streamer: !desfazer
+
 # e o próximo voto ganha a rodada inteira
 ana: norte
 +5

@@ -217,6 +217,11 @@ int main(int argc, char **argv)
 	console_open();
 	try {
 		return run(argc, argv);
+	} catch (const JournalError &e) {
+		std::fprintf(stderr, "advent-chatsim: %s\n"
+				     "O arquivo não foi alterado. --nova começa outra expedição.\n",
+			     e.what());
+		return 1;
 	} catch (const std::exception &e) {
 		std::fflush(stdout);
 		std::fprintf(stderr, "advent-chatsim: %s\n", e.what());

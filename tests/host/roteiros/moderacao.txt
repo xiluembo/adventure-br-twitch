@@ -59,10 +59,17 @@ dora: !vetar
 ? Votação cancelada.
 +20
 ?! ▸
+# o veto vale só para a rodada
+ana: sul
+streamer: !apurar
+? ▸ sul
+streamer: !desfazer
++1
 
 # bloqueio, que sobrevive à queda
 bia: !bloquear @CAIO
 ? caio não participa mais.
+?! Não encontrei
 streamer: oi
 bia: !bloquear streamer
 ? Você não pode bloquear streamer.
@@ -74,6 +81,7 @@ caio: norte
 ?! ▸
 bia: !desbloquear caio
 ? caio pode participar de novo.
+?! Não encontrei
 caio: sul
 +10
 ? ▸ sul

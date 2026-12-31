@@ -47,18 +47,25 @@ ana: norte
 ? Fim da expedição nº 1.
 
 # votação aberta pelo streamer
+streamer: !forçar norte
+?! ▸
 streamer: !votar
 ? Começar outra expedição?
+streamer: !forçar norte
+?! ▸
 ana: não
 bia: sim
 +10
 ? Ficamos por aqui.
+?! Fim da expedição
 streamer: !votar
 ana: sim
 bia: sim
 caio: não
 +10
 ? Outra expedição: 2 de 3 votos.
+?! Ficamos por aqui
+?! continua
 ? Expedição nº 2.
 ? Você quer instruções?
 
@@ -70,6 +77,10 @@ ana: sim
 bia: não
 +10
 ? A expedição continua.
+# o pedido de abandono não sobrevive a outra ação, nem ao tempo
+streamer: !reiniciar
+? repita !reiniciar
+streamer: !forçar olhar
 streamer: !reiniciar
 ? repita !reiniciar
 +61
@@ -77,6 +88,13 @@ streamer: !reiniciar
 ? repita !reiniciar
 streamer: !reiniciar
 ? Expedição nº 3.
+
+# uma votação recusada no meio de uma pergunta volta à pergunta
+streamer: !votar
+ana: não
++10
+? A expedição continua.
+? Vale só "sim" ou "não".
 
 # morrer: cai em um poço no escuro, e a ressurreição tem uma rodada mais longa
 @semente 5

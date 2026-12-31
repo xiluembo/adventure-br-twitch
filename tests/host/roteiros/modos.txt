@@ -53,7 +53,10 @@ streamer: !fila
 dora: desistir
 ? ▸ desistir (dora)
 ? O streamer confirma
-+20
++50
+?! ▸
+?! Vez de
+?! saiu
 streamer: !recusar
 ? ▸ não (streamer)
 @queda
@@ -93,3 +96,35 @@ streamer: olhar
 ? ▸ olhar (streamer)
 streamer: !modo qualquer
 ? Modos:
+
+# depois do fim, ninguém é sorteado
+streamer: !modo sorteio
+eva: olhar
+? controla por
+streamer: !forçar desistir
+streamer: !confirmar
+? Fim da expedição
++300
+eva: olhar
+eva: !deixar
+?! sort
+streamer: !reiniciar
+
+# uma fila comprida aparece resumida
+streamer: !modo rodízio
+p1: !entrar
+p2: !entrar
+p3: !entrar
+p4: !entrar
+p5: !entrar
+p6: !entrar
+p7: !entrar
+p8: !entrar
+p9: !entrar
+p10: !entrar
+p11: !entrar
+p12: !entrar
++1
+p1: !entrar
+streamer: !fila
+? Fila: p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 e mais 2
