@@ -17,4 +17,7 @@ FetchContent_Declare(httplib
 FetchContent_MakeAvailable(httplib)
 if(WIN32) # o MinGW assume um Windows mais antigo do que a biblioteca aceita
   target_compile_definitions(httplib INTERFACE _WIN32_WINNT=0x0A00)
+  if(ADVENT_STATIC AND ADVENT_BUILD_TWITCH)
+    target_link_libraries(httplib INTERFACE bcrypt) # o sorteio do OpenSSL
+  endif()
 endif()
