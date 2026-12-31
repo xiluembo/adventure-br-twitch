@@ -66,25 +66,49 @@ be able to do something.  The game parser uses only simple two word
 Build & Install
 ---------------
 
-It is highly recommended to use released tarballs since they include a
-ready-made configure script which generates a portable `Makefile`.  The
-only requirements for building released versions is `make` and a working
-C compiler:
+The only requirements are CMake 3.21 or later and a C compiler:
 
-    ./configure
-    make
+```bash
+cmake --preset release
+```
 
-The following command installs the game into `/usr/local/bin`, and the
-manual and other documents in `/usr/local/share`.  You can change this
-by calling `configure --prefix=PATH`, to install elsewhere.  For more
-help, see `configure --help`:
+```bash
+cmake --build --preset release
+```
 
-    sudo make install-strip
+The game is `build/release/bin/advent`. To install it, together with the manual
+and other documents:
 
-**Note:** when checking out code from GIT, use <kbd>./autogen.sh</kbd>
-to generate a `configure` script.  It is a generated file and otherwise
-only included in released tarballs.  This is the only time you need the
-`autoconf` and `automake` tools.
+```bash
+sudo cmake --install build/release --strip
+```
+
+Options, given as `-D<option>=<value>` to the first command:
+
+| Option                  | Default | Replaces                  |
+|-------------------------|---------|---------------------------|
+| `CMAKE_INSTALL_PREFIX`  | system  | `configure --prefix`      |
+| `ADVENT_BUILTIN`        | `ON`    | `--disable-builtin`       |
+| `ADVENT_SAVEDIR`        | empty   | `--with-savedir`          |
+| `ADVENT_PROGRAM_SUFFIX` | empty   | `--program-suffix`        |
+
+To run the tests:
+
+```bash
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+```
+
+
+Adventure BR
+------------
+
+This fork is being turned into a Brazilian Portuguese version of the game that a
+Twitch chat can play. So far it has the CMake build, the frozen original in
+`legacy/` and an audit of its behaviour. The game itself is unchanged and still
+in English. In Portuguese:
+
+ - [Plano](docs/PLANO.md)
+ - [Auditoria do jogo original](docs/AUDITORIA.md)
 
 
 Origin & References

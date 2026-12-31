@@ -1,0 +1,3 @@
+/* Gerado pelo CMake. */
+#cmakedefine BUILTIN 1
+#cmakedefine SAVEDIR "@SAVEDIR@"

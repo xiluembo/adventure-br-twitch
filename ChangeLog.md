@@ -4,6 +4,17 @@ Change Log
 All relevant changes to the project are documented in this file.
 
 
+[UNRELEASED][]
+--------------
+
+### Changes
+ - Replace autotools with CMake.  See the README for the equivalent options
+ - Move the original source from `src/` to `legacy/`, unmodified, as the
+   reference for the upcoming Portuguese version
+ - Add a test oracle and an audit of the original game, `docs/AUDITORIA.md`
+ - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
+
+
 [v4.2][] - 2023-08-08
 ---------------------
 

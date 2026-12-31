@@ -49,13 +49,11 @@ jobs:
           mkdir coverity
           tar xzf coverity-latest.tar.gz --strip 1 -C coverity
       - name: Configure
-        run: |
-          ./autogen.sh
-          ./configure --prefix=
+        run: cmake -S . -B build -DBUILD_TESTING=OFF
       - name: Build
         run: |
           export PATH=`pwd`/coverity/bin:$PATH
-          cov-build --dir cov-int make
+          cov-build --dir cov-int cmake --build build
       - name: Submit results to Coverity Scan
         env:
           TOKEN: ${{ secrets.COVERITY_SCAN_TOKEN }}

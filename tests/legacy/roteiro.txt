@@ -1,0 +1,31 @@
+n
+in
+get keys
+get lamp
+get food
+get bottle
+inventory
+look
+w
+follow stream
+d
+s
+unlock grate
+enter
+light lamp
+w
+get cage
+w
+get rod
+w
+w
+drop rod
+get bird
+get rod
+w
+d
+d
+drop bird
+score
+quit
+y

@@ -3,10 +3,10 @@
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 %:
-	dh $@ --with autoreconf
+	dh $@ --buildsystem=cmake
 
 override_dh_auto_configure:
-	dh_auto_configure -- --prefix=/usr --bindir=/usr/games --program-suffix=4
+	dh_auto_configure -- -DCMAKE_INSTALL_BINDIR=games -DADVENT_PROGRAM_SUFFIX=4
 
 override_dh_auto_install:
 	dh_auto_install
