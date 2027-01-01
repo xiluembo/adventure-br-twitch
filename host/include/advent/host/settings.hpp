@@ -32,7 +32,8 @@ enum class Order {
 	name_place, note, mark, unmark, remember, erase, sketch, link, cut, unite, separate, move,
 	charting, aid,
 	// a memória da comunidade
-	achievements, recap, epitaph, approve, reject, relics, campaign, forget
+	achievements, recap, epitaph, approve, reject, relics, campaign, forget,
+	hint, hints
 };
 
 struct Settings {
@@ -65,6 +66,7 @@ struct Settings {
 	bool achievements = true;
 	bool relics = false;            // inscrições de expedições que acabaram mal
 	int relic_chance = 50;          // de cada 100 vezes que se passa por uma
+	bool hints = false;             // as dicas do jogo original, com !dica
 	int keep_names_days = 0;        // depois disso, os nomes saem do registro; 0: nunca
 
 	int checkpoint_every = 25;

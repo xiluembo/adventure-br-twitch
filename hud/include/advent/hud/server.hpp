@@ -30,6 +30,7 @@ struct Options {
 						  // Chamado de outra linha de execução.
 	std::function<std::string(int)> diary; // o diário de uma expedição, em JSON, ou "" se não
 					       // há. Também de outra linha de execução.
+	std::string address = "127.0.0.1"; // "0.0.0.0" só em um contêiner, que isola a rede
 };
 
 class Server {

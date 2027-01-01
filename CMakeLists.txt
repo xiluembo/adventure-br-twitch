@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(advent
-  VERSION 4.2
+  VERSION 5.0
   DESCRIPTION "Colossal Cave Adventure"
   HOMEPAGE_URL "https://github.com/xiluembo/adventure-br-twitch"
   LANGUAGES C)
@@ -26,6 +26,7 @@ option(ADVENT_BUILD_HOST "Compila o simulador de chat (C++20)" OFF)
 option(ADVENT_BUILD_TWITCH "Compila o jogo pelo chat da Twitch (C++20 e OpenSSL)" OFF)
 option(ADVENT_BUILD_HUD "Compila o HUD e o painel (C++20)" OFF)
 option(ADVENT_SANITIZE "Compila com AddressSanitizer e UBSan" OFF)
+option(ADVENT_STATIC "Programas sem bibliotecas à parte, para distribuir" OFF)
 
 # A biblioteca de C++ confere o próprio uso: um optional vazio, um índice fora do vetor.
 # O gcc 15 já faz isso sem otimização; os anteriores, só se pedirem.
@@ -36,6 +37,15 @@ if(ADVENT_SANITIZE)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
+if(ADVENT_STATIC)
+  set(OPENSSL_USE_STATIC_LIBS ON)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+  if(NOT MSVC)
+    add_link_options(-static)
+  endif()
+endif()
+
+include(cmake/pacotes.cmake)
 add_subdirectory(core)
 add_subdirectory(apps/cli)
 if(ADVENT_BUILD_HOST OR ADVENT_BUILD_TWITCH OR ADVENT_BUILD_HUD)
@@ -63,23 +73,21 @@ if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 
-# Documentação e atalho
+# Documentação e atalhos
 set(SUFFIX "${ADVENT_PROGRAM_SUFFIX}")
-configure_file(cmake/advent.desktop.in advent.desktop @ONLY)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/advent.desktop"
-  DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
 install(FILES README.md LICENSE doc/advent.txt doc/cheat.txt doc/map.jpg doc/READ.ME
   DESTINATION "${CMAKE_INSTALL_DOCDIR}")
-install(FILES doc/advent.6
-  DESTINATION "${CMAKE_INSTALL_MANDIR}/man6"
-  RENAME "advent${ADVENT_PROGRAM_SUFFIX}.6")
-install(FILES doc/pt_BR/advent.6
-  DESTINATION "${CMAKE_INSTALL_MANDIR}/pt_BR/man6"
-  RENAME "advent${ADVENT_PROGRAM_SUFFIX}.6")
-
-# Pacote de fontes (cmake --build . --target package_source)
-set(CPACK_PACKAGE_VENDOR "Adventure BR")
-set(CPACK_SOURCE_GENERATOR "TGZ")
-set(CPACK_SOURCE_PACKAGE_FILE_NAME "advent-${PROJECT_VERSION}")
-set(CPACK_SOURCE_IGNORE_FILES "/\\\\.git/" "/build[^/]*/")
-include(CPack)
+if(NOT WIN32)
+  configure_file(cmake/advent.desktop.in advent.desktop @ONLY)
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/advent.desktop"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+  if(ADVENT_BUILD_TWITCH AND ADVENT_BUILD_HUD)
+    install(FILES cmake/adventure-br.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+  endif()
+  install(FILES doc/advent.6
+    DESTINATION "${CMAKE_INSTALL_MANDIR}/man6"
+    RENAME "advent${ADVENT_PROGRAM_SUFFIX}.6")
+  install(FILES doc/pt_BR/advent.6
+    DESTINATION "${CMAKE_INSTALL_MANDIR}/pt_BR/man6"
+    RENAME "advent${ADVENT_PROGRAM_SUFFIX}.6")
+endif()

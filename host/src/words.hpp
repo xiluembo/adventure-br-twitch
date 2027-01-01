@@ -51,4 +51,22 @@ inline bool is_saving(const Intent &i)
 	return i.command.verb == SUSPEND || i.command.verb == LOAD;
 }
 
+// Sem as quebras de linha
+inline std::string one_line(const std::string &text)
+{
+	std::string out;
+
+	for (char c : text) {
+		if (c == '\n' || c == ' ') {
+			if (!out.empty() && out.back() != ' ')
+				out += ' ';
+		} else {
+			out += c;
+		}
+	}
+	while (!out.empty() && out.back() == ' ')
+		out.pop_back();
+	return out;
+}
+
 } // namespace advent

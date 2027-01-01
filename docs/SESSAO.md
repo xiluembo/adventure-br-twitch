@@ -17,8 +17,8 @@ O que você escreve vale como o streamer. Para falar por outra pessoa, use
 
 | Opção | Para quê |
 |---|---|
-| `--pasta <pasta>` | Onde ficam as expedições. Padrão: `expedicoes` |
-| `--config <arquivo>` | Configuração em JSON |
+| `--pasta <pasta>` | Onde ficam as expedições. Padrão: `expedicoes`, se já existir onde você está, ou a pasta do seu usuário, que aparece ao abrir |
+| `--config <arquivo>` | Configuração em JSON. Padrão: `configuracao.json` na pasta das expedições, se houver |
 | `--pessoas <n>` | Gente simulada: vota, conversa e segue a maioria |
 | `--nova` | Começa outra expedição, em vez de retomar a última |
 | `--campanha <nome>` | Outra campanha, criada se não existir. Padrão: a última usada |
@@ -129,6 +129,8 @@ Na memória da comunidade. Isto também não chega ao jogo:
 | `!aprovar`, `!rejeitar [número ou tudo]` | streamer | Decide sobre as inscrições. Sem número, diz quantas esperam |
 | `!vestigios` | streamer | Liga ou desliga as inscrições |
 | `!campanha [nome]`, `!campanha nova <nome>` | streamer | Diz a campanha, troca, ou cria outra |
+| `!dica` | todos | Mostra uma dica do jogo, quando há uma para o lugar |
+| `!dicas` | streamer | Liga ou desliga as dicas |
 | `!esquecer` | todos | Tira você de todos os registros. O streamer pode usar `!esquecer <pessoa>` |
 
 Para escrever em outro lugar, comece com o número dele: `!nota @5 o machado ficou aqui`.
@@ -187,6 +189,11 @@ O diário completo, passo a passo, está na página `/diario`: veja [HUD.md](HUD
 A inscrição fica no último lugar que se reconhecia: em salas iguais ou no escuro, ela contaria
 onde vocês estão. O sorteio é da sessão, e não mexe na sorte do jogo.
 
+**Dicas** também começam desligadas. São seis, do próprio jogo: estavam nos textos do original, e
+ele nunca as mostrava. Com `!dicas`, quando a expedição passa tempo demais em um desses lugares, o
+programa pergunta se querem ajuda, e `!dica` responde. A conta só olha o que o texto já mostrou. No
+jogo de 1977 elas custavam pontos; aqui não custam, e o diário registra cada uma.
+
 ### Ser esquecido
 
 `!esquecer`, repetido em até 60 segundos, reescreve todos os registros de todas as campanhas:
@@ -242,6 +249,7 @@ Só é preciso escrever o que muda. Tempos em segundos. Nome ou valor errado é 
 | `vestigios` | `false` | As inscrições de outras expedições |
 | `chance_de_vestigio` | 50 | De cada 100 vezes que se passa por uma inscrição, quantas ela é vista |
 | `dias_de_nomes` | 0 | Depois de quantos dias os nomes saem do registro. 0 é nunca |
+| `dicas` | `false` | As dicas do jogo original |
 | `lista_de_palavras` | `false` | Permite `ajuda ajuda` |
 | `instantaneo_a_cada` | 25 | Ações entre dois instantâneos |
 | `permissoes` | acima | Papel mínimo por comando: `todos`, `inscrito`, `vip`, `moderador` ou `streamer` |
@@ -268,6 +276,7 @@ mesma partida.
 | `empate` | Uma votação empatada, e entre o quê |
 | `conquista` | Uma conquista, de quem, e a ação que a deu |
 | `vestigio` | Uma inscrição escrita, aprovada, apagada ou encontrada |
+| `dica` | Uma dica mostrada, e a quem pediu primeiro |
 
 - **Queda:** ao abrir, o programa repete o registro e confere cada estado. Uma última
   linha pela metade é descartada: ela não chegou a ser mostrada. Só os votos da rodada

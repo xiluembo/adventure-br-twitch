@@ -30,7 +30,8 @@ Session::Session(Settings settings, std::filesystem::path directory, Hooks hooks
 	: settings_(std::move(settings)), directory_(std::move(directory)),
 	  hooks_(std::move(hooks)), configured_mode_(settings_.mode),
 	  configured_round_(settings_.round), configured_charting_(settings_.charting),
-	  configured_aids_(settings_.aids), configured_relics_(settings_.relics)
+	  configured_aids_(settings_.aids), configured_relics_(settings_.relics),
+	  configured_hints_(settings_.hints)
 {
 }
 
@@ -142,6 +143,8 @@ void Session::save_state() const
 		j["auxilios_configurados"].push_back(name_of(aid));
 	j["vestigios"] = settings_.relics;
 	j["vestigios_configurados"] = configured_relics_;
+	j["dicas"] = settings_.hints;
+	j["dicas_configuradas"] = configured_hints_;
 	j["campanha"] = campaign_.id;
 	if (!forgetting_.empty())
 		j["esquecer"] = forgetting_;
@@ -197,6 +200,8 @@ void Session::load_state()
 					campaign_ = c;
 			forgetting_ = j.value("esquecer", forgetting_);
 		}
+		if (j.contains("dicas") && j.at("dicas_configuradas") == configured_hints_)
+			settings_.hints = j.at("dicas");
 		blocked_ = j.at("bloqueados").get<decltype(blocked_)>();
 		for (const auto &word : j.at("proibidas"))
 			if (auto f = Forbidden::word(word, settings_.fixes))
@@ -550,6 +555,7 @@ bool Session::execute(const Intent &intent, const std::string &origin,
 	celebrate();
 	if (!fallen)
 		ask_last_words();
+	offer_hint();
 	settle(origin == "rodizio"); // uma ação forçada não gasta a vez de ninguém
 	return true;
 }

@@ -1,7 +1,7 @@
 # HUD, mapa e painel
 
 Páginas que mostram o jogo no OBS, e um painel para o streamer. Funcionam com os três
-programas, na internet ou sem ela.
+programas, na internet ou sem ela. Para instalar, siga o [guia do streamer](STREAMER.md).
 
 ## Começar
 
@@ -37,6 +37,7 @@ jogo. O painel tira a chave da barra de endereço assim que abre.
 | `--sons <pasta>` | Seus sons |
 | `--temas <pasta>` | Seus temas, em `.css` |
 | `--web <pasta>` | Outra cópia das páginas, para mudar o visual |
+| `--escutar 0.0.0.0` | Só para contêiner: atende de fora dele |
 
 `advent-hud` também tem `--pasta`, `--nova`, `--campanha`, `--reproduzir`, `--ritmo <segundos>` e `--linear`.
 Nele, tudo o que você escreve vale na hora, sem votação.
@@ -186,7 +187,8 @@ CSS comum: pode mudar letras, bordas e o que mais quiser nas páginas.
 
 ## Segurança
 
-- O servidor só atende este computador (`127.0.0.1`), e recusa pedidos vindos de outros sites.
+- O servidor só atende este computador (`127.0.0.1`). No contêiner, é o `-p 127.0.0.1:9134:9134`
+  do Docker que garante isso. Ele também recusa pedidos vindos de outros sites.
 - Só o painel muda alguma coisa, e só com a chave, guardada em `painel.chave` na pasta das
   expedições. Apagar o arquivo cria outra.
 - Pessoas bloqueadas, palavras proibidas e erros do programa só vão para o painel.

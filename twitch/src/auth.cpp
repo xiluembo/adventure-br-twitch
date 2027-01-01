@@ -1,9 +1,9 @@
 #include "advent/twitch/auth.hpp"
 
 #include <algorithm>
-#include <cstdlib>
 
 #include "advent/host/file.hpp"
+#include "advent/host/folders.hpp"
 #include "advent/twitch/events.hpp"
 
 namespace advent::twitch {
@@ -17,30 +17,11 @@ namespace {
 const char scopes[] = "user:read:chat user:write:chat";
 const char form_type[] = "application/x-www-form-urlencoded";
 
-std::filesystem::path from_environment(const char *name)
-{
-#ifdef _WIN32
-	std::wstring wide(name, name + std::char_traits<char>::length(name));
-	const wchar_t *value = _wgetenv(wide.c_str());
-#else
-	const char *value = std::getenv(name);
-#endif
-	return value ? std::filesystem::path(value) : std::filesystem::path();
-}
-
 } // namespace
 
 std::filesystem::path default_credentials()
 {
-#ifdef _WIN32
-	std::filesystem::path base = from_environment("LOCALAPPDATA");
-#else
-	std::filesystem::path base = from_environment("XDG_CONFIG_HOME");
-
-	if (base.empty() || base.is_relative())
-		base = from_environment("HOME") / ".config";
-#endif
-	return base / "adventure-br" / "twitch.json";
+	return user_folder("XDG_CONFIG_HOME", ".config") / "twitch.json";
 }
 
 Auth::Auth(Endpoints endpoints, std::string client, std::filesystem::path file)

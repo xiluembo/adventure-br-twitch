@@ -8,8 +8,10 @@
 
 #include "advent/host/file.hpp"
 #include "advent/twitch/bot.hpp"
+#include "advent/twitch/check.hpp"
 
 #include "../common/hud_options.hpp"
+#include "../common/start.hpp"
 
 extern "C" {
 #include "console.h"
@@ -25,10 +27,11 @@ const char usage[] =
 	"O que você escrever aqui vale como escrito pelo streamer no chat. Para fechar: @sair\n"
 	"\n"
 	"  --canal <nome>         canal em que o jogo acontece (padrão: o da conta que entrar)\n"
-	"  --pasta <pasta>        onde ficam as expedições (padrão: expedicoes)\n"
-	"  --config <arquivo>     configuração em JSON\n"
+	"  --pasta <pasta>        onde ficam as expedições (padrão: uma pasta sua)\n"
+	"  --config <arquivo>     configuração em JSON (padrão: configuracao.json na pasta)\n"
 	"  --nova                 começa outra expedição em vez de retomar a última\n"
 	"  --campanha <nome>      outra campanha, criada se não existir (padrão: a última)\n"
+	"  --verificar            testa a conexão com a Twitch e o que mais for preciso, e sai\n"
 	"  --esquecer-login       revoga e apaga o login gravado, e sai\n"
 	"  --credenciais <arquivo> onde guardar o login\n"
 	"  --cliente <id>         outro aplicativo da Twitch, do tipo Público\n"
@@ -51,12 +54,40 @@ bool use_server(const std::string &url, twitch::Endpoints &endpoints)
 	return true;
 }
 
+// Cada coisa de que o jogo precisa, com o que fazer se ela falhar
+int verify(const twitch::Config &config, const std::filesystem::path &directory, HudOptions &hud)
+{
+	bool all = true;
+	auto tell = [&all](const twitch::Check &c) {
+		std::printf("%s  %s%s%s\n", c.ok ? "ok    " : "FALHOU", c.what.c_str(), c.detail.empty() ? "" : ": ",
+			    c.detail.c_str());
+		std::fflush(stdout);
+		all &= c.ok;
+	};
+
+	std::printf("Adventure BR %s\n\n", ADVENT_VERSION);
+	try {
+		const auto file = directory / "verificar.tmp";
+
+		std::filesystem::create_directories(directory);
+		replace_file(file, "teste\n");
+		std::filesystem::remove(file);
+		tell({ true, "Gravar na pasta das expedições", "" });
+	} catch (const std::exception &e) {
+		tell({ false, "Gravar na pasta das expedições", e.what() });
+	}
+	if (const auto problem = hud.problem(directory))
+		tell({ problem->empty(), "Páginas para o OBS", *problem });
+	twitch::check_connection(config, tell);
+	std::printf("\n%s\n", all ? "Tudo certo." : "Veja o que falhou. O guia do streamer explica cada caso.");
+	return all ? 0 : 1;
+}
+
 int run(int argc, char **argv)
 {
-	std::filesystem::path directory = "expedicoes";
+	std::filesystem::path directory, chosen;
 	twitch::Config config;
-	Settings settings;
-	bool fresh = false, forget = false;
+	bool fresh = false, forget = false, check = false;
 	HudOptions hud;
 
 	for (int i = 1; i < argc; ++i) {
@@ -66,8 +97,8 @@ int run(int argc, char **argv)
 		if (hud.read(argc, argv, i))
 			continue;
 
-		if (arg == "--nova" || arg == "--esquecer-login") {
-			(arg == "--nova" ? fresh : forget) = true;
+		if (arg == "--nova" || arg == "--esquecer-login" || arg == "--verificar") {
+			(arg == "--nova" ? fresh : arg == "--verificar" ? check : forget) = true;
 			continue;
 		}
 		if (arg != "--canal" && arg != "--pasta" && arg != "--config" && arg != "--campanha" &&
@@ -90,8 +121,7 @@ int run(int argc, char **argv)
 		} else if (arg == "--campanha") {
 			config.campaign = value;
 		} else if (arg == "--config") {
-			settings = Settings::from_json(nlohmann::json::parse(
-				read_file(value), nullptr, true, true));
+			chosen = value;
 		} else if (arg == "--credenciais") {
 			config.credentials = value;
 		} else if (arg == "--cliente") {
@@ -115,6 +145,13 @@ int run(int argc, char **argv)
 		std::printf("%s\n", auth.error().empty() ? "Login apagado." : auth.error().c_str());
 		return auth.error().empty() ? 0 : 1;
 	}
+
+	directory = find_directory(directory);
+
+	const Settings settings = find_settings(chosen, directory);
+
+	if (check)
+		return verify(config, directory, hud);
 
 	Session::Hooks hooks;
 	std::random_device random;

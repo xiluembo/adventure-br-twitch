@@ -1,12 +1,11 @@
 # Arquitetura
 
-O que existe hoje. O desenho completo, com as etapas seguintes, está em
-[PLANO.md](PLANO.md).
+O que existe hoje. O desenho original, por etapas, está em [PLANO.md](PLANO.md).
 
 ```
 apps/cli ─► léxico ─► advent_core (regras) ─┬► falas ─► textos e léxico ─► tela
    ▲       (português)     struct adv_game  │          data/lang/<idioma>/
-   │                                        └► eventos ─► mapa, HUD, conquistas (etapa 8)
+   │                                        └► eventos ─► mapa, HUD, conquistas
    └── arquivos, teclado e gravações
 
 chat ─► host (sessão, votação, registro) ─► advent_core ─► host ─► chat
@@ -27,6 +26,7 @@ chat ─► host (sessão, votação, registro) ─► advent_core ─► host �
 | `apps/hud/` | Jogar sem chat, ou reproduzir uma expedição, com o HUD |
 | `apps/chatsim/` | O chat no terminal, com público simulado e roteiros |
 | `tools/` | `advtextc`, que confere os textos e o vocabulário e os embute no executável; `placeholders.py`, que desenha as imagens provisórias |
+| `packaging/`, `debian/`, `Dockerfile` | O que se distribui: ver [Pacotes](#pacotes) |
 | `legacy/` | O original, sem alteração, só como referência dos testes |
 | `tests/` | Ver [Testes](#testes) |
 
@@ -332,6 +332,23 @@ Session ─► View ────────────────────
 
 `ADVENT_BUILD_HUD=ON` usa a cpp-httplib, a mesma da Twitch, sem precisar do OpenSSL.
 
+## Pacotes
+
+| Pacote | Como é feito |
+|---|---|
+| `.zip` para Windows | Preset `pacote`, com MinGW. Tudo vai dentro dos executáveis, o OpenSSL também, e só se usam DLLs do Windows. Os certificados são os do sistema |
+| `.deb` | `debian/`, construído no Debian 12 para servir nos mais novos. `advent` é o terminal; `adventure-br`, o resto. O OpenSSL é o da distribuição |
+| Contêiner | `Dockerfile`, com dois alvos: `terminal`, o padrão, e `twitch` |
+
+- **Pasta do usuário.** Um programa instalado não pode gravar onde está, então expedições e
+  login vão para `%LOCALAPPDATA%` ou para as pastas do padrão XDG (`folders.hpp`).
+- **Acentos no Windows.** Um manifesto põe os programas em UTF-8, senão `--pasta` e
+  `--campanha` perderiam letras.
+- **O workflow `Pacotes`** instala cada um em uma máquina que não o construiu e executa
+  `tests/pacotes/`: jogar, abrir as páginas e fazer uma conexão segura com a Twitch de
+  verdade, sem login. O `Release General` publica os mesmos arquivos quando se cria uma
+  etiqueta `v` com a versão do `CMakeLists.txt`.
+
 ## Diferenças intencionais do original
 
 Além das correções acima, só mudou o que era estrutura, nos dois perfis:
@@ -450,7 +467,7 @@ a partir da documentação oficial, que recusa e acusa pedidos fora das regras:
 | `login`, `renovacao`, `revogacao` | Código vencido, chave vencida no meio do jogo, autorização retirada |
 | `queda`, `reconexao`, `mudo` | Queda na votação, troca de servidor, conexão que para sem avisar |
 | `partida`, `moderacao`, `idade`, `recusas`, `outro` | Transmissões curtas |
-| `programa`, `programa-hud` | O executável, do login ao fim, sem e com o HUD |
+| `programa`, `programa-hud` | O executável, do login ao fim, sem e com o HUD, e `--verificar` com a Twitch no ar e fora dele |
 
 Em todos, nenhuma chave pode aparecer no terminal nem no registro.
 

@@ -5,6 +5,7 @@
 #include "advent/world.h"
 #include "advent/host/names.hpp"
 #include "advent/text_pt_BR.h"
+#include "words.hpp"
 
 namespace advent {
 
@@ -16,23 +17,6 @@ void add(std::vector<int> &list, int object)
 {
 	if (std::find(list.begin(), list.end(), object) == list.end())
 		list.push_back(object);
-}
-
-std::string one_line(const std::string &text)
-{
-	std::string out;
-
-	for (char c : text) {
-		if (c == '\n' || c == ' ') {
-			if (!out.empty() && out.back() != ' ')
-				out += ' ';
-		} else {
-			out += c;
-		}
-	}
-	while (!out.empty() && out.back() == ' ')
-		out.pop_back();
-	return out;
 }
 
 json name_json(const Name *n) { return { { "id", n->id }, { "nome", n->title } }; }
@@ -70,6 +54,8 @@ void Scene::play(const std::string &label, const std::string &text,
 
 	if (!label.empty()) // uma continuação soma os seus
 		sounds_.clear();
+
+	bool known = true; // onde se está
 	auto arrive = [&] {
 		if (!arriving)
 			return;
@@ -101,6 +87,7 @@ void Scene::play(const std::string &label, const std::string &text,
 			break;
 		case ADV_EV_LOCATION_DESCRIBED:
 			look_ = arriving = e.a;
+			known = true;
 			if (e.b == ADV_LOOK_LONG)
 				read_.insert(e.a);
 			if (motion && motion != LOOK && !described)
@@ -181,6 +168,7 @@ void Scene::play(const std::string &label, const std::string &text,
 		case ADV_EV_DEATH: // o último lugar descrito, se houve, foi o da queda
 			hear("morte");
 			arriving.reset();
+			known = false;
 			map_.lose();
 			things_.clear();
 			motion = 0;
@@ -189,6 +177,7 @@ void Scene::play(const std::string &label, const std::string &text,
 		case ADV_EV_CAVE_CLOSED:
 			hear(e.kind == ADV_EV_RESURRECTED ? "fumaca" : "clarao");
 			arrive();
+			known = false;
 			map_.lose();
 			things_.clear();
 			break;
@@ -206,6 +195,19 @@ void Scene::play(const std::string &label, const std::string &text,
 	if (!described && motion && motion != LOOK && motion != BACK && !label.empty())
 		map_.blocked(label);
 	arrive();
+
+	const int spot = known && look_ ? hint_spot(*look_, spot_) : 0;
+
+	if (spot != spot_)
+		waited_ = 0;
+	else if (!label.empty())
+		++waited_;
+	spot_ = spot;
+}
+
+const Hint *Scene::hint() const
+{
+	return hint_for({ spot_, waited_, things_, carried_, treasures_, state_of(GRATE) });
 }
 
 void Scene::resume(const adv_game &game, const std::string &text)
@@ -300,6 +302,8 @@ void History::step(const Step &step)
 			return;
 		if (step.line->at("t") == "pessoa")
 			names_[step.line->at("id")] = step.line->at("nome");
+		else if (step.line->at("t") == "dica")
+			hinted_.insert(step.line->at("qual").get<std::string>());
 		else if (step.line->at("t") == "mapa" && chart_.apply(*step.line, now_.map()))
 			now_.same(chart_.groups(now_.map()));
 		return;

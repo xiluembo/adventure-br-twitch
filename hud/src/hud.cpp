@@ -215,6 +215,7 @@ void Hud::update(const Session &session, const std::vector<Output> &said, bool r
 			  { "desfazer", session.expedition().undoable() },
 			  { "campanhas", campaigns_ },
 			  { "vestigios", session.settings().relics },
+			  { "dicas", session.settings().hints },
 			  { "inscricoes", inscriptions_ },
 			  { "registro", log_ } },
 			true);

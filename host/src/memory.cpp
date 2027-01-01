@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 
+#include "advent/host/hints.hpp"
 #include "advent/host/names.hpp"
 #include "advent/world.h"
 #include "words.hpp"
@@ -269,6 +270,16 @@ void Memory::write(const Step &step, const std::vector<Fact> &facts)
 			entry["de"] = found->expedition;
 			if (!found->author.empty())
 				entry["quem"] = json::array({ found->author });
+		} else if (type == "dica") {
+			const auto &all = all_hints();
+			auto hint = std::find_if(all.begin(), all.end(),
+						 [&](const Hint &h) { return text_of(line, "qual") == h.id; });
+
+			if (hint == all.end())
+				return;
+			entry["tipo"] = "dica";
+			entry["texto"] = answer_of(*hint);
+			entry["quem"] = json::array({ text_of(line, "quem") });
 		} else if (type == "empate") {
 			entry["tipo"] = "empate";
 			if (line.contains("entre"))

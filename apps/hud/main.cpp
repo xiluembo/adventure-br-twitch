@@ -6,6 +6,7 @@
 
 #include "../common/hud_options.hpp"
 #include "../common/inbox.hpp"
+#include "../common/start.hpp"
 
 namespace {
 
@@ -17,7 +18,7 @@ const char usage[] =
 	"Jogue aqui ou no painel. Para sair: @sair\n"
 	"@situacao e @mapa contam em texto o que as páginas mostram.\n"
 	"\n"
-	"  --pasta <pasta>        onde ficam as expedições (padrão: expedicoes)\n"
+	"  --pasta <pasta>        onde ficam as expedições (padrão: uma pasta sua)\n"
 	"  --nova                 começa outra expedição em vez de retomar a última\n"
 	"  --campanha <nome>      outra campanha, criada se não existir (padrão: a última)\n"
 	"  --reproduzir <arquivo> mostra uma expedição gravada, sem mexer nela. Enter avança\n"
@@ -238,7 +239,7 @@ int replay(const std::filesystem::path &file, long long pace, HudOptions &hud, I
 
 int run(int argc, char **argv)
 {
-	std::filesystem::path directory = "expedicoes", recorded;
+	std::filesystem::path directory, recorded;
 	std::string campaign;
 	static HudOptions hud; // o teclado pode ficar lendo depois do fim
 	static Inbox inbox;
@@ -285,6 +286,7 @@ int run(int argc, char **argv)
 			pace = static_cast<long long>(seconds * 1000);
 		}
 	}
+	directory = find_directory(directory);
 	hud.open(directory, [](std::string line) { inbox.push(std::move(line)); });
 	return recorded.empty() ? play(directory, campaign, fresh, hud, inbox)
 				: replay(recorded, pace, hud, inbox);

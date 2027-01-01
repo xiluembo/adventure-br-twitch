@@ -1,0 +1,17 @@
+Adventure BR
+============
+
+Não precisa instalar: descompacte a pasta inteira onde quiser e abra um dos atalhos.
+
+  Verificar.cmd              testa a conexão com a Twitch e as páginas do HUD
+  Jogar na Twitch.cmd        o jogo no chat do seu canal, com o HUD para o OBS
+  Ensaiar sem a Twitch.cmd   um chat de mentira, para testar o OBS antes da live
+  Jogar sozinho.cmd          uma pessoa, com o HUD
+
+Se o Windows disser que protegeu o computador, é porque o programa não tem assinatura digital.
+Clique em "Mais informações" e em "Executar assim mesmo".
+
+O guia do streamer está em doc\STREAMER.md. As partidas e o login ficam na sua pasta de
+usuário, em %LOCALAPPDATA%\adventure-br. Trocar esta pasta por uma versão nova não mexe neles.
+
+As licenças das bibliotecas usadas estão em doc\licencas.

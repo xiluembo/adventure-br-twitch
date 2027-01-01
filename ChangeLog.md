@@ -49,6 +49,14 @@ All relevant changes to the project are documented in this file.
    find.  Off by default, and each needs the approval of the streamer
  - Add `!esquecer`, which removes a person from every journal, and an optional
    limit in days for keeping names
+ - Add the hints of the original game, which it never used, to chat sessions, with
+   `!dica`.  Off by default, and they do not change the score
+ - Add packages: a `.zip` for Windows, `adventure-br` for Debian and Ubuntu, and
+   a container for Twitch.  Add a guide for streamers, `docs/STREAMER.md`
+ - Add `advent-twitch --verificar`, which tests the connection to Twitch
+ - Keep expeditions in a folder of the user, unless `expedicoes` exists in the
+   current one, and read `configuracao.json` from it
+ - Fix `\n` shown in the help of the HUD options
  - Refuse invalid saved games without changing the current one
  - Build and test on Linux (gcc, clang, sanitizers) and Windows (MSVC, MinGW)
 

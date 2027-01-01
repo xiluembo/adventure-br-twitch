@@ -8,6 +8,7 @@ if(TARGET advent_hud)
   target_link_libraries(advent-chatsim PRIVATE advent_hud)
   target_compile_definitions(advent-chatsim PRIVATE ADVENT_HAS_HUD)
 endif()
+advent_program(advent-chatsim)
 set_target_properties(advent-chatsim PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 install(TARGETS advent-chatsim RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")

@@ -73,7 +73,7 @@ FakeTwitch::FakeTwitch() : server_(std::make_unique<httplib::Server>())
 		if (api_status)
 			return refuse(r, api_status, "fora do ar");
 		++validations_;
-		if (auth.rfind("OAuth ", 0) != 0)
+		if (!auth.empty() && auth.rfind("OAuth ", 0) != 0) // vazio: só vê se há conexão
 			problem("validate: " + auth.substr(0, 6));
 		if (access_.empty() || auth != "OAuth " + access_)
 			return refuse(r, 401, "invalid access token");

@@ -139,6 +139,10 @@ static void save_path(int saving, char *path, size_t len)
 	const char *home = getenv("HOME");
 
 	(void)saving;
+#ifdef _WIN32
+	if (!home)
+		home = getenv("USERPROFILE");
+#endif
 	snprintf(path, len, "%s/.adventure", home ? home : ".");
 #else
 	char name[32];

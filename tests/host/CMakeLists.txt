@@ -35,7 +35,7 @@ set_tests_properties(conquistas.regras conquistas.arquivo conquistas.vitoria con
 
 add_executable(test_memoria test_memoria.cpp)
 target_link_libraries(test_memoria PRIVATE advent_host advent_cxx_flags)
-foreach(t vestigios campanhas esquecer nomes anuncios registro)
+foreach(t vestigios campanhas esquecer nomes anuncios registro dicas)
   add_test(NAME memoria.${t} COMMAND test_memoria ${t})
   set_tests_properties(memoria.${t} PROPERTIES LABELS sessao TIMEOUT 120)
 endforeach()

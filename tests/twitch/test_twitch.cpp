@@ -1138,8 +1138,12 @@ void run_program(const std::string &program, const std::string &extra)
 	std::string start = "\"" + program + "\" --servidor " + fake.url() +
 			    " --cliente cliente-de-teste --credenciais \"" +
 			    to_utf8(dir / "login.json") + "\" --pasta \"" + to_utf8(dir / "jogo") + "\"" + extra;
+	// Sem --config, vale o configuracao.json da pasta das expedições
+	const fs::path settings = extra.empty() ? dir / "config.json" : dir / "jogo" / "configuracao.json";
+
+	fs::create_directories(dir / "jogo");
 	{
-		std::ofstream(dir / "config.json") << "{ \"modo\": \"direto\" }";
+		std::ofstream(settings) << "{ \"modo\": \"direto\" }";
 	}
 	std::thread streamer([&] {
 		auto end = std::chrono::steady_clock::now() + std::chrono::seconds(30);
@@ -1164,7 +1168,8 @@ void run_program(const std::string &program, const std::string &extra)
 #else
 	std::string quiet = " 2>&1 < /dev/null";
 #endif
-	std::string out = output_of(start + " --config \"" + to_utf8(dir / "config.json") + "\"" + quiet);
+	std::string out = output_of(
+		start + (extra.empty() ? " --config \"" + to_utf8(settings) + "\"" : "") + quiet);
 
 	streamer.join();
 	CHECK(has(out, "ABCDEFGH") && has(out, "Conta: canal") && has(out, "casinha"));
@@ -1172,6 +1177,19 @@ void run_program(const std::string &program, const std::string &extra)
 	CHECK(fake.problems().empty());
 	for (const auto &s : fake.secrets())
 		CHECK(!has(out, s));
+
+	const size_t said = fake.sent().size();
+
+	out = output_of(start + " --verificar" + quiet);
+	CHECK(has(out, "ok      Eventos do chat") && has(out, "Tudo certo.") && has(out, "código 0"));
+	CHECK(has(out, "Páginas para o OBS") == !extra.empty());
+	CHECK(fake.sent().size() == said && fake.problems().empty());
+	for (const auto &s : fake.secrets())
+		CHECK(!has(out, s));
+
+	out = output_of("\"" + program + "\" --verificar --servidor http://127.0.0.1:1 --credenciais \"" +
+			to_utf8(dir / "nenhum.json") + "\" --pasta \"" + to_utf8(dir / "jogo") + "\"" + quiet);
+	CHECK(has(out, "FALHOU  Login da Twitch") && has(out, "FALHOU  Eventos do chat") && has(out, "código 1"));
 
 	out = output_of(start + " --esquecer-login" + quiet);
 	CHECK(has(out, "Login apagado.") && has(out, "código 0") && !fs::exists(dir / "login.json"));

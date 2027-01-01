@@ -310,6 +310,9 @@ async function main() {
 		await shot(tall, "hud-conquista-vertical");
 		await until("e no diário, sem recarregar", async () => /Conquista: Faça-se a luz/.test(await text(diary, "#passos")));
 		await panel.getByLabel("Inscrições de expedições passadas").check();
+		await panel.getByLabel(/Dicas do jogo/).check();
+		await sleep(300);
+		check(await panel.getByLabel(/Dicas do jogo/).isChecked(), "as dicas ficam ligadas, com o que o servidor responde");
 		say("!forcar apagar lâmpada");
 		for (let i = 0; i < 60 && !/Ressurreição|Sim ou não/i.test(await text(wide, "#votos-titulo")); ++i) {
 			say("!forcar " + (i % 2 ? "leste" : "oeste"));
